@@ -12,7 +12,7 @@ const log = createLogger('tvRequest');
  * it already has unlocked.
  *
  * What goes over the wire is INTENT, never contract parameters. The TV says
- * "100 DHB to this address, for this post"; the phone resolves the token
+ * "100 tokens to this address, for this post"; the phone resolves the token
  * address, the decimals, the controller and the chain. That split is
  * deliberate: contract configuration is the phone's to own, and a television
  * that could name a token address is a television that could be talked into

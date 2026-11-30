@@ -6,6 +6,9 @@ import {
   type NavigationProp,
   type RouteProp,
 } from '@react-navigation/native';
+import { StackActions } from '@react-navigation/native';
+import { useQuery } from '@tanstack/react-query';
+import { Image } from 'expo-image';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useEvent } from 'expo';
 import { useKeepAwake } from 'expo-keep-awake';
@@ -24,7 +27,8 @@ import { reportBrokenChannel } from '../services/liveTv.service';
 import { react, toggleSave } from '../services/engagement.service';
 import { useAuth } from '../contexts/AuthContext';
 import { useFocusColors } from '../lib/useFocusColors';
-import { openCreator } from '../lib/open';
+import { openCreator, streamParams } from '../lib/open';
+import { getStreamBuckets } from '../services/live.service';
 import { resumePosition, saveResumePoint } from '../lib/resume';
 import { queryClient } from '../config/queryClient';
 import { colors, radius, spacing, OVERSCAN, s } from '../config/theme';
@@ -70,6 +74,32 @@ export function PlayerScreen() {
     replayStartedAt,
   } = route.params;
   const { isSignedIn } = useAuth();
+  const audioOnly = !!route.params.audioOnly;
+
+  // Up and down flip between lives, like swiping on the phone. The list is the
+  // one the Live screen already loaded, so a flip costs no extra request.
+  const liveList = useQuery({
+    queryKey: ['live', 'buckets'],
+    queryFn: getStreamBuckets,
+    staleTime: 60_000,
+    enabled: kind === 'live',
+  });
+  const lives = useMemo(
+    () => (kind === 'live' ? (liveList.data?.live ?? []).filter((s) => !!streamParams(s)) : []),
+    [kind, liveList.data],
+  );
+  const flipLive = useCallback(
+    (delta: number) => {
+      if (lives.length < 2) return false;
+      const here = lives.findIndex((s) => s._id === route.params.streamId);
+      const next = lives[(Math.max(here, 0) + delta + lives.length) % lives.length];
+      const params = next && streamParams(next);
+      if (!params || next._id === route.params.streamId) return false;
+      navigation.dispatch(StackActions.replace('Player', params));
+      return true;
+    },
+    [lives, navigation, route.params.streamId],
+  );
 
   // Optimistic, and deliberately not reconciled against the server afterwards.
   // The endpoints toggle rather than set, so the local flip is always what the
@@ -250,10 +280,15 @@ export function PlayerScreen() {
           case 'playPause':
             togglePlay();
             break;
-          case 'left':
-          case 'right':
           case 'up':
           case 'down':
+            // With the chrome away, up/down is "next live"; with it showing,
+            // they move between the buttons as usual.
+            if (!controlsVisible && flipLive(evt.eventType === 'down' ? 1 : -1)) break;
+            showControls();
+            break;
+          case 'left':
+          case 'right':
           case 'select':
             // Any input wakes the chrome. This is the whole reason the bar can
             // be hidden by default and still feel reachable.
@@ -263,7 +298,7 @@ export function PlayerScreen() {
             break;
         }
       },
-      [showControls, togglePlay],
+      [controlsVisible, flipLive, showControls, togglePlay],
     ),
   );
 
@@ -322,6 +357,18 @@ export function PlayerScreen() {
         allowsPictureInPicture={false}
       />
 
+      {audioOnly && (
+        <View style={styles.audioArt} pointerEvents="none">
+          {poster ? (
+            <Image source={{ uri: poster }} style={styles.audioCover} contentFit="cover" />
+          ) : (
+            <View style={[styles.audioCover, styles.audioCoverEmpty]}>
+              <Ionicons name="mic" size={s(72)} color={colors.neutrals[300]} />
+            </View>
+          )}
+        </View>
+      )}
+
       {status === 'loading' && (
         <View style={styles.loadingOverlay} pointerEvents="none">
           <Txt variant="body" color={colors.neutrals[300]}>
@@ -363,6 +410,11 @@ export function PlayerScreen() {
             {isLive && (
               <View style={styles.badgeRow}>
                 <Badge label={kind === 'channel' ? 'Live TV' : 'Live'} tone="live" />
+                {lives.length > 1 && (
+                  <Txt variant="meta" color={colors.neutrals[300]}>
+                    Up / Down for the next live  ·  {lives.length} on now
+                  </Txt>
+                )}
               </View>
             )}
             <Txt variant="title" numberOfLines={1}>
@@ -594,7 +646,26 @@ const styles = StyleSheet.create({
   },
   badgeRow: {
     flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
     marginBottom: spacing.xs,
+  },
+  audioArt: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#000',
+  },
+  audioCover: {
+    width: s(300),
+    height: s(300),
+    borderRadius: radius.lg,
+    overflow: 'hidden',
+  },
+  audioCoverEmpty: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.neutrals[800],
   },
   bottomBar: {
     position: 'absolute',

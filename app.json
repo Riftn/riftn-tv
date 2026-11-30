@@ -4,7 +4,7 @@
     "slug": "dehubtv",
     "owner": "dehubapp",
     "scheme": "dehubtv",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "orientation": "landscape",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
@@ -19,7 +19,7 @@
     ],
     "android": {
       "package": "io.dehub.tv",
-      "versionCode": 2,
+      "versionCode": 3,
       "icon": "./assets/icon.png",
       "allowBackup": false,
       "permissions": [

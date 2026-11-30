@@ -16,6 +16,8 @@ export interface PlayerParams {
    */
   sources: string[];
   poster?: string;
+  /** Sound only (a Stage replay): the poster stays on screen while it plays. */
+  audioOnly?: boolean;
   /** Set for IPTV only — a failure here is reported back so the curated table
    *  can drop the channel. */
   channelId?: string;
@@ -55,7 +57,10 @@ export interface ShortClip {
   creatorName: string;
   creatorAddress?: string;
   creatorHandle?: string;
+  /** HLS ladder when the post has one, else the MP4. */
   url: string;
+  /** The MP4, when `url` is a ladder, for a ladder that will not play. */
+  fallbackUrl?: string;
   poster?: string;
   views: number;
   isLiked?: boolean;

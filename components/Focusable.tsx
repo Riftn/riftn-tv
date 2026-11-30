@@ -7,6 +7,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { colors, radius, FOCUS_SCALE, s } from '../config/theme';
+import { useSurface } from '../lib/useSurface';
 import { useFocusColors } from '../lib/useFocusColors';
 
 export interface FocusableProps {
@@ -60,6 +61,8 @@ export function Focusable({
 }: FocusableProps) {
   const [focused, setFocused] = useState(false);
   const focusColors = useFocusColors();
+  const surface = useSurface();
+  const corner = surface.corner(borderRadius);
   const anim = useRef(new Animated.Value(0)).current;
 
   const animateTo = useCallback(
@@ -103,10 +106,10 @@ export function Focusable({
       <Animated.View
         style={[
           styles.inner,
-          { borderRadius },
+          { borderRadius: corner },
           scaleStyle,
           ring && focused
-            ? [styles.ring, { borderRadius: borderRadius + s(2), borderColor: focusColors.ring }]
+            ? [styles.ring, { borderRadius: corner ? corner + s(2) : 0, borderColor: focusColors.ring }]
             : styles.ringIdle,
         ]}
       >

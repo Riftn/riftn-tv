@@ -1,11 +1,12 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
+import { useSurface } from '../lib/useSurface';
 import { Focusable } from './Focusable';
 import { Badge } from './Badge';
 import { Txt } from './Txt';
 import { colors, radius, spacing, cardSize, s } from '../config/theme';
-import { compactNumber, duration } from '../lib/format';
+import { formatCount, duration } from '../lib/format';
 
 export interface PosterCardProps {
   title: string;
@@ -14,6 +15,10 @@ export interface PosterCardProps {
   durationSeconds?: number;
   /** Top-left overlay. */
   live?: boolean;
+  /** Top-left label when not live, e.g. "Debate" or "Coming up". */
+  tag?: string;
+  /** Drawn instead of the plain placeholder when there is no image. */
+  fallback?: React.ReactNode;
   subtitle?: string;
   views?: number;
   width?: number;
@@ -37,6 +42,8 @@ export function PosterCard({
   imageUrl,
   durationSeconds,
   live,
+  tag,
+  fallback,
   subtitle,
   views,
   width = cardSize.wide.width,
@@ -46,12 +53,13 @@ export function PosterCard({
   autoFocus,
 }: PosterCardProps) {
   const durationLabel = duration(durationSeconds);
+  const surface = useSurface();
 
   return (
     <Focusable onPress={onPress} onFocus={onFocus} autoFocus={autoFocus} borderRadius={radius.md}>
       {(focused) => (
         <View style={{ width }}>
-          <View style={[styles.art, { width, height }]}>
+          <View style={[styles.art, { width, height, borderRadius: surface.corner(radius.md) }, surface.rim]}>
             {imageUrl ? (
               <Image
                 source={{ uri: imageUrl }}
@@ -62,6 +70,8 @@ export function PosterCard({
                 cachePolicy="memory-disk"
                 transition={160}
               />
+            ) : fallback ? (
+              <View style={StyleSheet.absoluteFill}>{fallback}</View>
             ) : (
               <View style={styles.placeholder}>
                 <Image
@@ -73,9 +83,9 @@ export function PosterCard({
               </View>
             )}
 
-            {live && (
+            {(live || !!tag) && (
               <View style={styles.topLeft}>
-                <Badge label="Live" tone="live" />
+                <Badge label={live ? 'Live' : (tag as string)} tone={live ? 'live' : 'default'} />
               </View>
             )}
             {!live && !!durationLabel && (
@@ -95,7 +105,7 @@ export function PosterCard({
             </Txt>
             {(!!subtitle || !!views) && (
               <Txt variant="meta" color={colors.mutedForeground} numberOfLines={1}>
-                {[subtitle, views ? `${compactNumber(views)} views` : null]
+                {[subtitle, views ? `${formatCount(views)} views` : null]
                   .filter(Boolean)
                   .join('  ·  ')}
               </Txt>

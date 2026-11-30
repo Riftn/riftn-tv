@@ -29,7 +29,9 @@ import env from '../config/env';
  * original, which is the same trade the other two clients already took.
  */
 
-const TRANSFORM_ORIGIN = 'https://dehub.io';
+// The image resizer runs on `origin.dehub.io`, which skips the page worker in
+// front of dehub.io (a London round trip per image before). Same as web and app.
+const TRANSFORM_ORIGIN = 'https://origin.dehub.io';
 const SPACES_HOST = 'dehubcdn.ams3.cdn.digitaloceanspaces.com';
 
 const CDN_BASE = (env.CDN_BASE_URL || '').replace(/\/+$/, '');
@@ -126,6 +128,23 @@ export function videoUrl(tokenId: string | number | null | undefined): string {
   if (tokenId === null || tokenId === undefined) return '';
   const id = String(tokenId).trim();
   return id ? `${CDN_BASE}/videos/${id}.mp4` : '';
+}
+
+/**
+ * What a post plays, best first: the adaptive HLS ladder when the API sent one
+ * (`hlsUrl`, a bucket key like `videoUrl`), then the MP4. The ladder starts in
+ * a second on a slow connection and steps down instead of stalling; the player
+ * walks to the MP4 if a ladder will not play. Same rule as the phone app's
+ * `getPlaybackUrl`.
+ */
+export function playbackSources(
+  item: { tokenId?: string | number | null; videoUrl?: string | null; hlsUrl?: string | null } | null | undefined,
+): string[] {
+  if (!item) return [];
+  const key = item.hlsUrl?.trim();
+  const hls = key && /\.m3u8(?:[?#]|$)/i.test(key) ? cdnPath(key) : '';
+  const mp4 = item.videoUrl ? cdnPath(item.videoUrl) : videoUrl(item.tokenId);
+  return [hls, mp4].filter((u, i, all): u is string => !!u && all.indexOf(u) === i);
 }
 
 /** Short muted loop used for the hero backdrop. Not every post has one. */

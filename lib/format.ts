@@ -6,17 +6,37 @@
  * "1,204,882 views · 4 minutes 31 seconds" every time.
  */
 
-/** 1204882 -> "1.2M". Anything under a thousand keeps its digits. */
-export function compactNumber(n: number | null | undefined): string {
-  const value = Number(n);
-  if (!Number.isFinite(value) || value <= 0) return '0';
-  if (value < 1_000) return String(Math.round(value));
-  if (value < 1_000_000) {
-    const k = value / 1_000;
-    return `${k < 10 ? k.toFixed(1).replace(/\.0$/, '') : Math.round(k)}K`;
+/**
+ * Every counter on screen reads short: 999, 1.2K, 3.4M, 1B. Same rule and same
+ * output as the site and the phone app (`formatCount`), so a view count never
+ * reads one way on the phone and another on the TV. Money does not use this.
+ */
+const UNITS: Array<[number, string]> = [
+  [1e3, 'K'],
+  [1e6, 'M'],
+  [1e9, 'B'],
+  [1e12, 'T'],
+];
+
+export function formatCount(value: number | string | null | undefined): string {
+  const n = Number(value);
+  if (value === null || value === undefined || value === '' || !Number.isFinite(n)) return '0';
+  const sign = n < 0 ? '-' : '';
+  const abs = Math.abs(n);
+  if (abs < 1000) return sign + String(Math.round(abs));
+  for (let i = 0; i < UNITS.length; i++) {
+    const [size, suffix] = UNITS[i];
+    const short = Math.round((abs / size) * 10) / 10;
+    // 999,950 rounds to 1000K; that reads as 1M.
+    if (short < 1000 || i === UNITS.length - 1) return `${sign}${short}${suffix}`;
   }
-  const m = value / 1_000_000;
-  return `${m < 10 ? m.toFixed(1).replace(/\.0$/, '') : Math.round(m)}M`;
+  return sign + String(abs);
+}
+
+/** Money keeps its exact amount: 1000 -> "1,000". Used for token amounts. */
+export function tokenAmount(value: number | null | undefined): string {
+  const n = Math.round(Number(value) || 0);
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 
 /** Seconds -> "4:31" or "1:04:31". */

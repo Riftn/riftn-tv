@@ -1,3 +1,4 @@
+import { avatarRadius } from './Avatar';
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -97,7 +98,7 @@ export function CommentsPanel({
 const avatarStyle = {
   width: s(44),
   height: s(44),
-  borderRadius: s(22),
+  borderRadius: avatarRadius(s(44)),
   backgroundColor: colors.neutrals[800],
 } as const;
 

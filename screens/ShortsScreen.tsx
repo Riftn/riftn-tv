@@ -15,7 +15,7 @@ import { Txt } from '../components/Txt';
 import { Focusable } from '../components/Focusable';
 import { CommentsPanel } from '../components/CommentsPanel';
 import { useTVEventHandler } from '../lib/tv';
-import { compactNumber } from '../lib/format';
+import { formatCount } from '../lib/format';
 import { openCreator, toShortClip } from '../lib/open';
 import { useFocusColors } from '../lib/useFocusColors';
 import { getFeed, isPlayableOnTv } from '../services/feed.service';
@@ -59,7 +59,11 @@ export function ShortsScreen() {
   const isLiked = liked[id] ?? !!clip?.isLiked;
   const isSaved = saved[id] ?? !!clip?.isSaved;
 
-  const player = useVideoPlayer(clip?.url ?? null, (p) => {
+  // Clips whose HLS ladder would not play here; they fall back to the MP4.
+  const [mp4Only, setMp4Only] = useState<Record<string, true>>({});
+  const url = clip ? (mp4Only[id] && clip.fallbackUrl ? clip.fallbackUrl : clip.url) : undefined;
+
+  const player = useVideoPlayer(url ?? null, (p) => {
     p.loop = false;
     p.play();
   });
@@ -67,12 +71,12 @@ export function ShortsScreen() {
 
   // Swap the source when the clip changes. The first clip is already loading
   // from the hook above, so the first run is skipped.
-  const firstUrl = useRef<string | undefined>(clip?.url);
+  const firstUrl = useRef<string | undefined>(url);
   useEffect(() => {
-    if (!clip || clip.url === firstUrl.current) return;
+    if (!url || url === firstUrl.current) return;
     firstUrl.current = undefined;
-    void player.replaceAsync(clip.url).then(() => player.play());
-  }, [clip?.url]);
+    void player.replaceAsync(url).then(() => player.play());
+  }, [url]);
 
   const go = useCallback(
     (delta: number) => {
@@ -89,9 +93,15 @@ export function ShortsScreen() {
 
   // A clip that will not play is skipped rather than shown as an error: in a
   // stream of shorts the next one is what the viewer wants anyway.
+  // A ladder that fails gets one more go as the MP4 first.
   useEffect(() => {
-    if (status === 'error' && index < clips.length - 1) go(1);
-  }, [status, index, clips.length, go]);
+    if (status !== 'error') return;
+    if (clip?.fallbackUrl && !mp4Only[id]) {
+      setMp4Only((prev) => ({ ...prev, [id]: true }));
+      return;
+    }
+    if (index < clips.length - 1) go(1);
+  }, [status, index, clips.length, go, clip?.fallbackUrl, id, mp4Only]);
 
   // More clips before the viewer runs out.
   useEffect(() => {
@@ -216,7 +226,7 @@ export function ShortsScreen() {
           </Txt>
         )}
         <Txt variant="body" color={colors.neutrals[300]} numberOfLines={1}>
-          {clip.creatorName}  ·  {compactNumber(clip.views)} views
+          {clip.creatorName}  ·  {formatCount(clip.views)} views
         </Txt>
 
         <View style={styles.buttons}>

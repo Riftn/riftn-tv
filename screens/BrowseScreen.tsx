@@ -7,6 +7,7 @@ import { HomeScreen } from './HomeScreen';
 import { VideosScreen } from './VideosScreen';
 import { LiveScreen } from './LiveScreen';
 import { TVScreen } from './TVScreen';
+import { StagesScreen } from './StagesScreen';
 import { SearchScreen } from './SearchScreen';
 import { AccountScreen } from './AccountScreen';
 import { ThemesScreen } from './ThemesScreen';
@@ -55,6 +56,7 @@ export function BrowseScreen() {
         {section === 'home' && <HomeScreen key="home" />}
         {section === 'videos' && <VideosScreen key="videos" />}
         {section === 'live' && <LiveScreen key="live" />}
+        {section === 'stages' && <StagesScreen key="stages" />}
         {section === 'tv' && <TVScreen key="tv" />}
         {section === 'search' && <SearchScreen key="search" />}
         {section === 'themes' && <ThemesScreen key="themes" />}

@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { Txt } from '../components/Txt';
 import { Focusable } from '../components/Focusable';
 import { Loading } from '../components/States';
 import { SignInScreen } from './SignInScreen';
 import { useAuth } from '../contexts/AuthContext';
-import { avatarUrl } from '../lib/media';
+import { Avatar } from '../components/Avatar';
+import { useRings } from '../services/rings.service';
 import env from '../config/env';
 import { colors, radius, spacing, OVERSCAN, STAGE_INSET, s } from '../config/theme';
 
@@ -15,6 +15,7 @@ import { colors, radius, spacing, OVERSCAN, STAGE_INSET, s } from '../config/the
 export function AccountScreen() {
   const { user, isSignedIn, isRestoring, signOut } = useAuth();
   const [signingOut, setSigningOut] = useState(false);
+  const ringFor = useRings([user?.address]);
 
   if (isRestoring) return <Loading label="Checking your session" />;
   if (!isSignedIn) return <SignInScreen />;
@@ -26,18 +27,7 @@ export function AccountScreen() {
   return (
     <View style={styles.root}>
       <View style={styles.identity}>
-        {user?.avatarImageUrl ? (
-          <Image
-            source={{ uri: avatarUrl(user.avatarImageUrl, 96) }}
-            style={styles.avatar}
-            contentFit="cover"
-            cachePolicy="memory-disk"
-          />
-        ) : (
-          <View style={[styles.avatar, styles.avatarEmpty]}>
-            <Ionicons name="person" size={s(36)} color={colors.neutrals[600]} />
-          </View>
-        )}
+        <Avatar uri={user?.avatarImageUrl} size={s(72)} ring={ringFor(user?.address)} />
         <View style={styles.identityText}>
           <Txt variant="title">{name}</Txt>
           {!!handle && (
@@ -133,16 +123,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.lg,
-  },
-  avatar: {
-    width: s(72),
-    height: s(72),
-    borderRadius: s(36),
-    backgroundColor: colors.neutrals[800],
-  },
-  avatarEmpty: {
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   identityText: {
     gap: spacing.xs,

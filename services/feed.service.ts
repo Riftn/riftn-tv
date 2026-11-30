@@ -63,6 +63,8 @@ export interface FeedItem {
   imageUrls?: string[];
   thumbnailUrl?: string;
   videoUrl?: string;
+  /** Adaptive HLS ladder (bucket key), on public posts once it is ready. */
+  hlsUrl?: string;
   videoDuration?: number;
   audioUrl?: string;
   audioDuration?: number;

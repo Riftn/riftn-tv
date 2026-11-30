@@ -7,6 +7,7 @@ import { Rail } from '../components/Rail';
 import { PosterCard } from '../components/PosterCard';
 import { ChannelCard } from '../components/ChannelCard';
 import { AccountCard } from '../components/AccountCard';
+import { useRings } from '../services/rings.service';
 import { Txt } from '../components/Txt';
 import { EmptyState } from '../components/States';
 import {
@@ -66,6 +67,7 @@ export function SearchScreen() {
   const videoItems = (videos.data?.result ?? []).filter(isPlayableOnTv);
   const channelItems = channels.data ?? [];
   const accountItems = accounts.data ?? [];
+  const ringFor = useRings(accountItems.map((a) => a.address));
   const settled =
     enabled && !videos.isFetching && !channels.isFetching && !accounts.isFetching;
   const nothingFound =
@@ -133,6 +135,7 @@ export function SearchScreen() {
             renderItem={(account, index, api) => (
               <AccountCard
                 account={account}
+                ring={ringFor(account.address)}
                 onPress={() =>
                   openCreator(navigation, {
                     handle: account.username,

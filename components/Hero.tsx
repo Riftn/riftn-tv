@@ -9,7 +9,7 @@ import { useTvTheme } from '../contexts/ThemeContext';
 import { withAlpha } from '../config/themes';
 import { Badge } from './Badge';
 import { colors, radius, spacing, STAGE_INSET, s } from '../config/theme';
-import { compactNumber } from '../lib/format';
+import { formatCount } from '../lib/format';
 
 export interface HeroAction {
   label: string;
@@ -106,7 +106,7 @@ export function Hero({
 
         {(!!creator || !!views) && (
           <Txt variant="body" color={colors.neutrals[300]}>
-            {[creator, views ? `${compactNumber(views)} views` : null].filter(Boolean).join('  ·  ')}
+            {[creator, views ? `${formatCount(views)} views` : null].filter(Boolean).join('  ·  ')}
           </Txt>
         )}
 
