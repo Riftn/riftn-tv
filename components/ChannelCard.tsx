@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
+import { useSurface } from '../lib/useSurface';
 import { Focusable } from './Focusable';
 import { Txt } from './Txt';
 import { colors, radius, spacing, cardSize, s } from '../config/theme';
@@ -37,11 +38,12 @@ export function ChannelCard({
   onFocus,
   autoFocus,
 }: ChannelCardProps) {
+  const surface = useSurface();
   return (
     <Focusable onPress={onPress} onFocus={onFocus} autoFocus={autoFocus} borderRadius={radius.md}>
       {(focused) => (
         <View style={{ width }}>
-          <View style={[styles.plate, { width, height }]}>
+          <View style={[styles.plate, { width, height, borderRadius: surface.corner(radius.md) }]}>
             {channel.logo ? (
               <Image
                 source={{ uri: channel.logo }}

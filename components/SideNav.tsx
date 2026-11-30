@@ -11,7 +11,7 @@ import { useFocusColors } from '../lib/useFocusColors';
 import { withAlpha, type ThemeIconKey } from '../config/themes';
 import { colors, radius, spacing, OVERSCAN, NAV_RAIL_WIDTH, s } from '../config/theme';
 
-export type NavKey = 'home' | 'videos' | 'live' | 'tv' | 'search' | 'themes' | 'account';
+export type NavKey = 'home' | 'videos' | 'live' | 'stages' | 'tv' | 'search' | 'themes' | 'account';
 
 export interface NavItem {
   key: NavKey;
@@ -25,6 +25,7 @@ export const NAV_ITEMS: NavItem[] = [
   { key: 'home', label: 'Home', icon: 'home', themeIcon: 'home' },
   { key: 'videos', label: 'Videos', icon: 'film', themeIcon: 'videos' },
   { key: 'live', label: 'Live', icon: 'radio', themeIcon: 'live' },
+  { key: 'stages', label: 'Stages & Debates', icon: 'mic', themeIcon: 'stages' },
   { key: 'tv', label: 'Live TV', icon: 'tv', themeIcon: 'tv' },
   { key: 'search', label: 'Search', icon: 'search', themeIcon: 'search' },
   { key: 'themes', label: 'Themes', icon: 'color-palette-outline', themeIcon: 'paint' },
@@ -202,14 +203,14 @@ const styles = StyleSheet.create({
   list: {
     flex: 1,
     justifyContent: 'center',
-    // Below the brand mark, which is pinned to the top safe line. Seven items
+    // Below the brand mark, which is pinned to the top safe line. Eight items
     // centred in the full height would run the first one into it.
     paddingTop: OVERSCAN.y + s(44),
     paddingBottom: OVERSCAN.y,
     // 34 + the item's own 14 puts the icon's left edge on the 48dp safe line.
     paddingLeft: s(34),
     paddingRight: spacing.md,
-    gap: s(6),
+    gap: s(4),
   },
   brand: {
     height: s(52),
@@ -235,7 +236,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    height: s(48),
+    height: s(44),
     paddingHorizontal: spacing.md,
     borderRadius: radius.pill,
     // Reserved so the active border does not resize the row when it appears.

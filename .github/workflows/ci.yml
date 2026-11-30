@@ -69,6 +69,8 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -120,3 +122,23 @@ jobs:
           name: riftn-tv-apk
           path: android/app/build/outputs/apk/release/app-release.apk
           retention-days: 14
+
+      # Every merge to main is a test build testers can install. It goes up as
+      # the newest GitHub release with the APK named riftn-tv.apk, so one link
+      # never changes:
+      #   https://github.com/Riftn/riftn-tv/releases/latest/download/riftn-tv.apk
+      # Type that into the Downloader app on the TV (or sideload it) to install
+      # or update.
+      - name: Publish the test build
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./app.json').expo.version")
+          TAG="v${VERSION}-test.${GITHUB_RUN_NUMBER}"
+          cp android/app/build/outputs/apk/release/app-release.apk riftn-tv.apk
+          gh release create "$TAG" riftn-tv.apk \
+            --target "$GITHUB_SHA" \
+            --latest \
+            --title "Riftn TV ${VERSION} (test ${GITHUB_RUN_NUMBER})" \
+            --notes "Test build from ${GITHUB_SHA::8}. Install on Android TV / Google TV / Fire TV: open https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/riftn-tv.apk in the Downloader app."

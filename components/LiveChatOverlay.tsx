@@ -1,3 +1,4 @@
+import { avatarRadius } from './Avatar';
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -105,7 +106,7 @@ export function LiveChatOverlay({
 const avatarStyle = {
   width: s(30),
   height: s(30),
-  borderRadius: s(15),
+  borderRadius: avatarRadius(s(30)),
   backgroundColor: colors.neutrals[800],
 } as const;
 

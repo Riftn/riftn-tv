@@ -11,7 +11,7 @@ import {
   type TvRequest,
   type TipIntent,
 } from '../services/tvRequest.service';
-import { compactNumber } from '../lib/format';
+import { tokenAmount } from '../lib/format';
 import { colors, radius, spacing, s } from '../config/theme';
 
 /** Matches the phone app's quick amounts, trimmed to what fits one TV row. */
@@ -84,6 +84,8 @@ export function TipSheet({
       const intent: TipIntent = {
         tokenId,
         amount: value,
+        // The symbol the phone resolves the token by. People only ever see
+        // "tokens" for it.
         tokenSymbol: 'DHB',
         recipient,
         recipientName,
@@ -164,7 +166,7 @@ export function TipSheet({
                         variant="card"
                         color={focused ? colors.controlFocusedForeground : colors.foreground}
                       >
-                        {compactNumber(value)} DHB
+                        {tokenAmount(value)} tokens
                       </Txt>
                     </View>
                   )}
@@ -179,7 +181,7 @@ export function TipSheet({
             <ActivityIndicator size="large" color={colors.foreground} />
             <Txt variant="title">Check your phone</Txt>
             <Txt variant="body" color={colors.neutrals[300]} style={styles.centredText}>
-              Approve the {compactNumber(amount ?? 0)} DHB tip
+              Approve the {tokenAmount(amount ?? 0)} token tip
               {recipientName ? ` to ${recipientName}` : ''} in the Riftn app.
             </Txt>
             {/* The exact path, not just "on your phone". The request expires in
@@ -199,7 +201,7 @@ export function TipSheet({
             <Ionicons name="checkmark-circle" size={s(52)} color={colors.success} />
             <Txt variant="title">Tip sent</Txt>
             <Txt variant="body" color={colors.neutrals[300]}>
-              {compactNumber(amount ?? 0)} DHB
+              {tokenAmount(amount ?? 0)} tokens
               {recipientName ? ` to ${recipientName}` : ''}
             </Txt>
             {!!request?.txHash && (

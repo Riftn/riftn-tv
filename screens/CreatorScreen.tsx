@@ -1,6 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Image } from 'expo-image';
 import {
   useNavigation,
   useRoute,
@@ -19,10 +18,12 @@ import { getAccountInfo } from '../services/user.service';
 import { isFollowing, setFollowing, type FollowStatus } from '../services/engagement.service';
 import { getFeed, isPlayableOnTv, resolveViewCount } from '../services/feed.service';
 import { useAuth } from '../contexts/AuthContext';
-import { avatarUrl, posterUrl } from '../lib/media';
+import { posterUrl } from '../lib/media';
+import { Avatar } from '../components/Avatar';
+import { useRings } from '../services/rings.service';
 import { openFeedItem } from '../lib/open';
 import { useGrid } from '../lib/useGrid';
-import { compactNumber } from '../lib/format';
+import { formatCount } from '../lib/format';
 import { colors, radius, spacing, OVERSCAN, STAGE_INSET, s } from '../config/theme';
 import type { RootStackParamList } from '../navigation/types';
 
@@ -60,6 +61,7 @@ export function CreatorScreen() {
   // item, which always carries `minter`) or only from the profile lookup (when
   // navigating by username), so the query waits for whichever turns up.
   const address = route.params.address ?? profile.data?.address;
+  const ringFor = useRings([address]);
 
   const posts = useInfiniteQuery({
     queryKey: ['creator', 'posts', address ?? ''],
@@ -96,18 +98,7 @@ export function CreatorScreen() {
         }}
         header={
           <View style={styles.header}>
-            {account?.avatarImageUrl ? (
-              <Image
-                source={{ uri: avatarUrl(account.avatarImageUrl, 96) }}
-                style={styles.avatar}
-                contentFit="cover"
-                cachePolicy="memory-disk"
-              />
-            ) : (
-              <View style={[styles.avatar, styles.avatarEmpty]}>
-                <Ionicons name="person" size={s(32)} color={colors.neutrals[600]} />
-              </View>
-            )}
+            <Avatar uri={account?.avatarImageUrl} size={s(64)} ring={ringFor(address)} />
 
             <View style={styles.headerText}>
               <Txt variant="title" numberOfLines={1}>
@@ -116,7 +107,7 @@ export function CreatorScreen() {
               <Txt variant="meta" color={colors.mutedForeground}>
                 {[
                   account?.username ? `@${account.username}` : null,
-                  `${compactNumber(account?.followers ?? 0)} followers`,
+                  `${formatCount(account?.followers ?? 0)} followers`,
                 ]
                   .filter(Boolean)
                   .join('  ·  ')}
@@ -226,16 +217,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.lg,
     paddingBottom: spacing.lg,
-  },
-  avatar: {
-    width: s(64),
-    height: s(64),
-    borderRadius: s(32),
-    backgroundColor: colors.neutrals[800],
-  },
-  avatarEmpty: {
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   headerText: {
     flex: 1,

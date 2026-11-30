@@ -1,11 +1,12 @@
 import type { NavigationProp } from '@react-navigation/native';
-import { videoUrl, cdnPath, liveHlsCandidates, liveThumbnail } from './media';
-import { compactNumber } from './format';
+import { cdnPath, liveHlsCandidates, liveThumbnail, playbackSources } from './media';
+import { formatCount } from './format';
 import { creatorName, postTitle, resolveViewCount, type FeedItem } from '../services/feed.service';
 import type { LiveStream, LiveReplay } from '../services/live.service';
 import { chatRoomFor } from '../services/liveChat.service';
 import type { TVChannel } from '../services/liveTv.service';
-import type { RootStackParamList, ShortClip } from '../navigation/types';
+import type { PlayerParams, RootStackParamList, ShortClip } from '../navigation/types';
+import type { Stage } from '../services/stages.service';
 
 type Nav = NavigationProp<RootStackParamList>;
 
@@ -21,14 +22,14 @@ type Nav = NavigationProp<RootStackParamList>;
  */
 
 export function openFeedItem(navigation: Nav, item: FeedItem) {
-  const url = item.videoUrl ? cdnPath(item.videoUrl) : videoUrl(item.tokenId);
-  if (!url) return;
+  const sources = playbackSources(item);
+  if (!sources.length) return;
 
   navigation.navigate('Player', {
     kind: 'video',
     title: item.name || 'Untitled',
-    subtitle: `${creatorName(item)}  ·  ${compactNumber(resolveViewCount(item))} views`,
-    sources: [url],
+    subtitle: `${creatorName(item)}  ·  ${formatCount(resolveViewCount(item))} views`,
+    sources,
     poster: item.imageUrl ? cdnPath(item.imageUrl) : undefined,
     durationSeconds: item.videoDuration,
     tokenId: item.tokenId,
@@ -65,10 +66,15 @@ export function openCreatorFromItem(navigation: Nav, item: FeedItem) {
 }
 
 export function openStream(navigation: Nav, stream: LiveStream) {
-  const sources = liveHlsCandidates(stream);
-  if (!sources.length) return;
+  const params = streamParams(stream);
+  if (params) navigation.navigate('Player', params);
+}
 
-  navigation.navigate('Player', {
+/** Player params for a live stream, or null when it has nothing to play. */
+export function streamParams(stream: LiveStream): PlayerParams | null {
+  const sources = liveHlsCandidates(stream);
+  if (!sources.length) return null;
+  return {
     kind: 'live',
     title: stream.title || 'Untitled stream',
     subtitle: stream.account?.displayName || stream.account?.username || undefined,
@@ -79,7 +85,7 @@ export function openStream(navigation: Nav, stream: LiveStream) {
     chatRoom: stream.tokenId != null ? chatRoomFor(stream.tokenId) : undefined,
     creatorAddress: stream.account?.address ?? stream.address,
     creatorName: stream.account?.displayName || stream.account?.username,
-  });
+  };
 }
 
 /** A finished live plays like any other video: the recording is an MP4. */
@@ -117,7 +123,7 @@ export function openChannel(navigation: Nav, channel: TVChannel) {
 
 /** A short as the Shorts player carries it, or null when it has no video. */
 export function toShortClip(item: FeedItem): ShortClip | null {
-  const url = item.videoUrl ? cdnPath(item.videoUrl) : videoUrl(item.tokenId);
+  const [url, fallbackUrl] = playbackSources(item);
   if (!url || item.tokenId == null) return null;
   return {
     tokenId: item.tokenId,
@@ -126,6 +132,7 @@ export function toShortClip(item: FeedItem): ShortClip | null {
     creatorAddress: item.minter ?? item.minterUser?.address,
     creatorHandle: item.minterUsername ?? item.minterUser?.username,
     url,
+    fallbackUrl,
     poster: item.imageUrl ? cdnPath(item.imageUrl) : undefined,
     views: resolveViewCount(item),
     isLiked: item.isLiked,
@@ -149,4 +156,19 @@ export function openShorts(navigation: Nav, items: FeedItem[], start: FeedItem, 
   }
   if (!clips.length) return;
   navigation.navigate('Shorts', { clips, index, nextPage });
+}
+
+/** A finished Stage: its recording plays as audio over the Stage's art. */
+export function openStageReplay(navigation: Nav, stage: Stage) {
+  if (!stage.recording_url) return;
+  navigation.navigate('Player', {
+    kind: 'video',
+    audioOnly: true,
+    title: stage.title || 'Stage',
+    subtitle: `${stage.host_username ? `@${stage.host_username}` : 'Stage'}  ·  Stage replay`,
+    sources: [cdnPath(stage.recording_url)],
+    poster: stage.cover_image_url ? cdnPath(stage.cover_image_url) : undefined,
+    creatorAddress: stage.host_wallet_address,
+    creatorName: stage.host_username ?? undefined,
+  });
 }

@@ -3,7 +3,8 @@ import type { ImageSourcePropType } from 'react-native';
 /**
  * Riftn's themes, on the television.
  *
- * The same twelve dark themes the site and the phone app offer, with the same
+ * The dark themes the site and the phone app offer (System Light is left out:
+ * a TV is watched in a dark room), with the same
  * page colours and accents (dehub-mobile theme/colors.ts). What differs is the
  * backdrop. The site and the phone run each theme's scene live (Three.js and
  * canvas); a TV box has a phone-class GPU from five years ago and is also
@@ -18,6 +19,8 @@ import type { ImageSourcePropType } from 'react-native';
 
 export type TvThemeKey =
   | 'system'
+  | 'glass'
+  | 'minimal'
   | 'hazy'
   | 'osaka'
   | 'war'
@@ -30,7 +33,7 @@ export type TvThemeKey =
   | 'lavalamp'
   | 'winter';
 
-export type ThemeIconKey = 'home' | 'videos' | 'live' | 'tv' | 'search' | 'paint' | 'profile';
+export type ThemeIconKey = 'home' | 'videos' | 'live' | 'stages' | 'debates' | 'tv' | 'search' | 'paint' | 'profile';
 
 export interface TvTheme {
   key: TvThemeKey;
@@ -43,6 +46,10 @@ export interface TvTheme {
   accentForeground: string;
   backdrop: ImageSourcePropType | null;
   icons: Record<ThemeIconKey, ImageSourcePropType> | null;
+  /** Minimal: square tiles and hairlines instead of rounded cards. */
+  square?: boolean;
+  /** Glass: a thin lit rim round every tile, brighter along the top edge. */
+  rim?: { color: string; top: string };
 }
 
 const WHITE = '#F4F4F5';
@@ -50,10 +57,34 @@ const INK = '#09090B';
 
 /* eslint-disable @typescript-eslint/no-require-imports */
 const ICONS: Record<Exclude<TvThemeKey, 'system'>, Record<ThemeIconKey, ImageSourcePropType>> = {
+  glass: {
+    home: require('../assets/themes/glass/home.webp'),
+    videos: require('../assets/themes/glass/videos.webp'),
+    live: require('../assets/themes/glass/live.webp'),
+    stages: require('../assets/themes/glass/stages.webp'),
+    debates: require('../assets/themes/glass/debates.webp'),
+    tv: require('../assets/themes/glass/tv.webp'),
+    search: require('../assets/themes/glass/search.webp'),
+    paint: require('../assets/themes/glass/paint.webp'),
+    profile: require('../assets/themes/glass/profile.webp'),
+  },
+  minimal: {
+    home: require('../assets/themes/minimal/home.webp'),
+    videos: require('../assets/themes/minimal/videos.webp'),
+    live: require('../assets/themes/minimal/live.webp'),
+    stages: require('../assets/themes/minimal/stages.webp'),
+    debates: require('../assets/themes/minimal/debates.webp'),
+    tv: require('../assets/themes/minimal/tv.webp'),
+    search: require('../assets/themes/minimal/search.webp'),
+    paint: require('../assets/themes/minimal/paint.webp'),
+    profile: require('../assets/themes/minimal/profile.webp'),
+  },
   hazy: {
     home: require('../assets/themes/hazy/home.webp'),
     videos: require('../assets/themes/hazy/videos.webp'),
     live: require('../assets/themes/hazy/live.webp'),
+    stages: require('../assets/themes/hazy/stages.webp'),
+    debates: require('../assets/themes/hazy/debates.webp'),
     tv: require('../assets/themes/hazy/tv.webp'),
     search: require('../assets/themes/hazy/search.webp'),
     paint: require('../assets/themes/hazy/paint.webp'),
@@ -63,6 +94,8 @@ const ICONS: Record<Exclude<TvThemeKey, 'system'>, Record<ThemeIconKey, ImageSou
     home: require('../assets/themes/osaka/home.webp'),
     videos: require('../assets/themes/osaka/videos.webp'),
     live: require('../assets/themes/osaka/live.webp'),
+    stages: require('../assets/themes/osaka/stages.webp'),
+    debates: require('../assets/themes/osaka/debates.webp'),
     tv: require('../assets/themes/osaka/tv.webp'),
     search: require('../assets/themes/osaka/search.webp'),
     paint: require('../assets/themes/osaka/paint.webp'),
@@ -72,6 +105,8 @@ const ICONS: Record<Exclude<TvThemeKey, 'system'>, Record<ThemeIconKey, ImageSou
     home: require('../assets/themes/war/home.webp'),
     videos: require('../assets/themes/war/videos.webp'),
     live: require('../assets/themes/war/live.webp'),
+    stages: require('../assets/themes/war/stages.webp'),
+    debates: require('../assets/themes/war/debates.webp'),
     tv: require('../assets/themes/war/tv.webp'),
     search: require('../assets/themes/war/search.webp'),
     paint: require('../assets/themes/war/paint.webp'),
@@ -81,6 +116,8 @@ const ICONS: Record<Exclude<TvThemeKey, 'system'>, Record<ThemeIconKey, ImageSou
     home: require('../assets/themes/jungle/home.webp'),
     videos: require('../assets/themes/jungle/videos.webp'),
     live: require('../assets/themes/jungle/live.webp'),
+    stages: require('../assets/themes/jungle/stages.webp'),
+    debates: require('../assets/themes/jungle/debates.webp'),
     tv: require('../assets/themes/jungle/tv.webp'),
     search: require('../assets/themes/jungle/search.webp'),
     paint: require('../assets/themes/jungle/paint.webp'),
@@ -90,6 +127,8 @@ const ICONS: Record<Exclude<TvThemeKey, 'system'>, Record<ThemeIconKey, ImageSou
     home: require('../assets/themes/island/home.webp'),
     videos: require('../assets/themes/island/videos.webp'),
     live: require('../assets/themes/island/live.webp'),
+    stages: require('../assets/themes/island/stages.webp'),
+    debates: require('../assets/themes/island/debates.webp'),
     tv: require('../assets/themes/island/tv.webp'),
     search: require('../assets/themes/island/search.webp'),
     paint: require('../assets/themes/island/paint.webp'),
@@ -99,6 +138,8 @@ const ICONS: Record<Exclude<TvThemeKey, 'system'>, Record<ThemeIconKey, ImageSou
     home: require('../assets/themes/hacker/home.webp'),
     videos: require('../assets/themes/hacker/videos.webp'),
     live: require('../assets/themes/hacker/live.webp'),
+    stages: require('../assets/themes/hacker/stages.webp'),
+    debates: require('../assets/themes/hacker/debates.webp'),
     tv: require('../assets/themes/hacker/tv.webp'),
     search: require('../assets/themes/hacker/search.webp'),
     paint: require('../assets/themes/hacker/paint.webp'),
@@ -108,6 +149,8 @@ const ICONS: Record<Exclude<TvThemeKey, 'system'>, Record<ThemeIconKey, ImageSou
     home: require('../assets/themes/horror/home.webp'),
     videos: require('../assets/themes/horror/videos.webp'),
     live: require('../assets/themes/horror/live.webp'),
+    stages: require('../assets/themes/horror/stages.webp'),
+    debates: require('../assets/themes/horror/debates.webp'),
     tv: require('../assets/themes/horror/tv.webp'),
     search: require('../assets/themes/horror/search.webp'),
     paint: require('../assets/themes/horror/paint.webp'),
@@ -117,6 +160,8 @@ const ICONS: Record<Exclude<TvThemeKey, 'system'>, Record<ThemeIconKey, ImageSou
     home: require('../assets/themes/cosmic/home.webp'),
     videos: require('../assets/themes/cosmic/videos.webp'),
     live: require('../assets/themes/cosmic/live.webp'),
+    stages: require('../assets/themes/cosmic/stages.webp'),
+    debates: require('../assets/themes/cosmic/debates.webp'),
     tv: require('../assets/themes/cosmic/tv.webp'),
     search: require('../assets/themes/cosmic/search.webp'),
     paint: require('../assets/themes/cosmic/paint.webp'),
@@ -126,6 +171,8 @@ const ICONS: Record<Exclude<TvThemeKey, 'system'>, Record<ThemeIconKey, ImageSou
     home: require('../assets/themes/swarms/home.webp'),
     videos: require('../assets/themes/swarms/videos.webp'),
     live: require('../assets/themes/swarms/live.webp'),
+    stages: require('../assets/themes/swarms/stages.webp'),
+    debates: require('../assets/themes/swarms/debates.webp'),
     tv: require('../assets/themes/swarms/tv.webp'),
     search: require('../assets/themes/swarms/search.webp'),
     paint: require('../assets/themes/swarms/paint.webp'),
@@ -135,6 +182,8 @@ const ICONS: Record<Exclude<TvThemeKey, 'system'>, Record<ThemeIconKey, ImageSou
     home: require('../assets/themes/lavalamp/home.webp'),
     videos: require('../assets/themes/lavalamp/videos.webp'),
     live: require('../assets/themes/lavalamp/live.webp'),
+    stages: require('../assets/themes/lavalamp/stages.webp'),
+    debates: require('../assets/themes/lavalamp/debates.webp'),
     tv: require('../assets/themes/lavalamp/tv.webp'),
     search: require('../assets/themes/lavalamp/search.webp'),
     paint: require('../assets/themes/lavalamp/paint.webp'),
@@ -144,6 +193,8 @@ const ICONS: Record<Exclude<TvThemeKey, 'system'>, Record<ThemeIconKey, ImageSou
     home: require('../assets/themes/winter/home.webp'),
     videos: require('../assets/themes/winter/videos.webp'),
     live: require('../assets/themes/winter/live.webp'),
+    stages: require('../assets/themes/winter/stages.webp'),
+    debates: require('../assets/themes/winter/debates.webp'),
     tv: require('../assets/themes/winter/tv.webp'),
     search: require('../assets/themes/winter/search.webp'),
     paint: require('../assets/themes/winter/paint.webp'),
@@ -151,7 +202,8 @@ const ICONS: Record<Exclude<TvThemeKey, 'system'>, Record<ThemeIconKey, ImageSou
   },
 };
 
-const BACKDROPS: Record<Exclude<TvThemeKey, 'system'>, ImageSourcePropType> = {
+const BACKDROPS: Record<Exclude<TvThemeKey, 'system' | 'minimal'>, ImageSourcePropType> = {
+  glass: require('../assets/themes/glass/backdrop.jpg'),
   hazy: require('../assets/themes/hazy/backdrop.jpg'),
   osaka: require('../assets/themes/osaka/backdrop.jpg'),
   war: require('../assets/themes/war/backdrop.jpg'),
@@ -167,7 +219,7 @@ const BACKDROPS: Record<Exclude<TvThemeKey, 'system'>, ImageSourcePropType> = {
 /* eslint-enable @typescript-eslint/no-require-imports */
 
 function canvas(
-  key: Exclude<TvThemeKey, 'system'>,
+  key: Exclude<TvThemeKey, 'system' | 'minimal'>,
   name: string,
   page: string,
   accent = WHITE,
@@ -179,6 +231,22 @@ function canvas(
 /** In the order the site's theme picker lists them. */
 export const TV_THEMES: TvTheme[] = [
   { key: 'system', name: 'System', page: '#010305', accent: WHITE, accentForeground: INK, backdrop: null, icons: null },
+  // Pool light: rippling water light under thin clear glass. The site and the
+  // app run the shader live; here it is one still of the same shader.
+  {
+    ...canvas('glass', 'Glass', '#082a30', '#d7ffff', '#082a30'),
+    rim: { color: 'rgba(225,255,255,0.22)', top: 'rgba(255,255,255,0.55)' },
+  },
+  {
+    key: 'minimal',
+    name: 'Minimal',
+    page: '#000000',
+    accent: WHITE,
+    accentForeground: INK,
+    backdrop: null,
+    icons: ICONS.minimal,
+    square: true,
+  },
   canvas('hazy', 'Hazy Nights', '#0A0714'),
   canvas('osaka', 'Osaka', '#0A0812', '#FF6FB5', '#0A0812'),
   canvas('war', 'War', '#060A09', '#4FE3E0', '#060A09'),

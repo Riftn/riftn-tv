@@ -10,6 +10,7 @@ import {
   cdnPath,
   posterUrl,
   avatarUrl,
+  playbackSources,
   videoUrl,
   livepeerHls,
   livepeerHlsCandidates,
@@ -31,7 +32,7 @@ describe('cdnImage', () => {
 
   it('routes our own CDN through the resizer when a width is given', () => {
     const out = cdnImage(`${CDN}/images/1.jpg`, { width: 176 });
-    expect(out).toContain('https://dehub.io/cdn-cgi/image/');
+    expect(out).toContain('https://origin.dehub.io/cdn-cgi/image/');
     expect(out).toContain(`${CDN}/images/1.jpg`);
     expect(out).toContain('format=webp');
   });
@@ -158,5 +159,16 @@ describe('live sources', () => {
     expect(liveThumbnail({ provider: 'mediamtx', playbackId: 'x', thumbnail: 'live/thumbnails/a.jpg' })).toBe(
       `${CDN}/live/thumbnails/a.jpg`,
     );
+  });
+});
+
+describe('playbackSources', () => {
+  it('plays the HLS ladder first and keeps the MP4 as the fallback', () => {
+    const out = playbackSources({ tokenId: 8882, videoUrl: 'videos/8882.mp4', hlsUrl: 'videos/8882/hls/x/master.m3u8' });
+    expect(out).toEqual([`${CDN}/videos/8882/hls/x/master.m3u8`, `${CDN}/videos/8882.mp4`]);
+  });
+
+  it('falls back to the MP4 alone when there is no ladder', () => {
+    expect(playbackSources({ tokenId: 5 })).toEqual([`${CDN}/videos/5.mp4`]);
   });
 });
