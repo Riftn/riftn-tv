@@ -23,6 +23,7 @@ import { openFeedItem, openChannel, openCreator } from '../lib/open';
 import { useDebouncedValue } from '../lib/useDebouncedValue';
 import { colors, radius, spacing, cardSize, OVERSCAN, STAGE_INSET, s } from '../config/theme';
 import type { RootStackParamList } from '../navigation/types';
+import { t } from '../lib/i18n';
 
 const MIN_QUERY_LENGTH = 2;
 
@@ -80,7 +81,7 @@ export function SearchScreen() {
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.header}>
-        <Txt variant="title">Search</Txt>
+        <Txt variant="title">{t('Search')}</Txt>
         <View style={[styles.field, inputFocused && styles.fieldFocused]}>
           <Ionicons
             name="search"
@@ -92,7 +93,7 @@ export function SearchScreen() {
             onChangeText={setRaw}
             onFocus={() => setInputFocused(true)}
             onBlur={() => setInputFocused(false)}
-            placeholder="Creators, videos, channels"
+            placeholder={t('Creators, videos, channels')}
             placeholderTextColor={colors.dimForeground}
             style={styles.input}
             autoCorrect={false}
@@ -108,8 +109,8 @@ export function SearchScreen() {
       {!enabled && (
         <EmptyState
           icon="search-outline"
-          title="What are you looking for?"
-          detail="Type at least two characters to search Riftn videos and live TV channels."
+          title={t('What are you looking for?')}
+          detail={t('Type at least two characters to search Riftn videos and live TV channels.')}
         />
       )}
 
@@ -117,7 +118,7 @@ export function SearchScreen() {
         <EmptyState
           icon="search-outline"
           title={`Nothing for “${query}”`}
-          detail="Try a creator name, a video title, or a broadcaster."
+          detail={t('Try a creator name, a video title, or a broadcaster.')}
         />
       )}
 
@@ -127,7 +128,7 @@ export function SearchScreen() {
               a person, and burying them under that person's videos means
               scrolling past the answer to reach it. */}
           <Rail
-            title="Creators"
+            title={t('Creators')}
             data={accountItems}
             itemWidth={cardSize.square.width}
             itemHeight={cardSize.square.height}
@@ -149,15 +150,15 @@ export function SearchScreen() {
           />
 
           <Rail
-            title="Videos"
-            subtitle={videoItems.length ? `${videoItems.length} results` : undefined}
+            title={t('Videos')}
+            subtitle={videoItems.length ? t('{n} results', { n: videoItems.length }) : undefined}
             data={videoItems}
             itemWidth={cardSize.wide.width}
             itemHeight={cardSize.wide.height}
             keyExtractor={(item, i) => String(item.tokenId ?? i)}
             renderItem={(item, index, api) => (
               <PosterCard
-                title={item.name || 'Untitled'}
+                title={item.name || t('Untitled')}
                 imageUrl={posterUrl(item, cardSize.wide.width)}
                 durationSeconds={item.videoDuration}
                 subtitle={creatorName(item)}
@@ -169,8 +170,8 @@ export function SearchScreen() {
           />
 
           <Rail
-            title="Live TV channels"
-            subtitle={channelItems.length ? `${channelItems.length} results` : undefined}
+            title={t('Live TV channels')}
+            subtitle={channelItems.length ? t('{n} results', { n: channelItems.length }) : undefined}
             data={channelItems}
             itemWidth={cardSize.square.width}
             itemHeight={cardSize.square.height}
@@ -212,7 +213,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     height: s(56),
     maxWidth: s(700),
-    borderRadius: radius.pill,
+    borderRadius: radius.field,
     borderWidth: s(2),
     borderColor: colors.border,
     backgroundColor: colors.card,

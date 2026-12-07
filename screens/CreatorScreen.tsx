@@ -26,6 +26,7 @@ import { useGrid } from '../lib/useGrid';
 import { formatCount } from '../lib/format';
 import { colors, radius, spacing, OVERSCAN, STAGE_INSET, s } from '../config/theme';
 import type { RootStackParamList } from '../navigation/types';
+import { t } from '../lib/i18n';
 
 const COLUMNS = 4;
 const PAGE_SIZE = 24;
@@ -78,10 +79,10 @@ export function CreatorScreen() {
     [posts.data],
   );
 
-  if (profile.isLoading) return <Loading label={name ? `Loading ${name}` : 'Loading creator'} />;
+  if (profile.isLoading) return <Loading label={name ? t('Loading {name}', { name }) : t('Loading creator')} />;
 
   const account = profile.data;
-  const displayName = account?.displayName || account?.username || name || 'Creator';
+  const displayName = account?.displayName || account?.username || name || t('Creator');
 
   return (
     <View style={styles.root}>
@@ -92,7 +93,7 @@ export function CreatorScreen() {
         itemWidth={cellWidth}
         itemHeight={cellHeight}
         keyExtractor={(item, i) => String(item.tokenId ?? i)}
-        emptyLabel={posts.isLoading ? 'Loading…' : `${displayName} has not posted any video yet`}
+        emptyLabel={posts.isLoading ? t('Loading…') : t('{name} has not posted any video yet', { name: displayName })}
         onEndReached={() => {
           if (posts.hasNextPage && !posts.isFetchingNextPage) void posts.fetchNextPage();
         }}
@@ -107,7 +108,7 @@ export function CreatorScreen() {
               <Txt variant="meta" color={colors.mutedForeground}>
                 {[
                   account?.username ? `@${account.username}` : null,
-                  `${formatCount(account?.followers ?? 0)} followers`,
+                  t('{n} followers', { n: formatCount(account?.followers ?? 0) }),
                 ]
                   .filter(Boolean)
                   .join('  ·  ')}
@@ -126,7 +127,7 @@ export function CreatorScreen() {
         }
         renderItem={(item, _index, autoFocus) => (
           <PosterCard
-            title={item.name || 'Untitled'}
+            title={item.name || t('Untitled')}
             imageUrl={posterUrl(item, cellWidth)}
             durationSeconds={item.videoDuration}
             views={resolveViewCount(item)}
@@ -183,10 +184,10 @@ function FollowButton({
   }, [myAddress, pending, status, targetAddress]);
 
   const label =
-    status === 'following' ? 'Following' : status === 'requested' ? 'Requested' : 'Follow';
+    status === 'following' ? t('Following') : status === 'requested' ? t('Requested') : t('Follow');
 
   return (
-    <Focusable onPress={toggle} scaleOnFocus={false} ring={false} borderRadius={radius.pill}>
+    <Focusable onPress={toggle} scaleOnFocus={false} ring={false} borderRadius={radius.button}>
       {(focused) => (
         <View style={[styles.follow, focused && styles.followFocused, pending && styles.followBusy]}>
           <Ionicons
@@ -228,7 +229,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
-    borderRadius: radius.pill,
+    borderRadius: radius.button,
     borderWidth: s(2),
     borderColor: colors.border,
     backgroundColor: colors.control,

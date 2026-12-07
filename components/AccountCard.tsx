@@ -7,6 +7,7 @@ import { Avatar, type AvatarRing } from './Avatar';
 import { formatCount } from '../lib/format';
 import { colors, radius, spacing, cardSize, s } from '../config/theme';
 import type { AccountInfo } from '../services/user.service';
+import { t } from '../lib/i18n';
 
 export interface AccountCardProps {
   account: AccountInfo;
@@ -54,7 +55,7 @@ export function AccountCard({
               {name}
             </Txt>
             <Txt variant="meta" color={colors.mutedForeground} numberOfLines={1}>
-              {formatCount(account.followers ?? 0)} followers
+              {t('{n} followers', { n: formatCount(account.followers ?? 0) })}
             </Txt>
           </View>
         </View>

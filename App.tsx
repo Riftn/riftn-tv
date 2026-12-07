@@ -14,6 +14,7 @@ import {
 import { RootNavigator } from './navigation/RootNavigator';
 import { AuthProvider } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
+import { LanguageProvider } from './contexts/LanguageContext';
 import { queryClient } from './config/queryClient';
 import { colors } from './config/theme';
 
@@ -61,10 +62,12 @@ export default function App() {
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <ThemeProvider>
-            <View style={styles.root}>
-              <StatusBar hidden />
-              <RootNavigator />
-            </View>
+            <LanguageProvider>
+              <View style={styles.root}>
+                <StatusBar hidden />
+                <RootNavigator />
+              </View>
+            </LanguageProvider>
           </ThemeProvider>
         </AuthProvider>
       </QueryClientProvider>

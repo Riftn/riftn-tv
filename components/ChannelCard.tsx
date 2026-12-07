@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useSurface } from '../lib/useSurface';
@@ -39,14 +39,18 @@ export function ChannelCard({
   autoFocus,
 }: ChannelCardProps) {
   const surface = useSurface();
+  // Logos are third-party URLs and plenty are dead. A failed one falls back to
+  // the initials instead of leaving an empty plate.
+  const [logoFailed, setLogoFailed] = useState(false);
   return (
     <Focusable onPress={onPress} onFocus={onFocus} autoFocus={autoFocus} borderRadius={radius.md}>
       {(focused) => (
         <View style={{ width }}>
           <View style={[styles.plate, { width, height, borderRadius: surface.corner(radius.md) }]}>
-            {channel.logo ? (
+            {channel.logo && !logoFailed ? (
               <Image
                 source={{ uri: channel.logo }}
+                onError={() => setLogoFailed(true)}
                 style={styles.logo}
                 contentFit="contain"
                 cachePolicy="memory-disk"

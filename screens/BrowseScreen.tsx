@@ -8,6 +8,8 @@ import { VideosScreen } from './VideosScreen';
 import { LiveScreen } from './LiveScreen';
 import { TVScreen } from './TVScreen';
 import { StagesScreen } from './StagesScreen';
+import { MusicScreen } from './MusicScreen';
+import { useLanguage } from '../contexts/LanguageContext';
 import { SearchScreen } from './SearchScreen';
 import { AccountScreen } from './AccountScreen';
 import { ThemesScreen } from './ThemesScreen';
@@ -28,6 +30,7 @@ import { ThemesScreen } from './ThemesScreen';
  */
 export function BrowseScreen() {
   const [section, setSection] = useState<NavKey>('home');
+  const { lang } = useLanguage();
 
   const handleSelect = useCallback((key: NavKey) => setSection(key), []);
 
@@ -45,8 +48,10 @@ export function BrowseScreen() {
   return (
     <View style={styles.root}>
       <ThemeBackdrop />
-      <SideNav active={section} onSelect={handleSelect} />
-      <View style={styles.content}>
+      {/* Keyed by language so a new language repaints every label at once,
+          without leaving the section the viewer is on. */}
+      <SideNav key={`nav-${lang}`} active={section} onSelect={handleSelect} />
+      <View key={`content-${lang}`} style={styles.content}>
         {/*
           Each section is keyed and mounted fresh. Keeping all five alive would
           hold five video-thumbnail caches and five live queries in memory on a
@@ -58,6 +63,7 @@ export function BrowseScreen() {
         {section === 'live' && <LiveScreen key="live" />}
         {section === 'stages' && <StagesScreen key="stages" />}
         {section === 'tv' && <TVScreen key="tv" />}
+        {section === 'music' && <MusicScreen key="music" />}
         {section === 'search' && <SearchScreen key="search" />}
         {section === 'themes' && <ThemesScreen key="themes" />}
         {section === 'account' && <AccountScreen key="account" />}

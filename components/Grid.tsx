@@ -2,6 +2,7 @@ import React from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { Txt } from './Txt';
 import { colors, spacing, OVERSCAN, RAIL_GAP, FOCUS_SCALE, STAGE_INSET, s } from '../config/theme';
+import { t } from '../lib/i18n';
 
 export interface GridProps<T> {
   data: T[];
@@ -37,7 +38,7 @@ export function Grid<T>({
   header,
   footer,
   onEndReached,
-  emptyLabel = 'Nothing here yet',
+  emptyLabel,
 }: GridProps<T>) {
   const overflow = Math.ceil((itemHeight * (FOCUS_SCALE - 1)) / 2) + s(5);
 
@@ -62,7 +63,7 @@ export function Grid<T>({
       ListEmptyComponent={
         <View style={styles.empty}>
           <Txt variant="body" color={colors.mutedForeground}>
-            {emptyLabel}
+            {emptyLabel ?? t('Nothing here yet')}
           </Txt>
         </View>
       }

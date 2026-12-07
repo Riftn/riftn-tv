@@ -9,6 +9,9 @@ import { useGrid } from '../lib/useGrid';
 import { useTvTheme } from '../contexts/ThemeContext';
 import { TV_THEMES, type TvTheme } from '../config/themes';
 import { colors, radius, spacing, OVERSCAN, s } from '../config/theme';
+import { PillRow } from '../components/PillRow';
+import { useLanguage, type LanguageChoice } from '../contexts/LanguageContext';
+import { LANGUAGES, t } from '../lib/i18n';
 
 const COLUMNS = 4;
 
@@ -21,6 +24,7 @@ const COLUMNS = 4;
  */
 export function ThemesScreen() {
   const { theme, setTheme } = useTvTheme();
+  const { choice, setChoice } = useLanguage();
   const { cellWidth, cellHeight } = useGrid(COLUMNS, 16 / 9);
 
   return (
@@ -30,23 +34,32 @@ export function ThemesScreen() {
         columns={COLUMNS}
         itemWidth={cellWidth}
         itemHeight={cellHeight}
-        keyExtractor={(t) => t.key}
+        keyExtractor={(th) => th.key}
         header={
           <View style={styles.header}>
-            <Txt variant="title">Themes</Txt>
-            <Txt variant="body" color={colors.mutedForeground}>
-              The same themes as riftn.com and the Riftn app. Saved on this TV only.
-            </Txt>
+            <Txt variant="title">{t('Themes & language')}</Txt>
+            <Txt variant="body" color={colors.mutedForeground}>{t('The same themes as riftn.com and the Riftn app. Saved on this TV only.')}</Txt>
+            <Txt variant="rail" style={styles.languageTitle}>{t('Language')}</Txt>
+            <PillRow
+              inset={false}
+              pills={[
+                { id: 'auto', label: t('Same as this TV') },
+                ...LANGUAGES.map((l) => ({ id: l.code, label: l.name })),
+              ]}
+              activeId={choice}
+              onSelect={(id) => setChoice(id as LanguageChoice)}
+            />
+            <Txt variant="rail" style={styles.languageTitle}>{t('Theme')}</Txt>
           </View>
         }
-        renderItem={(t) => (
+        renderItem={(th) => (
           <ThemeTile
-            theme={t}
+            theme={th}
             width={cellWidth}
             height={cellHeight}
-            active={t.key === theme.key}
-            autoFocus={t.key === theme.key}
-            onPress={() => setTheme(t.key)}
+            active={th.key === theme.key}
+            autoFocus={th.key === theme.key}
+            onPress={() => setTheme(th.key)}
           />
         )}
       />
@@ -118,6 +131,10 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     marginBottom: spacing.lg,
   },
+  languageTitle: {
+    marginTop: spacing.lg,
+    marginBottom: spacing.xs,
+  },
   tile: {
     borderRadius: radius.lg,
     overflow: 'hidden',
@@ -163,7 +180,7 @@ const styles = StyleSheet.create({
   systemPill: {
     height: s(14),
     width: '60%',
-    borderRadius: radius.pill,
+    borderRadius: radius.button,
     borderWidth: s(2),
     borderColor: '#FFFFFF',
   },

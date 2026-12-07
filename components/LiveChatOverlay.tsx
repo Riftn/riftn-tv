@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Txt } from './Txt';
 import { getChat, getChatHistory, type ChatLine } from '../services/liveChat.service';
 import { colors, spacing, OVERSCAN, s } from '../config/theme';
+import { t } from '../lib/i18n';
 
 /** Lines on screen. More than this and the column climbs over the picture. */
 const VISIBLE_LINES = 7;
@@ -73,11 +74,11 @@ export function LiveChatOverlay({
         style={styles.scrim}
       />
       <Txt variant="meta" color={colors.neutrals[300]} style={styles.heading}>
-        {isReplay ? 'Chat replay' : 'Live chat'}
+        {isReplay ? t('Chat replay') : t('Live chat')}
       </Txt>
       {empty ? (
         <Txt variant="meta" color={colors.neutrals[400]}>
-          {loading ? 'Loading chat…' : isReplay ? 'No chat yet at this point.' : 'Nobody has said anything yet.'}
+          {loading ? t('Loading chat…') : isReplay ? t('No chat yet at this point.') : t('Nobody has said anything yet.')}
         </Txt>
       ) : (
         lines.map((line) => (

@@ -23,6 +23,7 @@ import { react, toggleSave } from '../services/engagement.service';
 import { useAuth } from '../contexts/AuthContext';
 import { colors, radius, spacing, OVERSCAN, s } from '../config/theme';
 import type { RootStackParamList, ShortClip } from '../navigation/types';
+import { t } from '../lib/i18n';
 
 /** Load the next page this many clips before the end, so it is there in time. */
 const PREFETCH_AT = 3;
@@ -200,22 +201,17 @@ export function ShortsScreen() {
       </View>
 
       <View style={styles.left} pointerEvents="none">
-        <Txt variant="rail">Quick clips</Txt>
+        <Txt variant="rail">{t('Quick clips')}</Txt>
         <Txt variant="meta" color={colors.neutrals[300]}>
-          {index + 1} of {clips.length}
-          {nextPage.current != null ? '+' : ''}
+          {t('{a} of {b}', { a: index + 1, b: `${clips.length}${nextPage.current != null ? '+' : ''}` })}
         </Txt>
         <View style={styles.hint}>
           <Ionicons name="chevron-up" size={s(18)} color={colors.neutrals[300]} />
-          <Txt variant="meta" color={colors.neutrals[300]}>
-            Previous
-          </Txt>
+          <Txt variant="meta" color={colors.neutrals[300]}>{t('Previous')}</Txt>
         </View>
         <View style={styles.hint}>
           <Ionicons name="chevron-down" size={s(18)} color={colors.neutrals[300]} />
-          <Txt variant="meta" color={colors.neutrals[300]}>
-            Next
-          </Txt>
+          <Txt variant="meta" color={colors.neutrals[300]}>{t('Next')}</Txt>
         </View>
       </View>
 
@@ -226,7 +222,7 @@ export function ShortsScreen() {
           </Txt>
         )}
         <Txt variant="body" color={colors.neutrals[300]} numberOfLines={1}>
-          {clip.creatorName}  ·  {formatCount(clip.views)} views
+          {clip.creatorName}  ·  {t('{n} views', { n: formatCount(clip.views) })}
         </Txt>
 
         <View style={styles.buttons}>
@@ -234,14 +230,14 @@ export function ShortsScreen() {
             <>
               <RoundButton
                 icon={isLiked ? 'heart' : 'heart-outline'}
-                label={isLiked ? 'Liked' : 'Like'}
+                label={isLiked ? t('Liked') : t('Like')}
                 onPress={onLike}
                 autoFocus
                 focus={focus}
               />
               <RoundButton
                 icon={isSaved ? 'bookmark' : 'bookmark-outline'}
-                label={isSaved ? 'Saved' : 'Save'}
+                label={isSaved ? t('Saved') : t('Save')}
                 onPress={onSave}
                 focus={focus}
               />
@@ -249,7 +245,7 @@ export function ShortsScreen() {
           )}
           <RoundButton
             icon={commentsOpen ? 'chatbubble' : 'chatbubble-outline'}
-            label="Comments"
+            label={t('Comments')}
             onPress={() => setCommentsOpen((v) => !v)}
             autoFocus={!isSignedIn}
             focus={focus}
@@ -257,7 +253,7 @@ export function ShortsScreen() {
           {(!!clip.creatorAddress || !!clip.creatorHandle) && (
             <RoundButton
               icon="person-outline"
-              label="Creator"
+              label={t('Creator')}
               onPress={() =>
                 openCreator(navigation, {
                   handle: clip.creatorHandle,

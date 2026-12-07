@@ -6,6 +6,7 @@ import { Focusable } from './Focusable';
 import { startPairing, pollPairing, type Pairing } from '../services/pairing.service';
 import env from '../config/env';
 import { colors, radius, spacing, s } from '../config/theme';
+import { t } from '../lib/i18n';
 
 const POLL_INTERVAL_MS = 2_500;
 
@@ -107,28 +108,21 @@ export function PairingPanel({ onPaired, autoFocus }: PairingPanelProps) {
       {phase === 'starting' && (
         <View style={styles.centred}>
           <ActivityIndicator size="large" color={colors.foreground} />
-          <Txt variant="body" color={colors.mutedForeground}>
-            Getting a code…
-          </Txt>
+          <Txt variant="body" color={colors.mutedForeground}>{t('Getting a code…')}</Txt>
         </View>
       )}
 
       {phase === 'waiting' && !!pairing && (
         <>
-          <Txt variant="rail">Sign in with your phone</Txt>
+          <Txt variant="rail">{t('Sign in with your phone')}</Txt>
           <View style={styles.codeBox}>
             <Txt variant="hero" style={styles.code}>
               {pairing.code}
             </Txt>
           </View>
-          <Txt variant="body" color={colors.neutrals[300]}>
-            Open Riftn on your phone and go to
-          </Txt>
-          <Txt variant="card" color={colors.foreground}>
-            Settings → Privacy → Sign in a TV
-          </Txt>
-          <Txt variant="meta" color={colors.dimForeground}>
-            Or visit {host}/link · code expires in {secondsLeft}s
+          <Txt variant="body" color={colors.neutrals[300]}>{t('Open Riftn on your phone and go to')}</Txt>
+          <Txt variant="card" color={colors.foreground}>{t('Settings → Privacy → Sign in a TV')}</Txt>
+          <Txt variant="meta" color={colors.dimForeground}>{t('Or visit {host}/link · code expires in {n}s', { host, n: secondsLeft })}
           </Txt>
 
           {/*
@@ -144,7 +138,7 @@ export function PairingPanel({ onPaired, autoFocus }: PairingPanelProps) {
             autoFocus={autoFocus}
             scaleOnFocus={false}
             ring={false}
-            borderRadius={radius.pill}
+            borderRadius={radius.button}
           >
             {(focused) => (
               <View style={[styles.subtle, focused && styles.actionFocused]}>
@@ -156,9 +150,7 @@ export function PairingPanel({ onPaired, autoFocus }: PairingPanelProps) {
                 <Txt
                   variant="meta"
                   color={focused ? colors.controlFocusedForeground : colors.mutedForeground}
-                >
-                  Get a different code
-                </Txt>
+                >{t('Get a different code')}</Txt>
               </View>
             )}
           </Focusable>
@@ -174,12 +166,12 @@ export function PairingPanel({ onPaired, autoFocus }: PairingPanelProps) {
           />
           <Txt variant="rail">
             {phase === 'rejected'
-              ? 'Declined on your phone'
+              ? t('Declined on your phone')
               : phase === 'error'
-                ? 'Could not reach Riftn'
-                : 'That code expired'}
+                ? t('Could not reach Riftn')
+                : t('That code expired')}
           </Txt>
-          <Focusable onPress={() => void begin()} scaleOnFocus={false} ring={false} borderRadius={radius.pill}>
+          <Focusable onPress={() => void begin()} scaleOnFocus={false} ring={false} borderRadius={radius.button}>
             {(focused) => (
               <View style={[styles.action, focused && styles.actionFocused]}>
                 <Ionicons
@@ -190,9 +182,7 @@ export function PairingPanel({ onPaired, autoFocus }: PairingPanelProps) {
                 <Txt
                   variant="card"
                   color={focused ? colors.controlFocusedForeground : colors.foreground}
-                >
-                  Get a new code
-                </Txt>
+                >{t('Get a new code')}</Txt>
               </View>
             )}
           </Focusable>
@@ -233,9 +223,12 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     gap: spacing.sm,
     marginTop: spacing.sm,
+    // Pulled left by its own padding so the icon lines up with the text above;
+    // the focus fill still gets room around it.
+    marginLeft: -spacing.lg,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
-    borderRadius: radius.pill,
+    borderRadius: radius.button,
     borderWidth: s(2),
     borderColor: 'transparent',
   },
@@ -245,7 +238,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
-    borderRadius: radius.pill,
+    borderRadius: radius.button,
     borderWidth: s(2),
     borderColor: colors.border,
     backgroundColor: colors.control,

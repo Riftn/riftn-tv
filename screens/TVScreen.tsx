@@ -12,6 +12,7 @@ import { openChannel } from '../lib/open';
 import { useGrid } from '../lib/useGrid';
 import { colors, spacing, OVERSCAN, STAGE_INSET } from '../config/theme';
 import type { RootStackParamList } from '../navigation/types';
+import { t } from '../lib/i18n';
 
 const COLUMNS = 6;
 /** Twelve rows of six. More than anyone browses in one sitting, and it keeps
@@ -59,18 +60,16 @@ export function TVScreen() {
   return (
     <View style={styles.root}>
       <View style={styles.header}>
-        <Txt variant="title">Live TV</Txt>
+        <Txt variant="title">{t('Live TV')}</Txt>
         {countries.isLoading ? (
-          <Txt variant="meta" color={colors.mutedForeground}>
-            Loading channel list…
-          </Txt>
+          <Txt variant="meta" color={colors.mutedForeground}>{t('Loading channel list…')}</Txt>
         ) : (
           <PillRow pills={pills} activeId={country} onSelect={setCountry} autoFocusFirst />
         )}
       </View>
 
       {channels.isLoading ? (
-        <Loading label="Loading channels" />
+        <Loading label={t('Loading channels')} />
       ) : channels.isError ? (
         <ErrorState
           detail={(channels.error as Error)?.message}
@@ -83,7 +82,7 @@ export function TVScreen() {
           itemWidth={cellWidth}
           itemHeight={cellHeight}
           keyExtractor={(c) => c.id}
-          emptyLabel={`No channels listed for ${activeLabel}`}
+          emptyLabel={t('No channels listed for {place}', { place: t(activeLabel) })}
           renderItem={(channel) => (
             <ChannelCard
               channel={channel}
