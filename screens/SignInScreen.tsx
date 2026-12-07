@@ -13,6 +13,7 @@ import {
 } from '../services/auth.service';
 import env from '../config/env';
 import { colors, radius, spacing, OVERSCAN, STAGE_INSET, s } from '../config/theme';
+import { t } from '../lib/i18n';
 
 type Step = 'email' | 'code';
 
@@ -97,17 +98,9 @@ export function SignInScreen({ onDone }: { onDone?: () => void }) {
           heading and the code line up instead of floating at two heights. */}
       <View style={styles.columns}>
       <View style={styles.copy}>
-        <Txt variant="title">Sign in to Riftn</Txt>
-        <Txt variant="body" color={colors.mutedForeground}>
-          Signing in puts everything you have saved on the home screen, and
-          carries your likes across from your phone.
-        </Txt>
-        <Txt variant="meta" color={colors.dimForeground} style={styles.assurance}>
-          A television can watch, and only watch. Tipping, posting and anything
-          that moves funds still needs your wallet on your phone — this device
-          never holds a key. You can sign this TV out at any time from Settings
-          → Active sessions on another device.
-        </Txt>
+        <Txt variant="title">{t('Sign in to Riftn')}</Txt>
+        <Txt variant="body" color={colors.mutedForeground}>{t('Signing in puts everything you have saved on the home screen, and carries your likes across from your phone.')}</Txt>
+        <Txt variant="meta" color={colors.dimForeground} style={styles.assurance}>{t('A television can watch, and only watch. Tipping, posting and anything that moves funds still needs your wallet on your phone — this device never holds a key. You can sign this TV out at any time from Settings → Active sessions on another device.')}</Txt>
       </View>
 
       <View style={styles.form}>
@@ -121,7 +114,7 @@ export function SignInScreen({ onDone }: { onDone?: () => void }) {
               }}
             />
             <Action
-              label="Use my email instead"
+              label={t('Use my email instead')}
               icon="mail-outline"
               subdued
               onPress={() => setMode('email')}
@@ -132,20 +125,20 @@ export function SignInScreen({ onDone }: { onDone?: () => void }) {
         {mode === 'email' &&
           (step === 'email' ? (
           <>
-            <Txt variant="rail">What is your email address?</Txt>
+            <Txt variant="rail">{t('What is your email address?')}</Txt>
             <Field
               value={email}
               onChangeText={(v) => {
                 setEmail(v);
                 setError(null);
               }}
-              placeholder="you@example.com"
+              placeholder={t('you@example.com')}
               keyboardType="email-address"
               autoFocus
               onSubmitEditing={requestCode}
             />
             <Action
-              label={busy ? 'Sending…' : 'Send me a code'}
+              label={busy ? t('Sending…') : t('Send me a code')}
               icon="mail-outline"
               disabled={!emailValid || busy}
               onPress={requestCode}
@@ -153,9 +146,8 @@ export function SignInScreen({ onDone }: { onDone?: () => void }) {
           </>
         ) : (
           <>
-            <Txt variant="rail">Enter the code we emailed</Txt>
-            <Txt variant="meta" color={colors.mutedForeground}>
-              Sent to {email.trim().toLowerCase()}
+            <Txt variant="rail">{t('Enter the code we emailed')}</Txt>
+            <Txt variant="meta" color={colors.mutedForeground}>{t('Sent to {email}', { email: email.trim().toLowerCase() })}
             </Txt>
             <Field
               inputRef={codeRef}
@@ -172,13 +164,13 @@ export function SignInScreen({ onDone }: { onDone?: () => void }) {
             />
             <View style={styles.row}>
               <Action
-                label={busy ? 'Checking…' : 'Sign in'}
+                label={busy ? t('Checking…') : t('Sign in')}
                 icon="log-in-outline"
                 disabled={code.length < 6 || busy}
                 onPress={submitCode}
               />
               <Action
-                label="Use a different email"
+                label={t('Use a different email')}
                 icon="arrow-back-outline"
                 subdued
                 disabled={busy}
@@ -215,18 +207,10 @@ function Problem({ error, appOrigin }: { error: SignInError; appOrigin: string }
       <View style={styles.problem}>
         <View style={styles.problemHead}>
           <Ionicons name="link-outline" size={s(20)} color={colors.foreground} />
-          <Txt variant="card">Connect this email to your account first</Txt>
+          <Txt variant="card">{t('Connect this email to your account first')}</Txt>
         </View>
-        <Txt variant="meta" color={colors.mutedForeground}>
-          Your Riftn account is a wallet, and it needs an email attached before
-          another device can sign in with one. On your phone or computer:
-        </Txt>
-        <Txt variant="meta" color={colors.neutrals[200]} style={styles.steps}>
-          1. Open {host} and sign in with your wallet{'\n'}
-          2. Go to Settings → Profile → Sign-in{'\n'}
-          3. Add this email address and confirm the code{'\n'}
-          4. Come back here and try again
-        </Txt>
+        <Txt variant="meta" color={colors.mutedForeground}>{t('Your Riftn account is a wallet, and it needs an email attached before another device can sign in with one. On your phone or computer:')}</Txt>
+        <Txt variant="meta" color={colors.neutrals[200]} style={styles.steps}>{t('1. Open {host} and sign in with your wallet', { host })}{'\n'}{t('2. Go to Settings → Profile → Sign-in')}{'\n'}{t('3. Add this email address and confirm the code')}{'\n'}{t('4. Come back here and try again')}</Txt>
       </View>
     );
   }
@@ -235,7 +219,7 @@ function Problem({ error, appOrigin }: { error: SignInError; appOrigin: string }
     <View style={styles.problem}>
       <View style={styles.problemHead}>
         <Ionicons name="alert-circle-outline" size={s(20)} color={colors.live} />
-        <Txt variant="card">{error.message}</Txt>
+        <Txt variant="card">{t(error.message)}</Txt>
       </View>
     </View>
   );

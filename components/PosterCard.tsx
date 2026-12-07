@@ -6,7 +6,8 @@ import { Focusable } from './Focusable';
 import { Badge } from './Badge';
 import { Txt } from './Txt';
 import { colors, radius, spacing, cardSize, s } from '../config/theme';
-import { formatCount, duration } from '../lib/format';
+import { formatCount, duration, viewsLabel } from '../lib/format';
+import { t } from '../lib/i18n';
 
 export interface PosterCardProps {
   title: string;
@@ -85,7 +86,7 @@ export function PosterCard({
 
             {(live || !!tag) && (
               <View style={styles.topLeft}>
-                <Badge label={live ? 'Live' : (tag as string)} tone={live ? 'live' : 'default'} />
+                <Badge label={live ? t('Live') : (tag as string)} tone={live ? 'live' : 'default'} />
               </View>
             )}
             {!live && !!durationLabel && (
@@ -105,7 +106,7 @@ export function PosterCard({
             </Txt>
             {(!!subtitle || !!views) && (
               <Txt variant="meta" color={colors.mutedForeground} numberOfLines={1}>
-                {[subtitle, views ? `${formatCount(views)} views` : null]
+                {[subtitle, views ? viewsLabel(views) : null]
                   .filter(Boolean)
                   .join('  ·  ')}
               </Txt>

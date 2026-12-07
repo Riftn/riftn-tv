@@ -9,7 +9,8 @@ import { useTvTheme } from '../contexts/ThemeContext';
 import { withAlpha } from '../config/themes';
 import { Badge } from './Badge';
 import { colors, radius, spacing, STAGE_INSET, s } from '../config/theme';
-import { formatCount } from '../lib/format';
+import { formatCount, viewsLabel } from '../lib/format';
+import { t } from '../lib/i18n';
 
 export interface HeroAction {
   label: string;
@@ -96,7 +97,7 @@ export function Hero({
       <View style={styles.content}>
         {live && (
           <View style={styles.badgeRow}>
-            <Badge label="Live now" tone="live" />
+            <Badge label={t('Live now')} tone="live" />
           </View>
         )}
 
@@ -106,7 +107,7 @@ export function Hero({
 
         {(!!creator || !!views) && (
           <Txt variant="body" color={colors.neutrals[300]}>
-            {[creator, views ? `${formatCount(views)} views` : null].filter(Boolean).join('  ·  ')}
+            {[creator, views ? viewsLabel(views) : null].filter(Boolean).join('  ·  ')}
           </Txt>
         )}
 

@@ -4,13 +4,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { Txt } from './Txt';
 import { Focusable } from './Focusable';
 import { colors, radius, spacing, s } from '../config/theme';
+import { t } from '../lib/i18n';
 
-export function Loading({ label = 'Loading' }: { label?: string }) {
+export function Loading({ label }: { label?: string }) {
   return (
     <View style={styles.centre}>
       <ActivityIndicator size="large" color={colors.foreground} />
       <Txt variant="body" color={colors.mutedForeground}>
-        {label}
+        {label ?? t('Loading')}
       </Txt>
     </View>
   );
@@ -47,7 +48,7 @@ export function EmptyState({
  * it takes focus on mount so a single press of OK recovers.
  */
 export function ErrorState({
-  title = 'Something went wrong',
+  title,
   detail,
   onRetry,
 }: {
@@ -58,7 +59,7 @@ export function ErrorState({
   return (
     <View style={styles.centre}>
       <Ionicons name="warning-outline" size={s(52)} color={colors.neutrals[700]} />
-      <Txt variant="title">{title}</Txt>
+      <Txt variant="title">{title ?? t('Something went wrong')}</Txt>
       {!!detail && (
         <Txt variant="body" color={colors.mutedForeground} style={styles.detail} numberOfLines={3}>
           {detail}
@@ -68,9 +69,7 @@ export function ErrorState({
         <Focusable onPress={onRetry} autoFocus scaleOnFocus={false} ring={false} borderRadius={radius.button}>
           {(focused) => (
             <View style={[styles.button, focused && styles.buttonFocused]}>
-              <Txt variant="card" color={focused ? colors.controlFocusedForeground : colors.foreground}>
-                Try again
-              </Txt>
+              <Txt variant="card" color={focused ? colors.controlFocusedForeground : colors.foreground}>{t('Try again')}</Txt>
             </View>
           )}
         </Focusable>

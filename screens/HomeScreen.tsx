@@ -27,6 +27,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { colors, spacing, cardSize, OVERSCAN } from '../config/theme';
 import type { NavigationProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../navigation/types';
+import { t } from '../lib/i18n';
 
 const POSTER_WIDTH = cardSize.wide.width;
 
@@ -122,7 +123,7 @@ export function HomeScreen() {
   const liveNow = streams.data?.live ?? [];
   const replays = streams.data?.replay ?? [];
 
-  if (trending.isLoading && fresh.isLoading) return <Loading label="Loading Riftn" />;
+  if (trending.isLoading && fresh.isLoading) return <Loading label={t('Loading Riftn')} />;
 
   if (trending.isError && fresh.isError) {
     return (
@@ -156,7 +157,7 @@ export function HomeScreen() {
           views={resolveViewCount(featured)}
           actions={[
             {
-              label: 'Play',
+              label: t('Play'),
               autoFocus: true,
               onPress: () => openFeedItem(navigation, featured),
             },
@@ -169,7 +170,7 @@ export function HomeScreen() {
             signal a lean-back device has, and picking it up again is the
             single most common reason to switch the television on. */}
         <Rail
-          title="Continue watching"
+          title={t('Continue watching')}
           data={resumeShelf}
           itemWidth={POSTER_WIDTH}
           itemHeight={cardSize.wide.height}
@@ -180,7 +181,7 @@ export function HomeScreen() {
               imageUrl={entry.params.poster}
               subtitle={
                 entry.duration > 0
-                  ? `${duration(Math.max(0, entry.duration - entry.position))} left`
+                  ? t('{time} left', { time: duration(Math.max(0, entry.duration - entry.position)) })
                   : entry.params.creatorName
               }
               width={POSTER_WIDTH}
@@ -193,14 +194,14 @@ export function HomeScreen() {
         {/* Then the shelf you built yourself, which beats anything the
             platform picked for you. */}
         <Rail
-          title="Saved"
+          title={t('Saved')}
           data={savedItems}
           itemWidth={POSTER_WIDTH}
           itemHeight={cardSize.wide.height}
           keyExtractor={(item, i) => String(item.tokenId ?? i)}
           renderItem={(item, index, api) => (
             <PosterCard
-              title={item.name || 'Untitled'}
+              title={item.name || t('Untitled')}
               imageUrl={posterUrl(item, POSTER_WIDTH)}
               durationSeconds={item.videoDuration}
               subtitle={creatorName(item)}
@@ -213,8 +214,8 @@ export function HomeScreen() {
         />
 
         <Rail
-          title="Moments"
-          subtitle="Up for 24 hours"
+          title={t('Moments')}
+          subtitle={t('Up for 24 hours')}
           data={moments.data ?? []}
           itemWidth={cardSize.tall.width}
           itemHeight={cardSize.tall.height}
@@ -225,8 +226,8 @@ export function HomeScreen() {
               <PosterCard
                 title={entry.author.displayName || entry.author.username || 'Riftn'}
                 imageUrl={latest?.posterUrl || latest?.mediaUrl || undefined}
-                subtitle={entry.items.length > 1 ? `${entry.items.length} Moments  ·  ${timeAgo(entry.latestAt)}` : timeAgo(entry.latestAt)}
-                tag={entry.seen ? undefined : 'New'}
+                subtitle={entry.items.length > 1 ? `${t('{n} Moments', { n: entry.items.length })}  ·  ${timeAgo(entry.latestAt)}` : timeAgo(entry.latestAt)}
+                tag={entry.seen ? undefined : t('New')}
                 width={cardSize.tall.width}
                 height={cardSize.tall.height}
                 onPress={() => navigation.navigate('Moments', { entries: moments.data ?? [], index })}
@@ -237,14 +238,14 @@ export function HomeScreen() {
         />
 
         <Rail
-          title="From people you follow"
+          title={t('From people you follow')}
           data={followingItems}
           itemWidth={POSTER_WIDTH}
           itemHeight={cardSize.wide.height}
           keyExtractor={(item, i) => String(item.tokenId ?? i)}
           renderItem={(item, index, api) => (
             <PosterCard
-              title={item.name || 'Untitled'}
+              title={item.name || t('Untitled')}
               imageUrl={posterUrl(item, POSTER_WIDTH)}
               durationSeconds={item.videoDuration}
               subtitle={creatorName(item)}
@@ -258,15 +259,15 @@ export function HomeScreen() {
 
         {liveNow.length > 0 && (
           <Rail
-            title="Live now"
-            subtitle={`${liveNow.length} streaming`}
+            title={t('Live now')}
+            subtitle={t('{n} streaming', { n: liveNow.length })}
             data={liveNow}
             itemWidth={POSTER_WIDTH}
             itemHeight={cardSize.wide.height}
             keyExtractor={(s) => s._id}
             renderItem={(stream, index, api) => (
               <PosterCard
-                title={stream.title || 'Untitled stream'}
+                title={stream.title || t('Untitled stream')}
                 imageUrl={liveThumbnail(stream)}
                 subtitle={stream.account?.displayName || stream.account?.username}
                 views={stream.totalViews}
@@ -280,7 +281,7 @@ export function HomeScreen() {
         )}
 
         <Rail
-          title="Trending this week"
+          title={t('Trending this week')}
           data={trendingItems}
           itemWidth={POSTER_WIDTH}
           itemHeight={cardSize.wide.height}
@@ -288,7 +289,7 @@ export function HomeScreen() {
           keyExtractor={(item, i) => String(item.tokenId ?? i)}
           renderItem={(item, index, api) => (
             <PosterCard
-              title={item.name || 'Untitled'}
+              title={item.name || t('Untitled')}
               imageUrl={posterUrl(item, POSTER_WIDTH)}
               durationSeconds={item.videoDuration}
               subtitle={creatorName(item)}
@@ -302,14 +303,14 @@ export function HomeScreen() {
         />
 
         <Rail
-          title="New on Riftn"
+          title={t('New on Riftn')}
           data={freshItems}
           itemWidth={POSTER_WIDTH}
           itemHeight={cardSize.wide.height}
           keyExtractor={(item, i) => String(item.tokenId ?? i)}
           renderItem={(item, index, api) => (
             <PosterCard
-              title={item.name || 'Untitled'}
+              title={item.name || t('Untitled')}
               imageUrl={posterUrl(item, POSTER_WIDTH)}
               durationSeconds={item.videoDuration}
               subtitle={creatorName(item)}
@@ -322,15 +323,15 @@ export function HomeScreen() {
         />
 
         <Rail
-          title="Quick clips"
-          subtitle="Under a minute"
+          title={t('Quick clips')}
+          subtitle={t('Under a minute')}
           data={clipItems}
           itemWidth={POSTER_WIDTH}
           itemHeight={cardSize.wide.height}
           keyExtractor={(item, i) => String(item.tokenId ?? i)}
           renderItem={(item, index, api) => (
             <PosterCard
-              title={item.name || 'Untitled'}
+              title={item.name || t('Untitled')}
               imageUrl={posterUrl(item, POSTER_WIDTH)}
               durationSeconds={item.videoDuration}
               subtitle={creatorName(item)}
@@ -343,8 +344,8 @@ export function HomeScreen() {
         />
 
         <Rail
-          title="Live TV"
-          subtitle="Free channels worldwide"
+          title={t('Live TV')}
+          subtitle={t('Free channels worldwide')}
           data={channels.data ?? []}
           itemWidth={cardSize.square.width}
           itemHeight={cardSize.square.height}
@@ -359,14 +360,14 @@ export function HomeScreen() {
         />
 
         <Rail
-          title="Recent lives"
+          title={t('Recent lives')}
           data={replays}
           itemWidth={POSTER_WIDTH}
           itemHeight={cardSize.wide.height}
           keyExtractor={(r) => r.stream._id}
           renderItem={(replay, index, api) => (
             <PosterCard
-              title={postTitle(replay.item, replay.stream.title || 'Live replay')}
+              title={postTitle(replay.item, replay.stream.title || t('Live replay'))}
               imageUrl={
                 liveThumbnail(replay.stream) ||
                 (replay.item.imageUrl ? cdnPath(replay.item.imageUrl) : '')

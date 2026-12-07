@@ -13,6 +13,7 @@ import {
 } from '../services/tvRequest.service';
 import { tokenAmount } from '../lib/format';
 import { colors, radius, spacing, s } from '../config/theme';
+import { t } from '../lib/i18n';
 
 /** Matches the phone app's quick amounts, trimmed to what fits one TV row. */
 const QUICK_AMOUNTS = [500, 1_000, 5_000, 10_000, 25_000, 50_000] as const;
@@ -98,7 +99,7 @@ export function TipSheet({
       } catch (error) {
         setPhase('error');
         setMessage(
-          error instanceof TvRequestError ? error.message : 'Could not raise that request.',
+          error instanceof TvRequestError ? t(error.message) : t('Could not raise that request.'),
         );
         return;
       }
@@ -114,7 +115,7 @@ export function TipSheet({
           if (!next) {
             stopPolling();
             setPhase('error');
-            setMessage('Nobody answered in time. You can ask again.');
+            setMessage(t('Nobody answered in time. You can ask again.'));
             return;
           }
 
@@ -128,8 +129,8 @@ export function TipSheet({
             setPhase('error');
             setMessage(
               next.status === 'rejected'
-                ? 'Declined on your phone.'
-                : next.error || 'The transaction did not go through.',
+                ? t('Declined on your phone.')
+                : next.error || t('The transaction did not go through.'),
             );
           }
         } catch {
@@ -146,10 +147,8 @@ export function TipSheet({
       <TVFocusGuideView autoFocus style={styles.panel}>
         {phase === 'choosing' && (
           <>
-            <Txt variant="title">Tip {recipientName || 'this creator'}</Txt>
-            <Txt variant="meta" color={colors.mutedForeground}>
-              You will approve it on your phone — this television cannot move funds.
-            </Txt>
+            <Txt variant="title">{t('Tip')}{' '}{recipientName || 'this creator'}</Txt>
+            <Txt variant="meta" color={colors.mutedForeground}>{t('You will approve it on your phone — this television cannot move funds.')}</Txt>
             <View style={styles.amounts}>
               {QUICK_AMOUNTS.map((value, index) => (
                 <Focusable
@@ -166,7 +165,7 @@ export function TipSheet({
                         variant="card"
                         color={focused ? colors.controlFocusedForeground : colors.foreground}
                       >
-                        {tokenAmount(value)} tokens
+                        {t('{amount} tokens', { amount: tokenAmount(value) })}
                       </Txt>
                     </View>
                   )}
@@ -179,30 +178,24 @@ export function TipSheet({
         {phase === 'waiting' && (
           <View style={styles.centred}>
             <ActivityIndicator size="large" color={colors.foreground} />
-            <Txt variant="title">Check your phone</Txt>
-            <Txt variant="body" color={colors.neutrals[300]} style={styles.centredText}>
-              Approve the {tokenAmount(amount ?? 0)} token tip
-              {recipientName ? ` to ${recipientName}` : ''} in the Riftn app.
-            </Txt>
+            <Txt variant="title">{t('Check your phone')}</Txt>
+            <Txt variant="body" color={colors.neutrals[300]} style={styles.centredText}>{recipientName ? t('Approve the {amount} token tip to {name} in the Riftn app.', { amount: tokenAmount(amount ?? 0), name: recipientName }) : t('Approve the {amount} token tip in the Riftn app.', { amount: tokenAmount(amount ?? 0) })}</Txt>
             {/* The exact path, not just "on your phone". The request expires in
                 five minutes, and a person hunting through settings for a screen
                 they have never opened will not make it in time. */}
-            <Txt variant="meta" color={colors.neutrals[400]} style={styles.centredText}>
-              Settings → Privacy → TV requests
-            </Txt>
-            <Txt variant="meta" color={colors.dimForeground}>
-              This request expires in five minutes.
-            </Txt>
+            <Txt variant="meta" color={colors.neutrals[400]} style={styles.centredText}>{t('Settings → Privacy → TV requests')}</Txt>
+            <Txt variant="meta" color={colors.dimForeground}>{t('This request expires in five minutes.')}</Txt>
           </View>
         )}
 
         {phase === 'done' && (
           <View style={styles.centred}>
             <Ionicons name="checkmark-circle" size={s(52)} color={colors.success} />
-            <Txt variant="title">Tip sent</Txt>
+            <Txt variant="title">{t('Tip sent')}</Txt>
             <Txt variant="body" color={colors.neutrals[300]}>
-              {tokenAmount(amount ?? 0)} tokens
-              {recipientName ? ` to ${recipientName}` : ''}
+              {recipientName
+                ? t('{amount} tokens to {name}', { amount: tokenAmount(amount ?? 0), name: recipientName })
+                : t('{amount} tokens', { amount: tokenAmount(amount ?? 0) })}
             </Txt>
             {!!request?.txHash && (
               <Txt variant="meta" color={colors.dimForeground}>
@@ -215,7 +208,7 @@ export function TipSheet({
         {phase === 'error' && (
           <View style={styles.centred}>
             <Ionicons name="alert-circle-outline" size={s(52)} color={colors.live} />
-            <Txt variant="title">Not sent</Txt>
+            <Txt variant="title">{t('Not sent')}</Txt>
             <Txt variant="body" color={colors.neutrals[300]} style={styles.centredText}>
               {message}
             </Txt>
@@ -226,7 +219,7 @@ export function TipSheet({
           <View style={styles.actions}>
             {phase === 'error' && (
               <Action
-                label="Try again"
+                label={t('Try again')}
                 icon="refresh"
                 autoFocus
                 onPress={() => {
@@ -237,7 +230,7 @@ export function TipSheet({
               />
             )}
             <Action
-              label={phase === 'done' ? 'Back to the video' : 'Close'}
+              label={phase === 'done' ? t('Back to the video') : t('Close')}
               icon="close"
               autoFocus={phase !== 'error'}
               onPress={onClose}

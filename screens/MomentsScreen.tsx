@@ -13,6 +13,7 @@ import { timeAgo } from '../lib/format';
 import { markMomentViewed } from '../services/moments.service';
 import { colors, spacing, OVERSCAN, s } from '../config/theme';
 import type { RootStackParamList } from '../navigation/types';
+import { t } from '../lib/i18n';
 
 const PHOTO_MS = 5000;
 const TICK_MS = 100;
@@ -200,7 +201,7 @@ export function MomentsScreen() {
             <Avatar uri={entry.author.avatarImageUrl} size={s(32)} />
             <Txt variant="card" numberOfLines={1} style={styles.authorName}>{name}</Txt>
             <Txt variant="meta" color={colors.neutrals[300]}>{timeAgo(moment.createdAt)}</Txt>
-            {paused && <Txt variant="meta" color={colors.neutrals[300]}>  ·  Paused</Txt>}
+            {paused && <Txt variant="meta" color={colors.neutrals[300]}>{' '}{t('· Paused')}</Txt>}
           </View>
         </View>
 
@@ -212,7 +213,7 @@ export function MomentsScreen() {
       </View>
 
       <View style={styles.hint} pointerEvents="none">
-        <Txt variant="meta" color={colors.neutrals[300]}>Left and right: Moments  ·  Up and down: people  ·  OK: pause</Txt>
+        <Txt variant="meta" color={colors.neutrals[300]}>{t('Left and right: Moments · Up and down: people · OK: pause')}</Txt>
       </View>
     </View>
   );

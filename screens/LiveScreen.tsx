@@ -15,6 +15,7 @@ import { useGrid } from '../lib/useGrid';
 import { timeAgo, scheduleLabel } from '../lib/format';
 import { colors, spacing, OVERSCAN, STAGE_INSET } from '../config/theme';
 import type { RootStackParamList } from '../navigation/types';
+import { t } from '../lib/i18n';
 
 const COLUMNS = 4;
 
@@ -41,7 +42,7 @@ export function LiveScreen() {
     staleTime: 60_000,
   });
 
-  if (query.isLoading) return <Loading label="Checking who is live" />;
+  if (query.isLoading) return <Loading label={t('Checking who is live')} />;
   if (query.isError) {
     return (
       <ErrorState detail={(query.error as Error)?.message} onRetry={() => void query.refetch()} />
@@ -62,8 +63,8 @@ export function LiveScreen() {
     return (
       <EmptyState
         icon="radio-outline"
-        title="No streams yet"
-        detail="When a Riftn creator goes live, their stream shows up here."
+        title={t('No streams yet')}
+        detail={t('When a Riftn creator goes live, their stream shows up here.')}
       />
     );
   }
@@ -72,14 +73,14 @@ export function LiveScreen() {
     <View style={styles.root}>
       <View style={styles.header}>
         <View style={styles.titleRow}>
-          <Txt variant="title">Live</Txt>
-          {live.length > 0 && <Badge label={`${live.length} live now`} tone="live" />}
+          <Txt variant="title">{t('Live')}</Txt>
+          {live.length > 0 && <Badge label={t('{n} live now', { n: live.length })} tone="live" />}
         </View>
         {!live.length && (
           <Txt variant="body" color={colors.mutedForeground}>
             {replay.length
-              ? 'Nobody is live right now. Catch up on recent lives below.'
-              : 'Nobody is live right now.'}
+              ? t('Nobody is live right now. Catch up on recent lives below.')
+              : t('Nobody is live right now.')}
           </Txt>
         )}
       </View>
@@ -95,7 +96,7 @@ export function LiveScreen() {
             const { item, stream } = tile.replay;
             return (
               <PosterCard
-                title={postTitle(item, stream.title || 'Live replay')}
+                title={postTitle(item, stream.title || t('Live replay'))}
                 imageUrl={liveThumbnail(stream) || (item.imageUrl ? cdnPath(item.imageUrl) : '')}
                 durationSeconds={tile.replay.durationSeconds}
                 subtitle={`${creatorName(item)} · ${timeAgo(stream.startedAt || item.createdAt)}`}
@@ -111,13 +112,13 @@ export function LiveScreen() {
           const isLive = tile.kind === 'live';
           return (
             <PosterCard
-              title={stream.title || 'Untitled stream'}
+              title={stream.title || t('Untitled stream')}
               imageUrl={liveThumbnail(stream)}
               live={isLive}
               subtitle={
                 isLive
                   ? stream.account?.displayName || stream.account?.username
-                  : `${stream.account?.displayName || stream.account?.username || 'Coming up'} · ${scheduleLabel(stream.scheduledFor)}`
+                  : `${stream.account?.displayName || stream.account?.username || t('Coming up')} · ${scheduleLabel(stream.scheduledFor)}`
               }
               views={isLive ? stream.totalViews : undefined}
               width={cellWidth}

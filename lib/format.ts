@@ -1,3 +1,4 @@
+import { t } from './i18n';
 /**
  * Display formatting.
  *
@@ -56,29 +57,40 @@ export function timeAgo(iso: string | null | undefined): string {
   if (!Number.isFinite(then)) return '';
   const seconds = Math.max(0, (Date.now() - then) / 1000);
 
-  if (seconds < 3600) return 'Just now';
+  if (seconds < 3600) return t('Just now');
   const hours = seconds / 3600;
-  if (hours < 24) return `${Math.floor(hours)}h ago`;
+  if (hours < 24) return t('{n}h ago', { n: Math.floor(hours) });
   const days = hours / 24;
-  if (days < 7) return `${Math.floor(days)}d ago`;
+  if (days < 7) return t('{n}d ago', { n: Math.floor(days) });
   const weeks = days / 7;
-  if (weeks < 5) return `${Math.floor(weeks)}w ago`;
+  if (weeks < 5) return t('{n}w ago', { n: Math.floor(weeks) });
   const months = days / 30;
-  if (months < 12) return `${Math.floor(months)}mo ago`;
-  return `${Math.floor(days / 365)}y ago`;
+  if (months < 12) return t('{n}mo ago', { n: Math.floor(months) });
+  return t('{n}y ago', { n: Math.floor(days / 365) });
 }
 
 /** When a scheduled stream airs: "Today 8:00 PM", "Tomorrow 9:30 AM", "Sat 6:00 PM". */
 export function scheduleLabel(iso: string | null | undefined, now: Date = new Date()): string {
   const at = new Date(iso || '');
-  if (!Number.isFinite(at.getTime())) return 'Soon';
-  if (at.getTime() <= now.getTime()) return 'Starting soon';
+  if (!Number.isFinite(at.getTime())) return t('Soon');
+  if (at.getTime() <= now.getTime()) return t('Starting soon');
   const h = at.getHours();
   const time = `${h % 12 || 12}:${String(at.getMinutes()).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
   const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const days = Math.round((startOfDay(at) - startOfDay(now)) / 86_400_000);
-  if (days === 0) return `Today ${time}`;
-  if (days === 1) return `Tomorrow ${time}`;
+  if (days === 0) return t('Today {time}', { time });
+  if (days === 1) return t('Tomorrow {time}', { time });
   if (days < 7) return `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][at.getDay()]} ${time}`;
   return `${at.getDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][at.getMonth()]}`;
+}
+
+export function listensLabel(n: number | undefined): string {
+  const count = n ?? 0;
+  return count === 1 ? t('1 listen') : t('{n} listens', { n: formatCount(count) });
+}
+
+/** "1 view", "1.2K views". */
+export function viewsLabel(n: number | undefined): string {
+  const count = n ?? 0;
+  return count === 1 ? t('1 view') : t('{n} views', { n: formatCount(count) });
 }

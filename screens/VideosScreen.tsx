@@ -20,6 +20,7 @@ import { openFeedItem, openShorts } from '../lib/open';
 import { useGrid } from '../lib/useGrid';
 import { colors, spacing, OVERSCAN, STAGE_INSET } from '../config/theme';
 import type { RootStackParamList } from '../navigation/types';
+import { t } from '../lib/i18n';
 
 const COLUMNS = 4;
 const PAGE_SIZE = 24;
@@ -79,7 +80,7 @@ export function VideosScreen() {
   return (
     <View style={styles.root}>
       <View style={styles.header}>
-        <Txt variant="title">Videos</Txt>
+        <Txt variant="title">{t('Videos')}</Txt>
         <PillRow pills={pills} activeId={laneId} onSelect={setLaneId} autoFocusFirst />
       </View>
 
@@ -101,15 +102,13 @@ export function VideosScreen() {
           footer={
             query.isFetchingNextPage ? (
               <View style={styles.footer}>
-                <Txt variant="meta" color={colors.mutedForeground}>
-                  Loading more…
-                </Txt>
+                <Txt variant="meta" color={colors.mutedForeground}>{t('Loading more…')}</Txt>
               </View>
             ) : null
           }
           renderItem={(item) => (
             <PosterCard
-              title={item.name || 'Untitled'}
+              title={item.name || t('Untitled')}
               imageUrl={posterUrl(item, cellWidth)}
               durationSeconds={item.videoDuration}
               subtitle={creatorName(item)}

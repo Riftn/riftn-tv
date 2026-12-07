@@ -7,6 +7,7 @@ import { Txt } from './Txt';
 import { Focusable } from './Focusable';
 import { getComments } from '../services/comments.service';
 import { colors, radius, spacing, OVERSCAN, s } from '../config/theme';
+import { t } from '../lib/i18n';
 
 /**
  * What the room said, over the right-hand third of the picture.
@@ -41,26 +42,19 @@ export function CommentsPanel({
 
   return (
     <View style={styles.panel}>
-      <Txt variant="rail" color={colors.neutrals[300]} style={styles.heading}>
-        Comments{comments.length ? ` · ${comments.length}` : ''}
+      <Txt variant="rail" color={colors.neutrals[300]} style={styles.heading}>{t('Comments')}{comments.length ? ` · ${comments.length}` : ''}
       </Txt>
 
       {isLoading && (
-        <Txt variant="body" color={colors.neutrals[300]}>
-          Loading…
-        </Txt>
+        <Txt variant="body" color={colors.neutrals[300]}>{t('Loading…')}</Txt>
       )}
 
       {isError && (
-        <Txt variant="body" color={colors.neutrals[300]}>
-          Comments could not be loaded.
-        </Txt>
+        <Txt variant="body" color={colors.neutrals[300]}>{t('Comments could not be loaded.')}</Txt>
       )}
 
       {!isLoading && !isError && comments.length === 0 && (
-        <Txt variant="body" color={colors.neutrals[300]}>
-          No comments yet.
-        </Txt>
+        <Txt variant="body" color={colors.neutrals[300]}>{t('No comments yet.')}</Txt>
       )}
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}>

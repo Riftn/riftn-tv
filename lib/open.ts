@@ -1,6 +1,6 @@
 import type { NavigationProp } from '@react-navigation/native';
 import { avatarUrl, cdnPath, liveHlsCandidates, liveThumbnail, playbackSources, posterUrl } from './media';
-import { formatCount } from './format';
+import { listensLabel, viewsLabel } from './format';
 import { creatorName, postTitle, resolveViewCount, type FeedItem } from '../services/feed.service';
 import type { LiveStream, LiveReplay } from '../services/live.service';
 import { chatRoomFor } from '../services/liveChat.service';
@@ -8,6 +8,7 @@ import type { TVChannel } from '../services/liveTv.service';
 import type { PlayerParams, RootStackParamList, ShortClip } from '../navigation/types';
 import type { Stage } from '../services/stages.service';
 import { countStationClick, type RadioStation } from '../services/music.service';
+import { t } from './i18n';
 
 type Nav = NavigationProp<RootStackParamList>;
 
@@ -22,14 +23,16 @@ type Nav = NavigationProp<RootStackParamList>;
  * source, which renders as a black screen with no error.
  */
 
+export { listensLabel, viewsLabel };
+
 export function openFeedItem(navigation: Nav, item: FeedItem) {
   const sources = playbackSources(item);
   if (!sources.length) return;
 
   navigation.navigate('Player', {
     kind: 'video',
-    title: item.name || 'Untitled',
-    subtitle: `${creatorName(item)}  ·  ${formatCount(resolveViewCount(item))} views`,
+    title: item.name || t('Untitled'),
+    subtitle: `${creatorName(item)}  ·  ${viewsLabel(resolveViewCount(item))}`,
     sources,
     poster: item.imageUrl ? cdnPath(item.imageUrl) : undefined,
     durationSeconds: item.videoDuration,
@@ -77,7 +80,7 @@ export function streamParams(stream: LiveStream): PlayerParams | null {
   if (!sources.length) return null;
   return {
     kind: 'live',
-    title: stream.title || 'Untitled stream',
+    title: stream.title || t('Untitled stream'),
     subtitle: stream.account?.displayName || stream.account?.username || undefined,
     sources,
     poster: liveThumbnail(stream) || undefined,
@@ -94,8 +97,8 @@ export function openReplay(navigation: Nav, replay: LiveReplay) {
   const { item, stream } = replay;
   navigation.navigate('Player', {
     kind: 'video',
-    title: postTitle(item, stream.title || 'Live replay'),
-    subtitle: `${creatorName(item)}  ·  Live replay`,
+    title: postTitle(item, stream.title || t('Live replay')),
+    subtitle: `${creatorName(item)}  ·  ${t('Live replay')}`,
     sources: [replay.url],
     poster: liveThumbnail(stream) || (item.imageUrl ? cdnPath(item.imageUrl) : undefined),
     durationSeconds: replay.durationSeconds,
@@ -165,8 +168,8 @@ export function openStageReplay(navigation: Nav, stage: Stage) {
   navigation.navigate('Player', {
     kind: 'video',
     audioOnly: true,
-    title: stage.title || 'Stage',
-    subtitle: `${stage.host_username ? `@${stage.host_username}` : 'Stage'}  ·  Stage replay`,
+    title: stage.title || t('Stage'),
+    subtitle: `${stage.host_username ? `@${stage.host_username}` : t('Stage')}  ·  ${t('Stage replay')}`,
     sources: [cdnPath(stage.recording_url)],
     poster: stage.cover_image_url ? cdnPath(stage.cover_image_url) : undefined,
     creatorAddress: stage.host_wallet_address,
@@ -185,7 +188,7 @@ export function openSong(navigation: Nav, item: FeedItem) {
   navigation.navigate('Player', {
     kind: 'video',
     audioOnly: true,
-    title: postTitle(item, 'Untitled'),
+    title: postTitle(item, t('Untitled')),
     subtitle: `${creatorName(item)}  ·  ${listensLabel(item.listens)}`,
     sources: [cdnPath(item.audioUrl)],
     poster: songCover(item, 512) || undefined,
@@ -207,14 +210,10 @@ export function openStation(navigation: Nav, station: RadioStation) {
     kind: 'channel',
     audioOnly: true,
     title: station.name.trim(),
-    subtitle: [station.country, 'Radio'].filter(Boolean).join('  ·  '),
+    subtitle: [station.country, t('Radio')].filter(Boolean).join('  ·  '),
     sources: [url],
     poster: station.favicon || undefined,
   });
 }
 
 /** "1 listen", "12 listens", "1.2K listens". */
-export function listensLabel(n: number | undefined): string {
-  const count = n ?? 0;
-  return `${formatCount(count)} ${count === 1 ? 'listen' : 'listens'}`;
-}

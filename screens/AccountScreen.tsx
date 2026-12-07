@@ -10,6 +10,7 @@ import { Avatar } from '../components/Avatar';
 import { useRings } from '../services/rings.service';
 import env from '../config/env';
 import { colors, radius, spacing, OVERSCAN, STAGE_INSET, s } from '../config/theme';
+import { t } from '../lib/i18n';
 
 /** Signed out, this is the sign-in flow. Signed in, it is the account panel. */
 export function AccountScreen() {
@@ -17,10 +18,10 @@ export function AccountScreen() {
   const [signingOut, setSigningOut] = useState(false);
   const ringFor = useRings([user?.address]);
 
-  if (isRestoring) return <Loading label="Checking your session" />;
+  if (isRestoring) return <Loading label={t('Checking your session')} />;
   if (!isSignedIn) return <SignInScreen />;
 
-  const name = user?.displayName || user?.username || 'Your account';
+  const name = user?.displayName || user?.username || t('Your account');
   const handle = user?.username ? `@${user.username}` : shortAddress(user?.address);
   const host = env.APP_ORIGIN.replace(/^https?:\/\//, '');
 
@@ -41,13 +42,13 @@ export function AccountScreen() {
       <View style={styles.notes}>
         <Note
           icon="eye-outline"
-          title="This TV can watch, not spend"
-          body="Everything you have saved is on the home screen, and your likes carry across from your phone. This device cannot tip, post or move funds — those still need your wallet on a device that holds the key."
+          title={t('This TV can watch, not spend')}
+          body={t('Everything you have saved is on the home screen, and your likes carry across from your phone. This device cannot tip, post or move funds — those still need your wallet on a device that holds the key.')}
         />
         <Note
           icon="shield-checkmark-outline"
-          title="Signed in somewhere you would rather not be?"
-          body={`Open ${host} or the Riftn app, go to Settings → Active sessions, and sign this television out remotely. It shows up there as “Riftn TV”.`}
+          title={t('Signed in somewhere you would rather not be?')}
+          body={t('Open {host} or the Riftn app, go to Settings → Active sessions, and sign this television out remotely. It shows up there as “Riftn TV”.', { host })}
         />
       </View>
 
@@ -70,7 +71,7 @@ export function AccountScreen() {
               color={focused ? colors.controlFocusedForeground : colors.foreground}
             />
             <Txt variant="card" color={focused ? colors.controlFocusedForeground : colors.foreground}>
-              {signingOut ? 'Signing out…' : 'Sign out of this TV'}
+              {signingOut ? t('Signing out…') : t('Sign out of this TV')}
             </Txt>
           </View>
         )}

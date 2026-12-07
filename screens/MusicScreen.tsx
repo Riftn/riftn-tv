@@ -21,6 +21,7 @@ import {
 import type { TVChannel } from '../services/liveTv.service';
 import { colors, spacing, cardSize, OVERSCAN, STAGE_INSET, s } from '../config/theme';
 import type { RootStackParamList } from '../navigation/types';
+import { t } from '../lib/i18n';
 
 const SQ = cardSize.square.width;
 const WIDE = cardSize.wide;
@@ -45,7 +46,7 @@ export function MusicScreen() {
     })),
   });
 
-  if (top.isLoading && fresh.isLoading) return <Loading label="Loading music" />;
+  if (top.isLoading && fresh.isLoading) return <Loading label={t('Loading music')} />;
   if (top.isError && fresh.isError && radio.every((q) => q.isError)) {
     return (
       <ErrorState
@@ -60,7 +61,7 @@ export function MusicScreen() {
 
   const songCard = (item: FeedItem, index: number, api: { focusIndex: (i: number) => void; autoFocus?: boolean }) => (
     <PosterCard
-      title={item.name || 'Untitled'}
+      title={item.name || t('Untitled')}
       imageUrl={songCover(item, SQ) || undefined}
       fallback={<CoverArt />}
       durationSeconds={item.audioDuration}
@@ -87,14 +88,12 @@ export function MusicScreen() {
     <View style={styles.root}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
-          <Txt variant="title">Music</Txt>
-          <Txt variant="body" color={colors.mutedForeground}>
-            Songs and mixes from Riftn creators, music videos, and radio from around the world.
-          </Txt>
+          <Txt variant="title">{t('Music')}</Txt>
+          <Txt variant="body" color={colors.mutedForeground}>{t('Songs and mixes from Riftn creators, music videos, and radio from around the world.')}</Txt>
         </View>
 
         <Rail
-          title="Top songs this month"
+          title={t('Top songs this month')}
           data={top.data ?? []}
           itemWidth={SQ}
           itemHeight={SQ}
@@ -104,7 +103,7 @@ export function MusicScreen() {
         />
 
         <Rail
-          title="New songs"
+          title={t('New songs')}
           data={fresh.data ?? []}
           itemWidth={SQ}
           itemHeight={SQ}
@@ -113,14 +112,14 @@ export function MusicScreen() {
         />
 
         <Rail
-          title="Music videos"
+          title={t('Music videos')}
           data={musicVideos}
           itemWidth={WIDE.width}
           itemHeight={WIDE.height}
           keyExtractor={(item, i) => String(item.tokenId ?? i)}
           renderItem={(item, index, api) => (
             <PosterCard
-              title={item.name || 'Untitled'}
+              title={item.name || t('Untitled')}
               imageUrl={posterUrl(item, WIDE.width)}
               durationSeconds={item.videoDuration}
               subtitle={creatorName(item)}
@@ -135,7 +134,7 @@ export function MusicScreen() {
         {RADIO_GENRES.map((genre, i) => (
           <Rail
             key={genre.id}
-            title={i === 0 ? 'Radio: top stations' : `Radio: ${genre.label}`}
+            title={t('Radio: {genre}', { genre: t(genre.label) })}
             data={radio[i]?.data ?? []}
             itemWidth={SQ}
             itemHeight={SQ}

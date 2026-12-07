@@ -10,6 +10,7 @@ import { useTvTheme } from '../contexts/ThemeContext';
 import { useFocusColors } from '../lib/useFocusColors';
 import { withAlpha, type ThemeIconKey } from '../config/themes';
 import { colors, spacing, OVERSCAN, NAV_RAIL_WIDTH, s } from '../config/theme';
+import { t } from '../lib/i18n';
 
 export type NavKey = 'home' | 'videos' | 'live' | 'stages' | 'tv' | 'music' | 'search' | 'themes' | 'account';
 
@@ -31,7 +32,7 @@ export const NAV_ITEMS: NavItem[] = [
   // reads as Stages. Same plain note the site's menu uses for Music.
   { key: 'music', label: 'Music & Radio', icon: 'musical-notes' },
   { key: 'search', label: 'Search', icon: 'search', themeIcon: 'search' },
-  { key: 'themes', label: 'Themes', icon: 'color-palette-outline', themeIcon: 'paint' },
+  { key: 'themes', label: 'Themes & language', icon: 'color-palette-outline', themeIcon: 'paint' },
   // Label is overridden with the signed-in name below — a nav that still says
   // "Sign in" after you have signed in is the most common way a TV app leaves
   // people unsure whether it worked.
@@ -119,14 +120,14 @@ export function SideNav({ active, onSelect }: SideNavProps) {
               source={require('../assets/riftn-wordmark.png')}
               style={styles.wordmark}
               resizeMode="contain"
-              accessibilityLabel="Riftn TV"
+              accessibilityLabel={t('Riftn TV')}
             />
           ) : (
             <Image
               source={require('../assets/riftn-mark.png')}
               style={styles.mark}
               resizeMode="contain"
-              accessibilityLabel="Riftn TV"
+              accessibilityLabel={t('Riftn TV')}
             />
           )}
         </View>
@@ -135,8 +136,8 @@ export function SideNav({ active, onSelect }: SideNavProps) {
           const isActive = item.key === active;
           const label =
             item.key === 'account' && isSignedIn
-              ? user?.displayName || user?.username || 'Account'
-              : item.label;
+              ? user?.displayName || user?.username || t('Account')
+              : t(item.label);
           return (
             <Focusable
               key={item.key}

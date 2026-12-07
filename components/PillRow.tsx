@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Focusable } from './Focusable';
 import { Txt } from './Txt';
 import { useFocusColors } from '../lib/useFocusColors';
+import { t } from '../lib/i18n';
 import { colors, radius, spacing, STAGE_INSET, s } from '../config/theme';
 
 export interface Pill {
@@ -88,7 +89,7 @@ export function PillRow({ pills, activeId, onSelect, autoFocusFirst, inset = tru
                           : colors.mutedForeground
                     }
                   >
-                    {pill.label}
+                    {t(pill.label)}
                   </Txt>
                   {!!pill.note && (
                     <Txt

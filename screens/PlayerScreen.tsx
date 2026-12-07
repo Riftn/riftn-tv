@@ -22,7 +22,7 @@ import { CommentsPanel } from '../components/CommentsPanel';
 import { LiveChatOverlay } from '../components/LiveChatOverlay';
 import { TipSheet } from '../components/TipSheet';
 import { useTVEventHandler } from '../lib/tv';
-import { duration as fmtDuration } from '../lib/format';
+import { duration as fmtDuration, formatCount } from '../lib/format';
 import { reportBrokenChannel } from '../services/liveTv.service';
 import { react, toggleSave } from '../services/engagement.service';
 import { useAuth } from '../contexts/AuthContext';
@@ -33,6 +33,7 @@ import { resumePosition, saveResumePoint } from '../lib/resume';
 import { queryClient } from '../config/queryClient';
 import { colors, radius, spacing, OVERSCAN, s } from '../config/theme';
 import type { RootStackParamList } from '../navigation/types';
+import { t } from '../lib/i18n';
 
 const CONTROLS_TIMEOUT_MS = 4_000;
 const SEEK_STEP_SECONDS = 10;
@@ -334,11 +335,11 @@ export function PlayerScreen() {
     return (
       <View style={styles.errorWrapper}>
         <ErrorState
-          title="This stream would not play"
+          title={t('This stream would not play')}
           detail={
             channelId
-              ? `${title} is offline or has moved. It has been reported so the channel list can be updated.`
-              : `${title} could not be loaded. ${error?.message ?? ''}`.trim()
+              ? t('{title} is offline or has moved. It has been reported so the channel list can be updated.', { title })
+              : `${t('{title} could not be loaded.', { title })} ${error?.message ?? ''}`.trim()
           }
           onRetry={() => navigation.goBack()}
         />
@@ -371,8 +372,7 @@ export function PlayerScreen() {
 
       {status === 'loading' && (
         <View style={styles.loadingOverlay} pointerEvents="none">
-          <Txt variant="body" color={colors.neutrals[300]}>
-            Loading {title}…
+          <Txt variant="body" color={colors.neutrals[300]}>{t('Loading')}{' '}{title}…
           </Txt>
         </View>
       )}
@@ -409,11 +409,9 @@ export function PlayerScreen() {
           <View style={styles.topBar} pointerEvents="none">
             {isLive && (
               <View style={styles.badgeRow}>
-                <Badge label={kind === 'channel' ? 'Live TV' : 'Live'} tone="live" />
+                <Badge label={kind === 'channel' ? t('Live TV') : t('Live')} tone="live" />
                 {lives.length > 1 && (
-                  <Txt variant="meta" color={colors.neutrals[300]}>
-                    Up / Down for the next live  ·  {lives.length} on now
-                  </Txt>
+                  <Txt variant="meta" color={colors.neutrals[300]}>{t('Up / Down for the next live · {n} on now', { n: formatCount(lives.length) })}</Txt>
                 )}
               </View>
             )}
@@ -428,8 +426,7 @@ export function PlayerScreen() {
             {/* Said out loud, because a video that starts twenty minutes in
                 with no explanation reads as the app having lost its place. */}
             {resumedFrom !== null && (
-              <Txt variant="meta" color={colors.neutrals[300]}>
-                Resumed from {fmtDuration(resumedFrom)}
+              <Txt variant="meta" color={colors.neutrals[300]}>{t('Resumed from {time}', { time: fmtDuration(resumedFrom) })}
               </Txt>
             )}
           </View>
@@ -459,7 +456,7 @@ export function PlayerScreen() {
               )}
               <ControlButton
                 icon={isPlaying ? 'pause' : 'play'}
-                label={isPlaying ? 'Pause' : 'Play'}
+                label={isPlaying ? t('Pause') : t('Play')}
                 onPress={togglePlay}
                 autoFocus
                 primary
@@ -479,13 +476,13 @@ export function PlayerScreen() {
                 <>
                   <ControlButton
                     icon={liked ? 'heart' : 'heart-outline'}
-                    label={liked ? 'Liked' : 'Like'}
+                    label={liked ? t('Liked') : t('Like')}
                     onPress={onLike}
                     busy={likePending}
                   />
                   <ControlButton
                     icon={saved ? 'bookmark' : 'bookmark-outline'}
-                    label={saved ? 'Saved' : 'Save'}
+                    label={saved ? t('Saved') : t('Save')}
                     onPress={onSave}
                     busy={savePending}
                   />
@@ -495,7 +492,7 @@ export function PlayerScreen() {
                   {!!creatorAddress && (
                     <ControlButton
                       icon="cash-outline"
-                      label="Tip"
+                      label={t('Tip')}
                       onPress={() => {
                         // Pin the chrome open — the sheet is what the user is
                         // looking at now, and having it vanish under the
@@ -511,7 +508,7 @@ export function PlayerScreen() {
               {hasChat && (
                 <ControlButton
                   icon={chatOn ? 'chatbox-ellipses' : 'chatbox-ellipses-outline'}
-                  label={chatOn ? 'Hide chat' : 'Show chat'}
+                  label={chatOn ? t('Hide chat') : t('Show chat')}
                   onPress={() => {
                     setChatOn((v) => !v);
                     showControls();
@@ -524,7 +521,7 @@ export function PlayerScreen() {
               {tokenId !== undefined && (
                 <ControlButton
                   icon={commentsOpen ? 'chatbubble' : 'chatbubble-outline'}
-                  label="Comments"
+                  label={t('Comments')}
                   onPress={() => setCommentsOpen((v) => !v)}
                 />
               )}
@@ -532,7 +529,7 @@ export function PlayerScreen() {
               {!!creatorAddress && (
                 <ControlButton
                   icon="person-outline"
-                  label={creatorName ? `More from ${creatorName}` : 'Creator'}
+                  label={creatorName ? t('More from {name}', { name: creatorName }) : t('Creator')}
                   onPress={() =>
                     openCreator(navigation, {
                       address: creatorAddress,
@@ -542,7 +539,7 @@ export function PlayerScreen() {
                 />
               )}
 
-              <ControlButton icon="close" label="Back" onPress={() => navigation.goBack()} />
+              <ControlButton icon="close" label={t('Back')} onPress={() => navigation.goBack()} />
             </View>
           </View>
         </>

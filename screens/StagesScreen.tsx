@@ -23,6 +23,7 @@ import {
 import env from '../config/env';
 import { colors, radius, spacing, cardSize, OVERSCAN, STAGE_INSET, s } from '../config/theme';
 import type { RootStackParamList } from '../navigation/types';
+import { t } from '../lib/i18n';
 
 const W = cardSize.wide.width;
 const H = cardSize.wide.height;
@@ -51,7 +52,7 @@ export function StagesScreen() {
     return () => sub.remove();
   }, [joining]);
 
-  if (stages.isLoading && debates.isLoading) return <Loading label="Loading Stages" />;
+  if (stages.isLoading && debates.isLoading) return <Loading label={t('Loading Stages')} />;
   if (stages.isError && debates.isError) {
     return <ErrorState detail={(stages.error as Error)?.message} onRetry={() => void stages.refetch()} />;
   }
@@ -68,7 +69,7 @@ export function StagesScreen() {
       return;
     }
     setJoining({
-      title: stage.title || 'Stage',
+      title: stage.title || t('Stage'),
       link: stageLink(env.APP_ORIGIN, stage),
       when: stage.status === 'scheduled' ? scheduleLabel(stage.scheduled_at) : undefined,
     });
@@ -82,21 +83,21 @@ export function StagesScreen() {
     setJoining({
       title: card.debate.title,
       link: `${env.APP_ORIGIN.replace(/\/+$/, '')}/debates`,
-      when: 'Pick a side on your phone to get matched',
+      when: t('Pick a side on your phone to get matched'),
     });
   };
 
   const stageCard = (stage: Stage, index: number, api: { focusIndex: (i: number) => void; autoFocus?: boolean }, kind: 'live' | 'upcoming' | 'replay') => (
     <PosterCard
-      title={stage.title || 'Stage'}
+      title={stage.title || t('Stage')}
       imageUrl={stage.cover_image_url ? cdnPath(stage.cover_image_url) : undefined}
-      fallback={<StageArt title={stage.title || 'Stage'} status={kind} />}
+      fallback={<StageArt title={stage.title || t('Stage')} status={kind} />}
       live={kind === 'live'}
-      tag={kind === 'upcoming' ? 'Coming up' : undefined}
+      tag={kind === 'upcoming' ? t('Coming up') : undefined}
       subtitle={[
         stage.host_username ? `@${stage.host_username}` : null,
         kind === 'live'
-          ? `${formatCount(stage.listener_count ?? 0)} listening`
+          ? t('{n} listening', { n: formatCount(stage.listener_count ?? 0) })
           : kind === 'upcoming'
             ? scheduleLabel(stage.scheduled_at)
             : timeAgo(stage.ended_at || stage.started_at),
@@ -115,20 +116,18 @@ export function StagesScreen() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <View style={styles.titleRow}>
-            <Txt variant="title">Stages</Txt>
-            {live.length > 0 && <Badge label={`${live.length} live now`} tone="live" />}
+            <Txt variant="title">{t('Stages')}</Txt>
+            {live.length > 0 && <Badge label={t('{n} live now', { n: live.length })} tone="live" />}
           </View>
-          <Txt variant="body" color={colors.mutedForeground}>
-            Live talks and debates. Replays play here; join live ones from your phone.
-          </Txt>
+          <Txt variant="body" color={colors.mutedForeground}>{t('Live talks and debates. Replays play here; join live ones from your phone.')}</Txt>
         </View>
 
         {empty && (
-          <EmptyState icon="mic-outline" title="No Stages yet" detail="When someone opens a Stage on Riftn it shows up here." />
+          <EmptyState icon="mic-outline" title={t('No Stages yet')} detail={t('When someone opens a Stage on Riftn it shows up here.')} />
         )}
 
         <Rail
-          title="Live now"
+          title={t('Live now')}
           data={live}
           itemWidth={W}
           itemHeight={H}
@@ -138,8 +137,8 @@ export function StagesScreen() {
         />
 
         <Rail
-          title="Debates"
-          subtitle={debateCards.length ? `${debateCards.length} open` : undefined}
+          title={t('Debates')}
+          subtitle={debateCards.length ? t('{n} open', { n: debateCards.length }) : undefined}
           data={debateCards}
           itemWidth={W}
           itemHeight={H}
@@ -148,16 +147,16 @@ export function StagesScreen() {
           renderItem={(card, index, api) => {
             const st = card.stage;
             const status = st?.status === 'live' ? 'live' : st?.status === 'ended' ? 'replay' : 'debate';
-            const who = card.aName && card.bName ? `@${card.aName} vs @${card.bName}` : `${formatCount(card.volunteers)} picked a side`;
+            const who = card.aName && card.bName ? `@${card.aName} vs @${card.bName}` : t('{n} picked a side', { n: formatCount(card.volunteers) });
             const votes = card.debate.audience_votes && card.votesA + card.votesB > 0
-              ? `${formatCount(card.votesA)} - ${formatCount(card.votesB)} votes`
+              ? t('{a} - {b} votes', { a: formatCount(card.votesA), b: formatCount(card.votesB) })
               : null;
             return (
               <PosterCard
                 title={`${card.debate.side_a} vs ${card.debate.side_b}`}
                 fallback={<StageArt title={card.debate.title} status={status === 'replay' ? 'replay' : status === 'live' ? 'live' : 'debate'} />}
                 live={status === 'live'}
-                tag={status === 'debate' ? 'Debate' : status === 'replay' ? 'Replay' : undefined}
+                tag={status === 'debate' ? t('Debate') : status === 'replay' ? t('Replay') : undefined}
                 subtitle={[who, votes].filter(Boolean).join('  ·  ')}
                 width={W}
                 onPress={() => openDebate(card)}
@@ -169,7 +168,7 @@ export function StagesScreen() {
         />
 
         <Rail
-          title="Coming up"
+          title={t('Coming up')}
           data={upcoming}
           itemWidth={W}
           itemHeight={H}
@@ -179,7 +178,7 @@ export function StagesScreen() {
         />
 
         <Rail
-          title="Stage replays"
+          title={t('Stage replays')}
           data={replays}
           itemWidth={W}
           itemHeight={H}
@@ -200,16 +199,12 @@ export function StagesScreen() {
                 {joining.when}
               </Txt>
             )}
-            <Txt variant="body" color={colors.neutrals[300]}>
-              Join on your phone or laptop at
-            </Txt>
+            <Txt variant="body" color={colors.neutrals[300]}>{t('Join on your phone or laptop at')}</Txt>
             <Txt variant="hero">{joining.link.replace(/^https?:\/\//, '')}</Txt>
             <Focusable onPress={() => setJoining(null)} autoFocus scaleOnFocus={false} borderRadius={radius.button}>
               {(focused) => (
                 <View style={[styles.close, focused && styles.closeFocused]}>
-                  <Txt variant="card" color={focused ? colors.controlFocusedForeground : colors.foreground}>
-                    Close
-                  </Txt>
+                  <Txt variant="card" color={focused ? colors.controlFocusedForeground : colors.foreground}>{t('Close')}</Txt>
                 </View>
               )}
             </Focusable>
