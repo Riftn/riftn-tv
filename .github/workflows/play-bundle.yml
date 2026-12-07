@@ -42,10 +42,6 @@ jobs:
 
       - run: npm ci
 
-      # Public client ids only (see .env.sample). .easignore lets EAS upload it.
-      - name: Use the sample environment
-        run: cp .env.sample .env
-
       - uses: expo/expo-github-action@v8
         with:
           eas-version: latest

@@ -18,7 +18,7 @@
       "**/*"
     ],
     "android": {
-      "package": "io.dehub.tv",
+      "package": "com.riftn.tv",
       "versionCode": 5,
       "icon": "./assets/icon.png",
       "allowBackup": false,
@@ -35,7 +35,7 @@
       ]
     },
     "ios": {
-      "bundleIdentifier": "io.dehub.tv",
+      "bundleIdentifier": "com.riftn.tv",
       "jsEngine": "hermes"
     },
     "plugins": [
