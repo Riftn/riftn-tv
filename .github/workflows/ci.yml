@@ -57,6 +57,9 @@ jobs:
           grep -q 'android.intent.category.LEANBACK_LAUNCHER' android/app/src/main/AndroidManifest.xml
           grep -q 'android:name="android.hardware.touchscreen" android:required="false"' android/app/src/main/AndroidManifest.xml
           grep -q 'android:banner=' android/app/src/main/AndroidManifest.xml
+          # Leanback required = TV-only on Google Play. Without it Play also
+          # offers this landscape TV app to phones.
+          grep -q 'android:name="android.software.leanback" android:required="true"' android/app/src/main/AndroidManifest.xml
         env:
           EXPO_TV: '1'
 

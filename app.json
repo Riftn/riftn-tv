@@ -4,7 +4,7 @@
     "slug": "dehubtv",
     "owner": "dehubapp",
     "scheme": "dehubtv",
-    "version": "0.4.0",
+    "version": "0.4.1",
     "orientation": "landscape",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
@@ -19,7 +19,7 @@
     ],
     "android": {
       "package": "io.dehub.tv",
-      "versionCode": 4,
+      "versionCode": 5,
       "icon": "./assets/icon.png",
       "allowBackup": false,
       "permissions": [
@@ -44,6 +44,7 @@
         {
           "isTV": true,
           "androidTVBanner": "./assets/tv-banner.png",
+          "androidTVRequired": true,
           "tvosDeploymentTarget": "15.1"
         }
       ],
