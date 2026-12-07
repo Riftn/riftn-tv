@@ -27,7 +27,9 @@ export const NAV_ITEMS: NavItem[] = [
   { key: 'live', label: 'Live', icon: 'radio', themeIcon: 'live' },
   { key: 'stages', label: 'Stages & Debates', icon: 'mic', themeIcon: 'stages' },
   { key: 'tv', label: 'Live TV', icon: 'tv', themeIcon: 'tv' },
-  { key: 'music', label: 'Music & Radio', icon: 'musical-notes', themeIcon: 'music' },
+  // No theme art: the theme packs' "audio" drawing is a microphone, which
+  // reads as Stages. Same plain note the site's menu uses for Music.
+  { key: 'music', label: 'Music & Radio', icon: 'musical-notes' },
   { key: 'search', label: 'Search', icon: 'search', themeIcon: 'search' },
   { key: 'themes', label: 'Themes', icon: 'color-palette-outline', themeIcon: 'paint' },
   // Label is overridden with the signed-in name below — a nav that still says

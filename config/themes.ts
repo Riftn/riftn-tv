@@ -33,7 +33,7 @@ export type TvThemeKey =
   | 'lavalamp'
   | 'winter';
 
-export type ThemeIconKey = 'home' | 'videos' | 'live' | 'stages' | 'debates' | 'tv' | 'music' | 'search' | 'paint' | 'profile';
+export type ThemeIconKey = 'home' | 'videos' | 'live' | 'stages' | 'debates' | 'tv' | 'search' | 'paint' | 'profile';
 
 export interface TvTheme {
   key: TvThemeKey;
@@ -64,7 +64,6 @@ const ICONS: Record<Exclude<TvThemeKey, 'system'>, Record<ThemeIconKey, ImageSou
     stages: require('../assets/themes/glass/stages.webp'),
     debates: require('../assets/themes/glass/debates.webp'),
     tv: require('../assets/themes/glass/tv.webp'),
-    music: require('../assets/themes/glass/music.webp'),
     search: require('../assets/themes/glass/search.webp'),
     paint: require('../assets/themes/glass/paint.webp'),
     profile: require('../assets/themes/glass/profile.webp'),
@@ -76,7 +75,6 @@ const ICONS: Record<Exclude<TvThemeKey, 'system'>, Record<ThemeIconKey, ImageSou
     stages: require('../assets/themes/minimal/stages.webp'),
     debates: require('../assets/themes/minimal/debates.webp'),
     tv: require('../assets/themes/minimal/tv.webp'),
-    music: require('../assets/themes/minimal/music.webp'),
     search: require('../assets/themes/minimal/search.webp'),
     paint: require('../assets/themes/minimal/paint.webp'),
     profile: require('../assets/themes/minimal/profile.webp'),
@@ -88,7 +86,6 @@ const ICONS: Record<Exclude<TvThemeKey, 'system'>, Record<ThemeIconKey, ImageSou
     stages: require('../assets/themes/hazy/stages.webp'),
     debates: require('../assets/themes/hazy/debates.webp'),
     tv: require('../assets/themes/hazy/tv.webp'),
-    music: require('../assets/themes/hazy/music.webp'),
     search: require('../assets/themes/hazy/search.webp'),
     paint: require('../assets/themes/hazy/paint.webp'),
     profile: require('../assets/themes/hazy/profile.webp'),
@@ -100,7 +97,6 @@ const ICONS: Record<Exclude<TvThemeKey, 'system'>, Record<ThemeIconKey, ImageSou
     stages: require('../assets/themes/osaka/stages.webp'),
     debates: require('../assets/themes/osaka/debates.webp'),
     tv: require('../assets/themes/osaka/tv.webp'),
-    music: require('../assets/themes/osaka/music.webp'),
     search: require('../assets/themes/osaka/search.webp'),
     paint: require('../assets/themes/osaka/paint.webp'),
     profile: require('../assets/themes/osaka/profile.webp'),
@@ -112,7 +108,6 @@ const ICONS: Record<Exclude<TvThemeKey, 'system'>, Record<ThemeIconKey, ImageSou
     stages: require('../assets/themes/war/stages.webp'),
     debates: require('../assets/themes/war/debates.webp'),
     tv: require('../assets/themes/war/tv.webp'),
-    music: require('../assets/themes/war/music.webp'),
     search: require('../assets/themes/war/search.webp'),
     paint: require('../assets/themes/war/paint.webp'),
     profile: require('../assets/themes/war/profile.webp'),
@@ -124,7 +119,6 @@ const ICONS: Record<Exclude<TvThemeKey, 'system'>, Record<ThemeIconKey, ImageSou
     stages: require('../assets/themes/jungle/stages.webp'),
     debates: require('../assets/themes/jungle/debates.webp'),
     tv: require('../assets/themes/jungle/tv.webp'),
-    music: require('../assets/themes/jungle/music.webp'),
     search: require('../assets/themes/jungle/search.webp'),
     paint: require('../assets/themes/jungle/paint.webp'),
     profile: require('../assets/themes/jungle/profile.webp'),
@@ -136,7 +130,6 @@ const ICONS: Record<Exclude<TvThemeKey, 'system'>, Record<ThemeIconKey, ImageSou
     stages: require('../assets/themes/island/stages.webp'),
     debates: require('../assets/themes/island/debates.webp'),
     tv: require('../assets/themes/island/tv.webp'),
-    music: require('../assets/themes/island/music.webp'),
     search: require('../assets/themes/island/search.webp'),
     paint: require('../assets/themes/island/paint.webp'),
     profile: require('../assets/themes/island/profile.webp'),
@@ -148,7 +141,6 @@ const ICONS: Record<Exclude<TvThemeKey, 'system'>, Record<ThemeIconKey, ImageSou
     stages: require('../assets/themes/hacker/stages.webp'),
     debates: require('../assets/themes/hacker/debates.webp'),
     tv: require('../assets/themes/hacker/tv.webp'),
-    music: require('../assets/themes/hacker/music.webp'),
     search: require('../assets/themes/hacker/search.webp'),
     paint: require('../assets/themes/hacker/paint.webp'),
     profile: require('../assets/themes/hacker/profile.webp'),
@@ -160,7 +152,6 @@ const ICONS: Record<Exclude<TvThemeKey, 'system'>, Record<ThemeIconKey, ImageSou
     stages: require('../assets/themes/horror/stages.webp'),
     debates: require('../assets/themes/horror/debates.webp'),
     tv: require('../assets/themes/horror/tv.webp'),
-    music: require('../assets/themes/horror/music.webp'),
     search: require('../assets/themes/horror/search.webp'),
     paint: require('../assets/themes/horror/paint.webp'),
     profile: require('../assets/themes/horror/profile.webp'),
@@ -172,7 +163,6 @@ const ICONS: Record<Exclude<TvThemeKey, 'system'>, Record<ThemeIconKey, ImageSou
     stages: require('../assets/themes/cosmic/stages.webp'),
     debates: require('../assets/themes/cosmic/debates.webp'),
     tv: require('../assets/themes/cosmic/tv.webp'),
-    music: require('../assets/themes/cosmic/music.webp'),
     search: require('../assets/themes/cosmic/search.webp'),
     paint: require('../assets/themes/cosmic/paint.webp'),
     profile: require('../assets/themes/cosmic/profile.webp'),
@@ -184,7 +174,6 @@ const ICONS: Record<Exclude<TvThemeKey, 'system'>, Record<ThemeIconKey, ImageSou
     stages: require('../assets/themes/swarms/stages.webp'),
     debates: require('../assets/themes/swarms/debates.webp'),
     tv: require('../assets/themes/swarms/tv.webp'),
-    music: require('../assets/themes/swarms/music.webp'),
     search: require('../assets/themes/swarms/search.webp'),
     paint: require('../assets/themes/swarms/paint.webp'),
     profile: require('../assets/themes/swarms/profile.webp'),
@@ -196,7 +185,6 @@ const ICONS: Record<Exclude<TvThemeKey, 'system'>, Record<ThemeIconKey, ImageSou
     stages: require('../assets/themes/lavalamp/stages.webp'),
     debates: require('../assets/themes/lavalamp/debates.webp'),
     tv: require('../assets/themes/lavalamp/tv.webp'),
-    music: require('../assets/themes/lavalamp/music.webp'),
     search: require('../assets/themes/lavalamp/search.webp'),
     paint: require('../assets/themes/lavalamp/paint.webp'),
     profile: require('../assets/themes/lavalamp/profile.webp'),
@@ -208,7 +196,6 @@ const ICONS: Record<Exclude<TvThemeKey, 'system'>, Record<ThemeIconKey, ImageSou
     stages: require('../assets/themes/winter/stages.webp'),
     debates: require('../assets/themes/winter/debates.webp'),
     tv: require('../assets/themes/winter/tv.webp'),
-    music: require('../assets/themes/winter/music.webp'),
     search: require('../assets/themes/winter/search.webp'),
     paint: require('../assets/themes/winter/paint.webp'),
     profile: require('../assets/themes/winter/profile.webp'),
