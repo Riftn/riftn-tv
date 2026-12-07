@@ -1,0 +1,21 @@
+node_modules/
+.expo/
+dist/
+web-build/
+android/
+ios/
+
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# .env is NOT ignored here: the Play workflow copies .env.sample to .env (public client ids only) and EAS must upload it.
+.env.local
+
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+.DS_Store
