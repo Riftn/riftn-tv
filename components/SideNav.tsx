@@ -11,7 +11,7 @@ import { useFocusColors } from '../lib/useFocusColors';
 import { withAlpha, type ThemeIconKey } from '../config/themes';
 import { colors, spacing, OVERSCAN, NAV_RAIL_WIDTH, s } from '../config/theme';
 
-export type NavKey = 'home' | 'videos' | 'live' | 'stages' | 'tv' | 'search' | 'themes' | 'account';
+export type NavKey = 'home' | 'videos' | 'live' | 'stages' | 'tv' | 'music' | 'search' | 'themes' | 'account';
 
 export interface NavItem {
   key: NavKey;
@@ -27,6 +27,7 @@ export const NAV_ITEMS: NavItem[] = [
   { key: 'live', label: 'Live', icon: 'radio', themeIcon: 'live' },
   { key: 'stages', label: 'Stages & Debates', icon: 'mic', themeIcon: 'stages' },
   { key: 'tv', label: 'Live TV', icon: 'tv', themeIcon: 'tv' },
+  { key: 'music', label: 'Music & Radio', icon: 'musical-notes', themeIcon: 'music' },
   { key: 'search', label: 'Search', icon: 'search', themeIcon: 'search' },
   { key: 'themes', label: 'Themes', icon: 'color-palette-outline', themeIcon: 'paint' },
   // Label is overridden with the signed-in name below — a nav that still says
@@ -39,7 +40,7 @@ export const NAV_ITEMS: NavItem[] = [
 const NAV_ICON_SIZE = s(24);
 /** Left edge of the icons, measured from the screen edge. */
 const NAV_ICON_LEFT = s(50);
-const NAV_ITEM_PAD = s(10);
+const NAV_ITEM_PAD = s(8);
 const NAV_ITEM_BORDER = s(2);
 const NAV_ITEM_RADIUS = s(12);
 const NAV_ITEM_SIZE = NAV_ICON_SIZE + 2 * (NAV_ITEM_PAD + NAV_ITEM_BORDER);
@@ -218,17 +219,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     // Below the brand mark, which is pinned to the top safe line. Eight items
     // centred in the full height would run the first one into it.
-    paddingTop: OVERSCAN.y + s(44),
+    paddingTop: OVERSCAN.y + s(40),
     paddingBottom: OVERSCAN.y,
     // NAV_ICON_LEFT puts the icon's left edge just inside the 48dp safe line.
     paddingLeft: NAV_ROW_LEFT,
     // Leaves the closed rail exactly one square row wide, so the icon sits in
     // the middle of its row and under the brand mark.
     paddingRight: NAV_RAIL_WIDTH - NAV_ROW_LEFT - NAV_ITEM_SIZE - 2 * FOCUS_SLOT,
-    gap: s(4),
+    gap: s(2),
   },
   brand: {
-    height: s(52),
+    // Short enough to leave a clear gap above the first row with nine items.
+    height: s(40),
     justifyContent: 'center',
     position: 'absolute',
     top: OVERSCAN.y,

@@ -17,6 +17,7 @@ import {
   type FeedItem,
 } from '../services/feed.service';
 import { getStreamBuckets } from '../services/live.service';
+import { getMomentShelf } from '../services/moments.service';
 import { getChannelsByCountry } from '../services/liveTv.service';
 import { cdnPath, posterUrl, liveThumbnail } from '../lib/media';
 import { openFeedItem, openStream, openChannel, openReplay, openShorts } from '../lib/open';
@@ -86,6 +87,22 @@ export function HomeScreen() {
     staleTime: 60_000,
   });
 
+  // Moments, the 24-hour photos and clips on the shelf above the feed on the
+  // site and in the app. Public ones show signed out too.
+  const moments = useQuery({
+    queryKey: ['moments', 'shelf', user?.address ?? ''],
+    queryFn: getMomentShelf,
+    staleTime: 60_000,
+  });
+
+  // The same "Following" feed the site and the phone app offer, as a rail.
+  const following = useQuery({
+    queryKey: ['feed', 'following', user?.address ?? ''],
+    queryFn: () => getFeed({ followingOnly: true, sortBy: 'createdAt', limit: 20 }),
+    enabled: isSignedIn,
+    staleTime: 60_000,
+  });
+
   const trendingItems = useMemo(
     () => (trending.data?.result ?? []).filter(isPlayableOnTv),
     [trending.data],
@@ -96,6 +113,10 @@ export function HomeScreen() {
   );
   const clipItems = useMemo(() => (clips.data?.result ?? []).filter(isPlayableOnTv), [clips.data]);
   const savedItems = useMemo(() => (saved.data ?? []).filter(isPlayableOnTv), [saved.data]);
+  const followingItems = useMemo(
+    () => (following.data?.result ?? []).filter(isPlayableOnTv),
+    [following.data],
+  );
 
   const featured: FeedItem | undefined = trendingItems[0] ?? freshItems[0];
   const liveNow = streams.data?.live ?? [];
@@ -174,6 +195,50 @@ export function HomeScreen() {
         <Rail
           title="Saved"
           data={savedItems}
+          itemWidth={POSTER_WIDTH}
+          itemHeight={cardSize.wide.height}
+          keyExtractor={(item, i) => String(item.tokenId ?? i)}
+          renderItem={(item, index, api) => (
+            <PosterCard
+              title={item.name || 'Untitled'}
+              imageUrl={posterUrl(item, POSTER_WIDTH)}
+              durationSeconds={item.videoDuration}
+              subtitle={creatorName(item)}
+              views={resolveViewCount(item)}
+              width={POSTER_WIDTH}
+              onPress={() => openFeedItem(navigation, item)}
+              onFocus={() => api.focusIndex(index)}
+            />
+          )}
+        />
+
+        <Rail
+          title="Moments"
+          subtitle="Up for 24 hours"
+          data={moments.data ?? []}
+          itemWidth={cardSize.tall.width}
+          itemHeight={cardSize.tall.height}
+          keyExtractor={(entry) => entry.author.address}
+          renderItem={(entry, index, api) => {
+            const latest = entry.items[entry.items.length - 1];
+            return (
+              <PosterCard
+                title={entry.author.displayName || entry.author.username || 'Riftn'}
+                imageUrl={latest?.posterUrl || latest?.mediaUrl || undefined}
+                subtitle={entry.items.length > 1 ? `${entry.items.length} Moments  ·  ${timeAgo(entry.latestAt)}` : timeAgo(entry.latestAt)}
+                tag={entry.seen ? undefined : 'New'}
+                width={cardSize.tall.width}
+                height={cardSize.tall.height}
+                onPress={() => navigation.navigate('Moments', { entries: moments.data ?? [], index })}
+                onFocus={() => api.focusIndex(index)}
+              />
+            );
+          }}
+        />
+
+        <Rail
+          title="From people you follow"
+          data={followingItems}
           itemWidth={POSTER_WIDTH}
           itemHeight={cardSize.wide.height}
           keyExtractor={(item, i) => String(item.tokenId ?? i)}

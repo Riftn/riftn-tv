@@ -82,11 +82,18 @@ export interface CreatorParams {
   name?: string;
 }
 
+export interface MomentsParams {
+  entries: import('../services/moments.service').MomentShelfEntry[];
+  /** Whose Moments to start on. */
+  index: number;
+}
+
 export type RootStackParamList = {
   Browse: undefined;
   Player: PlayerParams;
   Creator: CreatorParams;
   Shorts: ShortsParams;
+  Moments: MomentsParams;
 };
 
 declare global {

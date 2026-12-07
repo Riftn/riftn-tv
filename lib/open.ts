@@ -1,5 +1,5 @@
 import type { NavigationProp } from '@react-navigation/native';
-import { cdnPath, liveHlsCandidates, liveThumbnail, playbackSources } from './media';
+import { avatarUrl, cdnPath, liveHlsCandidates, liveThumbnail, playbackSources, posterUrl } from './media';
 import { formatCount } from './format';
 import { creatorName, postTitle, resolveViewCount, type FeedItem } from '../services/feed.service';
 import type { LiveStream, LiveReplay } from '../services/live.service';
@@ -7,6 +7,7 @@ import { chatRoomFor } from '../services/liveChat.service';
 import type { TVChannel } from '../services/liveTv.service';
 import type { PlayerParams, RootStackParamList, ShortClip } from '../navigation/types';
 import type { Stage } from '../services/stages.service';
+import { countStationClick, type RadioStation } from '../services/music.service';
 
 type Nav = NavigationProp<RootStackParamList>;
 
@@ -171,4 +172,49 @@ export function openStageReplay(navigation: Nav, stage: Stage) {
     creatorAddress: stage.host_wallet_address,
     creatorName: stage.host_username ?? undefined,
   });
+}
+
+/** Cover for a song: its own artwork, else the artist's picture. */
+export function songCover(item: FeedItem, width?: number): string {
+  return posterUrl(item, width) || (item.minterAvatarUrl ? avatarUrl(item.minterAvatarUrl, width ?? 256) : '');
+}
+
+/** A song or mix: sound only, with its cover on screen while it plays. */
+export function openSong(navigation: Nav, item: FeedItem) {
+  if (!item.audioUrl) return;
+  navigation.navigate('Player', {
+    kind: 'video',
+    audioOnly: true,
+    title: postTitle(item, 'Untitled'),
+    subtitle: `${creatorName(item)}  ·  ${listensLabel(item.listens)}`,
+    sources: [cdnPath(item.audioUrl)],
+    poster: songCover(item, 512) || undefined,
+    durationSeconds: item.audioDuration,
+    tokenId: item.tokenId,
+    isLiked: item.isLiked,
+    isSaved: item.isSaved,
+    creatorAddress: item.minter,
+    creatorName: creatorName(item),
+  });
+}
+
+/** An internet radio station: sound only, live, logo on screen. */
+export function openStation(navigation: Nav, station: RadioStation) {
+  const url = station.url_resolved || station.url;
+  if (!url) return;
+  countStationClick(station.stationuuid);
+  navigation.navigate('Player', {
+    kind: 'channel',
+    audioOnly: true,
+    title: station.name.trim(),
+    subtitle: [station.country, 'Radio'].filter(Boolean).join('  ·  '),
+    sources: [url],
+    poster: station.favicon || undefined,
+  });
+}
+
+/** "1 listen", "12 listens", "1.2K listens". */
+export function listensLabel(n: number | undefined): string {
+  const count = n ?? 0;
+  return `${formatCount(count)} ${count === 1 ? 'listen' : 'listens'}`;
 }

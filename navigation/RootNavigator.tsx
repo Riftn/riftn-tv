@@ -5,6 +5,7 @@ import { BrowseScreen } from '../screens/BrowseScreen';
 import { PlayerScreen } from '../screens/PlayerScreen';
 import { CreatorScreen } from '../screens/CreatorScreen';
 import { ShortsScreen } from '../screens/ShortsScreen';
+import { MomentsScreen } from '../screens/MomentsScreen';
 import { colors } from '../config/theme';
 import { useTvTheme } from '../contexts/ThemeContext';
 import type { RootStackParamList } from './types';
@@ -59,6 +60,11 @@ export function RootNavigator() {
         <Stack.Screen
           name="Shorts"
           component={ShortsScreen}
+          options={{ contentStyle: { backgroundColor: '#000' } }}
+        />
+        <Stack.Screen
+          name="Moments"
+          component={MomentsScreen}
           options={{ contentStyle: { backgroundColor: '#000' } }}
         />
       </Stack.Navigator>

@@ -40,6 +40,8 @@ export interface FeedParams {
   range?: FeedRange;
   minter?: string;
   search?: string;
+  /** Only posts from accounts the signed-in viewer follows. Needs a token. */
+  followingOnly?: boolean;
 }
 
 export interface FeedMinter {
@@ -166,6 +168,7 @@ export async function getFeed(params: FeedParams = {}): Promise<FeedResponse> {
       range: params.range,
       minter: params.minter,
       search: params.search,
+      followingOnly: params.followingOnly || undefined,
     },
   });
 
