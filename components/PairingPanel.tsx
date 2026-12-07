@@ -233,6 +233,9 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     gap: spacing.sm,
     marginTop: spacing.sm,
+    // Pulled left by its own padding so the icon lines up with the text above;
+    // the focus fill still gets room around it.
+    marginLeft: -spacing.lg,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
     borderRadius: radius.button,
