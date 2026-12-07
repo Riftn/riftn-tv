@@ -186,7 +186,7 @@ function FollowButton({
     status === 'following' ? 'Following' : status === 'requested' ? 'Requested' : 'Follow';
 
   return (
-    <Focusable onPress={toggle} scaleOnFocus={false} ring={false} borderRadius={radius.pill}>
+    <Focusable onPress={toggle} scaleOnFocus={false} ring={false} borderRadius={radius.button}>
       {(focused) => (
         <View style={[styles.follow, focused && styles.followFocused, pending && styles.followBusy]}>
           <Ionicons
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
-    borderRadius: radius.pill,
+    borderRadius: radius.button,
     borderWidth: s(2),
     borderColor: colors.border,
     backgroundColor: colors.control,

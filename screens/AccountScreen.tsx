@@ -60,7 +60,7 @@ export function AccountScreen() {
         autoFocus
         scaleOnFocus={false}
         ring={false}
-        borderRadius={radius.pill}
+        borderRadius={radius.button}
       >
         {(focused) => (
           <View style={[styles.signOut, focused && styles.signOutFocused]}>
@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
-    borderRadius: radius.pill,
+    borderRadius: radius.button,
     borderWidth: s(2),
     borderColor: colors.border,
     backgroundColor: colors.control,

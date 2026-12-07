@@ -204,7 +204,7 @@ export function StagesScreen() {
               Join on your phone or laptop at
             </Txt>
             <Txt variant="hero">{joining.link.replace(/^https?:\/\//, '')}</Txt>
-            <Focusable onPress={() => setJoining(null)} autoFocus scaleOnFocus={false} borderRadius={radius.pill}>
+            <Focusable onPress={() => setJoining(null)} autoFocus scaleOnFocus={false} borderRadius={radius.button}>
               {(focused) => (
                 <View style={[styles.close, focused && styles.closeFocused]}>
                   <Txt variant="card" color={focused ? colors.controlFocusedForeground : colors.foreground}>
@@ -249,7 +249,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     height: s(44),
     justifyContent: 'center',
-    borderRadius: radius.pill,
+    borderRadius: radius.button,
     backgroundColor: colors.control,
   },
   closeFocused: { backgroundColor: colors.controlFocused },

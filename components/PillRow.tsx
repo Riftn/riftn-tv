@@ -67,7 +67,7 @@ export function PillRow({ pills, activeId, onSelect, autoFocusFirst, inset = tru
               autoFocus={autoFocusFirst && index === 0}
               scaleOnFocus={false}
               ring={false}
-              borderRadius={radius.pill}
+              borderRadius={radius.button}
             >
               {(focused) => (
                 <View
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm + s(2),
-    borderRadius: radius.pill,
+    borderRadius: radius.button,
     borderWidth: s(2),
     borderColor: colors.border,
     backgroundColor: colors.card,

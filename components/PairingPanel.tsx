@@ -144,7 +144,7 @@ export function PairingPanel({ onPaired, autoFocus }: PairingPanelProps) {
             autoFocus={autoFocus}
             scaleOnFocus={false}
             ring={false}
-            borderRadius={radius.pill}
+            borderRadius={radius.button}
           >
             {(focused) => (
               <View style={[styles.subtle, focused && styles.actionFocused]}>
@@ -179,7 +179,7 @@ export function PairingPanel({ onPaired, autoFocus }: PairingPanelProps) {
                 ? 'Could not reach Riftn'
                 : 'That code expired'}
           </Txt>
-          <Focusable onPress={() => void begin()} scaleOnFocus={false} ring={false} borderRadius={radius.pill}>
+          <Focusable onPress={() => void begin()} scaleOnFocus={false} ring={false} borderRadius={radius.button}>
             {(focused) => (
               <View style={[styles.action, focused && styles.actionFocused]}>
                 <Ionicons
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
-    borderRadius: radius.pill,
+    borderRadius: radius.button,
     borderWidth: s(2),
     borderColor: 'transparent',
   },
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
-    borderRadius: radius.pill,
+    borderRadius: radius.button,
     borderWidth: s(2),
     borderColor: colors.border,
     backgroundColor: colors.control,

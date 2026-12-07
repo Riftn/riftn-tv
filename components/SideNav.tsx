@@ -9,7 +9,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useTvTheme } from '../contexts/ThemeContext';
 import { useFocusColors } from '../lib/useFocusColors';
 import { withAlpha, type ThemeIconKey } from '../config/themes';
-import { colors, radius, spacing, OVERSCAN, NAV_RAIL_WIDTH, s } from '../config/theme';
+import { colors, spacing, OVERSCAN, NAV_RAIL_WIDTH, s } from '../config/theme';
 
 export type NavKey = 'home' | 'videos' | 'live' | 'stages' | 'tv' | 'search' | 'themes' | 'account';
 
@@ -34,6 +34,19 @@ export const NAV_ITEMS: NavItem[] = [
   // people unsure whether it worked.
   { key: 'account', label: 'Sign in', icon: 'person-circle-outline', themeIcon: 'profile' },
 ];
+
+/** Icon column geometry, shared by the brand mark and every row. */
+const NAV_ICON_SIZE = s(24);
+/** Left edge of the icons, measured from the screen edge. */
+const NAV_ICON_LEFT = s(50);
+const NAV_ITEM_PAD = s(10);
+const NAV_ITEM_BORDER = s(2);
+const NAV_ITEM_RADIUS = s(12);
+const NAV_ITEM_SIZE = NAV_ICON_SIZE + 2 * (NAV_ITEM_PAD + NAV_ITEM_BORDER);
+/** Focusable keeps a transparent 2dp ring slot around every row. */
+const FOCUS_SLOT = s(2);
+/** Where each row's Focusable starts, so the icon lands on NAV_ICON_LEFT. */
+const NAV_ROW_LEFT = NAV_ICON_LEFT - NAV_ITEM_PAD - NAV_ITEM_BORDER - FOCUS_SLOT;
 
 /** How wide the rail grows when focus enters it. */
 const NAV_EXPANDED_WIDTH = s(240);
@@ -97,7 +110,7 @@ export function SideNav({ active, onSelect }: SideNavProps) {
       />
 
       <TVFocusGuideView autoFocus style={styles.list}>
-        <View style={styles.brand}>
+        <View style={[styles.brand, !expanded && styles.brandCollapsed]}>
           {expanded ? (
             <Image
               source={require('../assets/riftn-wordmark.png')}
@@ -129,7 +142,7 @@ export function SideNav({ active, onSelect }: SideNavProps) {
               onBlur={close}
               scaleOnFocus={false}
               ring={false}
-              borderRadius={radius.pill}
+              borderRadius={NAV_ITEM_RADIUS}
             >
               {(focused) => {
                 const themed = item.themeIcon && theme.icons ? theme.icons[item.themeIcon] : null;
@@ -152,7 +165,7 @@ export function SideNav({ active, onSelect }: SideNavProps) {
                   ) : (
                     <Ionicons
                       name={item.icon}
-                      size={s(24)}
+                      size={NAV_ICON_SIZE}
                       color={
                         focused
                           ? focus.onFill
@@ -207,26 +220,31 @@ const styles = StyleSheet.create({
     // centred in the full height would run the first one into it.
     paddingTop: OVERSCAN.y + s(44),
     paddingBottom: OVERSCAN.y,
-    // 34 + the item's own 14 puts the icon's left edge on the 48dp safe line.
-    paddingLeft: s(34),
-    paddingRight: spacing.md,
+    // NAV_ICON_LEFT puts the icon's left edge just inside the 48dp safe line.
+    paddingLeft: NAV_ROW_LEFT,
+    // Leaves the closed rail exactly one square row wide, so the icon sits in
+    // the middle of its row and under the brand mark.
+    paddingRight: NAV_RAIL_WIDTH - NAV_ROW_LEFT - NAV_ITEM_SIZE - 2 * FOCUS_SLOT,
     gap: s(4),
   },
   brand: {
     height: s(52),
     justifyContent: 'center',
-    // No extra inset — the wordmark's left edge lines up with the icons below it.
-    marginBottom: spacing.xl,
     position: 'absolute',
     top: OVERSCAN.y,
-    left: OVERSCAN.x,
+    // Same column as the icons below: the mark is centred over them, the
+    // wordmark starts on their left edge.
+    left: NAV_ICON_LEFT,
+    minWidth: NAV_ICON_SIZE,
+  },
+  brandCollapsed: {
+    width: NAV_ICON_SIZE,
+    alignItems: 'center',
   },
   mark: {
-    // The glyph is taller than wide; this keeps it the height of a nav icon
-    // and optically centred over the icon column.
+    // The glyph is taller than wide; this keeps it the height of a nav icon.
     width: s(20),
     height: s(26),
-    marginLeft: s(2),
   },
   wordmark: {
     width: s(92),
@@ -236,11 +254,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    height: s(44),
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.pill,
+    // Square when the rail is closed, so the selected edge reads as a tile
+    // around the icon, not an oval.
+    height: NAV_ITEM_SIZE,
+    paddingHorizontal: NAV_ITEM_PAD,
+    borderRadius: NAV_ITEM_RADIUS,
     // Reserved so the active border does not resize the row when it appears.
-    borderWidth: s(2),
+    borderWidth: NAV_ITEM_BORDER,
     borderColor: 'transparent',
   },
   themeIcon: {

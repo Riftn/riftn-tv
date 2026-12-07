@@ -124,7 +124,7 @@ export function Hero({
               autoFocus={action.autoFocus}
               scaleOnFocus={false}
               ring={false}
-              borderRadius={radius.pill}
+              borderRadius={radius.button}
             >
               {(focused) => (
                 <View style={[styles.button, focused && { backgroundColor: focus.fill, borderColor: focus.fill }]}>
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
   button: {
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
-    borderRadius: radius.pill,
+    borderRadius: radius.button,
     backgroundColor: colors.control,
     borderWidth: s(2),
     borderColor: colors.border,

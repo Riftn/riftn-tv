@@ -588,7 +588,7 @@ function ControlButton({
       autoFocus={autoFocus}
       scaleOnFocus={false}
       ring={false}
-      borderRadius={radius.pill}
+      borderRadius={radius.button}
     >
       {(focused) => (
         <View
@@ -701,7 +701,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
-    borderRadius: radius.pill,
+    borderRadius: radius.button,
     backgroundColor: colors.control,
     borderWidth: s(2),
     borderColor: colors.border,

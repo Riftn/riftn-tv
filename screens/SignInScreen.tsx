@@ -93,6 +93,9 @@ export function SignInScreen({ onDone }: { onDone?: () => void }) {
 
   return (
     <View style={styles.root}>
+      {/* One block centred on the screen, columns sharing a top edge, so the
+          heading and the code line up instead of floating at two heights. */}
+      <View style={styles.columns}>
       <View style={styles.copy}>
         <Txt variant="title">Sign in to Riftn</Txt>
         <Txt variant="body" color={colors.mutedForeground}>
@@ -189,6 +192,7 @@ export function SignInScreen({ onDone }: { onDone?: () => void }) {
           ))}
 
         {!!error && <Problem error={error} appOrigin={env.APP_ORIGIN} />}
+      </View>
       </View>
     </View>
   );
@@ -301,7 +305,7 @@ function Action({
       disabled={disabled}
       scaleOnFocus={false}
       ring={false}
-      borderRadius={radius.pill}
+      borderRadius={radius.button}
     >
       {(focused) => (
         <View
@@ -332,18 +336,21 @@ function Action({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    flexDirection: 'row',
+    justifyContent: 'center',
     // Transparent: BrowseScreen paints the theme behind every section.
     backgroundColor: 'transparent',
     paddingTop: OVERSCAN.y,
     paddingBottom: OVERSCAN.y,
     paddingLeft: STAGE_INSET,
     paddingRight: OVERSCAN.x,
+  },
+  columns: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
     gap: spacing.xxl,
   },
   copy: {
     flex: 1,
-    justifyContent: 'center',
     gap: spacing.md,
     maxWidth: '42%',
   },
@@ -352,7 +359,8 @@ const styles = StyleSheet.create({
   },
   form: {
     flex: 1,
-    justifyContent: 'center',
+    // Buttons hug their label; only text fields stretch (to their max width).
+    alignItems: 'flex-start',
     gap: spacing.md,
   },
   row: {
@@ -364,7 +372,7 @@ const styles = StyleSheet.create({
     height: s(56),
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
-    borderRadius: radius.pill,
+    borderRadius: radius.field,
     borderWidth: s(2),
     borderColor: colors.border,
     backgroundColor: colors.card,
@@ -399,7 +407,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
-    borderRadius: radius.pill,
+    borderRadius: radius.button,
     borderWidth: s(2),
     borderColor: colors.border,
     backgroundColor: colors.control,

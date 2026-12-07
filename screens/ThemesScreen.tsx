@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
   systemPill: {
     height: s(14),
     width: '60%',
-    borderRadius: radius.pill,
+    borderRadius: radius.button,
     borderWidth: s(2),
     borderColor: '#FFFFFF',
   },

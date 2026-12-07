@@ -65,7 +65,7 @@ export function ErrorState({
         </Txt>
       )}
       {!!onRetry && (
-        <Focusable onPress={onRetry} autoFocus scaleOnFocus={false} ring={false} borderRadius={radius.pill}>
+        <Focusable onPress={onRetry} autoFocus scaleOnFocus={false} ring={false} borderRadius={radius.button}>
           {(focused) => (
             <View style={[styles.button, focused && styles.buttonFocused]}>
               <Txt variant="card" color={focused ? colors.controlFocusedForeground : colors.foreground}>
@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
-    borderRadius: radius.pill,
+    borderRadius: radius.button,
     backgroundColor: colors.control,
     borderWidth: s(2),
     borderColor: colors.border,

@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     height: s(56),
     maxWidth: s(700),
-    borderRadius: radius.pill,
+    borderRadius: radius.field,
     borderWidth: s(2),
     borderColor: colors.border,
     backgroundColor: colors.card,

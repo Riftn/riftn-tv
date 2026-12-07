@@ -129,6 +129,11 @@ export const radius = {
   md: s(10),
   lg: s(14),
   xl: s(20),
+  /** Buttons and chips. House rule: no fully round buttons. */
+  button: s(10),
+  /** Text fields and bars. */
+  field: s(12),
+  /** Only for things that are round by nature: dots, round transport buttons. */
   pill: 999,
 } as const;
 

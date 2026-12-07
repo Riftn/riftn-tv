@@ -330,8 +330,8 @@ const styles = StyleSheet.create({
     paddingBottom: OVERSCAN.y + spacing.xxl,
   },
   rails: {
-    // Pulled up under the hero's fade so the first rail overlaps the gradient
-    // rather than starting on a hard edge below it.
-    marginTop: -spacing.xxl,
+    // Pulled up into the hero's fade so the first rail starts on the gradient,
+    // not a hard edge, while keeping a clear gap under the hero's buttons.
+    marginTop: -spacing.sm,
   },
 });
