@@ -3,13 +3,11 @@ import { avatarUrl } from '../lib/media';
 import { timeAgo } from '../lib/format';
 
 /**
- * Comment reads.
+ * Comment reads, plus a plain text comment for a signed-in viewer.
  *
- * Read-only on purpose. A television has no keyboard worth the name — writing
- * a comment on one means an on-screen grid and twenty D-pad presses per word,
- * which is why every TV app that offers it is a joke and most do not offer it
- * at all. Reading them is the half that is actually wanted on a big screen,
- * and the half a remote is good at.
+ * Reading is the half a remote is good at. Writing goes through the system
+ * keyboard (or voice typing on most TV keyboards); it is a short text line
+ * only, no media, no replies.
  *
  * `/nft/:tokenId/comments` answers unauthenticated, like `/feed` does, so the
  * panel works on a signed-out television.
@@ -71,4 +69,17 @@ export async function getComments(
       likes: c.likeCount ?? 0,
     }))
     .filter((c) => !!c.text);
+}
+
+/** Post a text comment as the signed-in account. Bearer token, no wallet. */
+export async function postComment(tokenId: string | number, content: string): Promise<void> {
+  const text = content.trim();
+  if (!text) return;
+  const res = await apiClient.post<{ result?: boolean; error?: string }>('/request_comment', {
+    streamTokenId: Number(tokenId),
+    content: text,
+  });
+  if (res && (res as any).result === false) {
+    throw new Error((res as any).error || 'Comment failed');
+  }
 }

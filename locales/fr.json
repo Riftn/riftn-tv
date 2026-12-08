@@ -205,5 +205,9 @@
   "{time} left": "Encore {time}",
   "{title} could not be loaded.": "Impossible de charger {title}.",
   "{title} is offline or has moved. It has been reported so the channel list can be updated.": "{title} est hors ligne ou a changé d'adresse. C'est signalé pour mettre à jour la liste des chaînes.",
-  "· Paused": "· En pause"
+  "· Paused": "· En pause",
+  "Shorts": "Shorts",
+  "Write a comment": "Écrire un commentaire",
+  "Comment could not be posted. Try again.": "Le commentaire n'a pas pu être publié. Réessaie.",
+  "Press Back again to exit": "Appuie de nouveau sur Retour pour quitter"
 }

@@ -49,11 +49,22 @@ const LANES: Lane[] = [
   { id: 'clips', label: 'Quick clips', postType: 'short', sortBy: 'createdAt' },
 ];
 
-export function VideosScreen() {
+/** The Shorts section: vertical clips only, newest and most watched. */
+const SHORT_LANES: Lane[] = [
+  { id: 'shorts-new', label: 'Newest', postType: 'short', sortBy: 'createdAt' },
+  { id: 'shorts-trending', label: 'Trending', postType: 'short', sortBy: 'score', range: 'week' },
+  { id: 'shorts-views', label: 'Most watched', postType: 'short', sortBy: 'views' },
+];
+const SHORT_COLUMNS = 6;
+
+export function VideosScreen({ mode = 'videos' }: { mode?: 'videos' | 'shorts' } = {}) {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
-  const [laneId, setLaneId] = useState(LANES[0].id);
-  const lane = LANES.find((l) => l.id === laneId) ?? LANES[0];
-  const { cellWidth, cellHeight } = useGrid(COLUMNS, 16 / 9);
+  const shorts = mode === 'shorts';
+  const lanes = shorts ? SHORT_LANES : LANES;
+  const [laneId, setLaneId] = useState(lanes[0].id);
+  const lane = lanes.find((l) => l.id === laneId) ?? lanes[0];
+  const columns = shorts ? SHORT_COLUMNS : COLUMNS;
+  const { cellWidth, cellHeight } = useGrid(columns, shorts ? 9 / 16 : 16 / 9);
 
   const query = useInfiniteQuery({
     queryKey: ['feed', 'grid', lane.id],
@@ -75,12 +86,12 @@ export function VideosScreen() {
     [query.data],
   );
 
-  const pills: Pill[] = LANES.map((l) => ({ id: l.id, label: l.label }));
+  const pills: Pill[] = lanes.map((l) => ({ id: l.id, label: l.label }));
 
   return (
     <View style={styles.root}>
       <View style={styles.header}>
-        <Txt variant="title">{t('Videos')}</Txt>
+        <Txt variant="title">{shorts ? t('Shorts') : t('Videos')}</Txt>
         <PillRow pills={pills} activeId={laneId} onSelect={setLaneId} autoFocusFirst />
       </View>
 
@@ -91,7 +102,7 @@ export function VideosScreen() {
       ) : (
         <Grid
           data={items}
-          columns={COLUMNS}
+          columns={columns}
           itemWidth={cellWidth}
           itemHeight={cellHeight}
           keyExtractor={(item, i) => String(item.tokenId ?? i)}

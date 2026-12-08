@@ -205,5 +205,9 @@
   "{time} left": "Nog {time}",
   "{title} could not be loaded.": "{title} kon niet worden geladen.",
   "{title} is offline or has moved. It has been reported so the channel list can be updated.": "{title} is offline of verhuisd. Het is gemeld zodat de zenderlijst kan worden bijgewerkt.",
-  "· Paused": "· Gepauzeerd"
+  "· Paused": "· Gepauzeerd",
+  "Shorts": "Shorts",
+  "Write a comment": "Schrijf een reactie",
+  "Comment could not be posted. Try again.": "Reactie kon niet worden geplaatst. Probeer het opnieuw.",
+  "Press Back again to exit": "Druk nogmaals op Terug om af te sluiten"
 }

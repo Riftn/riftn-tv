@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
@@ -44,6 +44,14 @@ export function SearchScreen() {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const [raw, setRaw] = useState('');
   const [inputFocused, setInputFocused] = useState(false);
+  // Pressing Search in the menu leaves focus on the menu row, so the menu
+  // stayed open over the box. Move focus into the box on arrival, which also
+  // closes the menu and brings up the keyboard.
+  const inputRef = useRef<TextInput>(null);
+  useEffect(() => {
+    const timer = setTimeout(() => inputRef.current?.focus(), 250);
+    return () => clearTimeout(timer);
+  }, []);
   const query = useDebouncedValue(raw.trim());
   const enabled = query.length >= MIN_QUERY_LENGTH;
 
@@ -89,6 +97,7 @@ export function SearchScreen() {
             color={inputFocused ? colors.foreground : colors.mutedForeground}
           />
           <TextInput
+            ref={inputRef}
             value={raw}
             onChangeText={setRaw}
             onFocus={() => setInputFocused(true)}

@@ -205,5 +205,9 @@
   "{time} left": "Quedan {time}",
   "{title} could not be loaded.": "No se pudo cargar {title}.",
   "{title} is offline or has moved. It has been reported so the channel list can be updated.": "{title} está desconectado o se ha movido. Lo hemos notificado para actualizar la lista de canales.",
-  "· Paused": "· En pausa"
+  "· Paused": "· En pausa",
+  "Shorts": "Shorts",
+  "Write a comment": "Escribe un comentario",
+  "Comment could not be posted. Try again.": "No se pudo publicar el comentario. Inténtalo de nuevo.",
+  "Press Back again to exit": "Pulsa Atrás otra vez para salir"
 }
