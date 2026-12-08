@@ -221,9 +221,23 @@ export function ShortsScreen() {
             {clip.title}
           </Txt>
         )}
-        <Txt variant="body" color={colors.neutrals[300]} numberOfLines={1}>
-          {clip.creatorName}  ·  {t('{n} views', { n: formatCount(clip.views) })}
-        </Txt>
+        {/* The name is a button too: OK (or a tap) on it opens the creator. */}
+        <Focusable
+          onPress={() =>
+            (clip.creatorAddress || clip.creatorHandle) &&
+            openCreator(navigation, {
+              handle: clip.creatorHandle,
+              address: clip.creatorAddress,
+              name: clip.creatorName,
+            })
+          }
+          scaleOnFocus={false}
+          borderRadius={radius.md}
+        >
+          <Txt variant="body" color={colors.neutrals[300]} numberOfLines={1}>
+            {clip.creatorName}  ·  {t('{n} views', { n: formatCount(clip.views) })}
+          </Txt>
+        </Focusable>
 
         <View style={styles.buttons}>
           {isSignedIn && (
