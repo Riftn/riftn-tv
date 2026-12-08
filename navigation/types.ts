@@ -21,6 +21,8 @@ export interface PlayerParams {
   /** Set for IPTV only — a failure here is reported back so the curated table
    *  can drop the channel. */
   channelId?: string;
+  /** Radio only: counted as a listen when stepped to with Previous / Next. */
+  stationId?: string;
   /** Seconds. Live sources ignore it. */
   durationSeconds?: number;
   /**
@@ -48,7 +50,16 @@ export interface PlayerParams {
   /** Creator address and label, for the follow-through to their page. */
   creatorAddress?: string;
   creatorName?: string;
+  /**
+   * The row this channel or station was picked from, so Previous / Next (and
+   * Up / Down with the bar hidden) step through it like a TV remote's channel
+   * keys. Entries carry no queue of their own.
+   */
+  queue?: QueueEntry[];
+  queueIndex?: number;
 }
+
+export type QueueEntry = Omit<PlayerParams, 'queue' | 'queueIndex'>;
 
 /** One clip in the Shorts player: everything it needs, no feed lookup. */
 export interface ShortClip {

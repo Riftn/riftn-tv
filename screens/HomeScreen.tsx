@@ -353,7 +353,7 @@ export function HomeScreen() {
           renderItem={(channel, index, api) => (
             <ChannelCard
               channel={channel}
-              onPress={() => openChannel(navigation, channel)}
+              onPress={() => openChannel(navigation, channel, channels.data ?? [])}
               onFocus={() => api.focusIndex(index)}
             />
           )}

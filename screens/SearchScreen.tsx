@@ -188,7 +188,7 @@ export function SearchScreen() {
             renderItem={(channel, index, api) => (
               <ChannelCard
                 channel={channel}
-                onPress={() => openChannel(navigation, channel)}
+                onPress={() => openChannel(navigation, channel, channelItems)}
                 onFocus={() => api.focusIndex(index)}
               />
             )}

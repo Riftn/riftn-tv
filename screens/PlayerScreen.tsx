@@ -24,6 +24,7 @@ import { TipSheet } from '../components/TipSheet';
 import { useTVEventHandler } from '../lib/tv';
 import { duration as fmtDuration, formatCount } from '../lib/format';
 import { reportBrokenChannel } from '../services/liveTv.service';
+import { countStationClick } from '../services/music.service';
 import { react, toggleSave } from '../services/engagement.service';
 import { useAuth } from '../contexts/AuthContext';
 import { useFocusColors } from '../lib/useFocusColors';
@@ -37,6 +38,10 @@ import { t } from '../lib/i18n';
 
 const CONTROLS_TIMEOUT_MS = 4_000;
 const SEEK_STEP_SECONDS = 10;
+/** How long a channel or station may sit on "Loading" before it counts as dead. */
+const STALL_MS = 15_000;
+/** How long the "offline" message stays up before the next channel plays. */
+const SKIP_DEAD_MS = 3_000;
 /** Room kept free on the right while the comments column is open. */
 const SIDE_INSET = COMMENTS_PANEL_WIDTH + OVERSCAN.x + spacing.md;
 
@@ -91,8 +96,20 @@ export function PlayerScreen() {
     () => (kind === 'live' ? (liveList.data?.live ?? []).filter((s) => !!streamParams(s)) : []),
     [kind, liveList.data],
   );
+  const queue = route.params.queue;
+  const queueIndex = route.params.queueIndex ?? 0;
+  const hasQueue = !!queue && queue.length > 1;
   const flipLive = useCallback(
     (delta: number) => {
+      // A channel or radio station picked from a row steps through that row.
+      if (queue && queue.length > 1) {
+        const j = (queueIndex + delta + queue.length) % queue.length;
+        const entry = queue[j];
+        if (!entry || j === queueIndex) return false;
+        if (entry.stationId) countStationClick(entry.stationId);
+        navigation.dispatch(StackActions.replace('Player', { ...entry, queue, queueIndex: j }));
+        return true;
+      }
       if (lives.length < 2) return false;
       const here = lives.findIndex((s) => s._id === route.params.streamId);
       const next = lives[(Math.max(here, 0) + delta + lives.length) % lives.length];
@@ -101,7 +118,7 @@ export function PlayerScreen() {
       navigation.dispatch(StackActions.replace('Player', params));
       return true;
     },
-    [lives, navigation, route.params.streamId],
+    [lives, navigation, queue, queueIndex, route.params.streamId],
   );
 
   // Optimistic, and deliberately not reconciled against the server afterwards.
@@ -246,15 +263,37 @@ export function PlayerScreen() {
   // Advance through the candidate list before declaring failure. `error` fires
   // for a dead host as readily as for a genuinely broken stream, and the two
   // are indistinguishable from here.
+  //
+  // A dead IPTV host often never answers at all, so ExoPlayer sits in
+  // "loading" forever with no error. A channel or station that has not
+  // started within STALL_MS counts as failed.
+  const [stalled, setStalled] = useState(false);
+  const started = useRef(false);
+  if (status === 'readyToPlay') started.current = true;
   useEffect(() => {
-    if (status !== 'error') return;
+    setStalled(false);
+    if (kind !== 'channel' || started.current || status !== 'loading') return;
+    const timer = setTimeout(() => setStalled(true), STALL_MS);
+    return () => clearTimeout(timer);
+  }, [kind, status, sourceIndex]);
+
+  useEffect(() => {
+    if (status !== 'error' && !stalled) return;
     if (sourceIndex + 1 < sources.length) {
       setSourceIndex((i) => i + 1);
       return;
     }
     setExhausted(true);
     if (channelId) void reportBrokenChannel(channelId);
-  }, [status, sourceIndex, sources.length, channelId]);
+  }, [status, stalled, sourceIndex, sources.length, channelId]);
+
+  // In a row of channels or stations, a dead one moves on to the next by
+  // itself after the message has been read, like flicking past static.
+  useEffect(() => {
+    if (!exhausted || !hasQueue) return;
+    const timer = setTimeout(() => flipLive(1), SKIP_DEAD_MS);
+    return () => clearTimeout(timer);
+  }, [exhausted, hasQueue, flipLive]);
 
   const togglePlay = useCallback(() => {
     if (player.playing) player.pause();
@@ -337,7 +376,9 @@ export function PlayerScreen() {
         <ErrorState
           title={t('This stream would not play')}
           detail={
-            channelId
+            hasQueue
+              ? t('{title} is offline right now. Moving to the next one…', { title })
+              : channelId
               ? t('{title} is offline or has moved. It has been reported so the channel list can be updated.', { title })
               : `${t('{title} could not be loaded.', { title })} ${error?.message ?? ''}`.trim()
           }
@@ -429,6 +470,9 @@ export function PlayerScreen() {
                 {lives.length > 1 && (
                   <Txt variant="meta" color={colors.neutrals[300]}>{t('Up / Down for the next live · {n} on now', { n: formatCount(lives.length) })}</Txt>
                 )}
+                {hasQueue && (
+                  <Txt variant="meta" color={colors.neutrals[300]}>{t('{i} of {n} · Up / Down to change', { i: formatCount(queueIndex + 1), n: formatCount(queue!.length) })}</Txt>
+                )}
               </View>
             )}
             <Txt variant="title" numberOfLines={1}>
@@ -471,6 +515,14 @@ export function PlayerScreen() {
                   onPress={() => seekBy(-SEEK_STEP_SECONDS)}
                 />
               )}
+              {hasQueue && (
+                <ControlButton
+                  compact
+                  icon="play-skip-back"
+                  label={audioOnly ? t('Previous station') : t('Previous channel')}
+                  onPress={() => flipLive(-1)}
+                />
+              )}
               <ControlButton
                 icon={isPlaying ? 'pause' : 'play'}
                 label={isPlaying ? t('Pause') : t('Play')}
@@ -478,6 +530,14 @@ export function PlayerScreen() {
                 autoFocus
                 primary
               />
+              {hasQueue && (
+                <ControlButton
+                  compact
+                  icon="play-skip-forward"
+                  label={audioOnly ? t('Next station') : t('Next channel')}
+                  onPress={() => flipLive(1)}
+                />
+              )}
               {!isLive && (
                 <ControlButton
                   compact

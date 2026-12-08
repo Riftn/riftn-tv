@@ -45,7 +45,10 @@ export const NAV_ITEMS: NavItem[] = [
 const NAV_ICON_SIZE = s(24);
 /** Left edge of the icons, measured from the screen edge. */
 const NAV_ICON_LEFT = s(50);
-const NAV_ITEM_PAD = s(8);
+// Ten rows have to fit between the brand mark and the bottom safe line of a
+// 540-high reference panel (446 dp). At 8 they needed 498 and the centred
+// column climbed up into the logo.
+const NAV_ITEM_PAD = s(5);
 const NAV_ITEM_BORDER = s(2);
 const NAV_ITEM_RADIUS = s(12);
 const NAV_ITEM_SIZE = NAV_ICON_SIZE + 2 * (NAV_ITEM_PAD + NAV_ITEM_BORDER);
@@ -134,6 +137,9 @@ export function SideNav({ active, onSelect }: SideNavProps) {
           )}
         </View>
 
+        {/* Auto margins centre the rows when there is room and fall to zero
+            when there is not, so the column can never climb into the mark. */}
+        <View style={styles.items}>
         {NAV_ITEMS.map((item) => {
           const isActive = item.key === active;
           const label =
@@ -206,6 +212,7 @@ export function SideNav({ active, onSelect }: SideNavProps) {
             </Focusable>
           );
         })}
+        </View>
       </TVFocusGuideView>
     </Animated.View>
   );
@@ -221,7 +228,6 @@ const styles = StyleSheet.create({
   },
   list: {
     flex: 1,
-    justifyContent: 'center',
     // Below the brand mark, which is pinned to the top safe line. Eight items
     // centred in the full height would run the first one into it.
     paddingTop: OVERSCAN.y + s(40),
@@ -231,6 +237,9 @@ const styles = StyleSheet.create({
     // Leaves the closed rail exactly one square row wide, so the icon sits in
     // the middle of its row and under the brand mark.
     paddingRight: NAV_RAIL_WIDTH - NAV_ROW_LEFT - NAV_ITEM_SIZE - 2 * FOCUS_SLOT,
+  },
+  items: {
+    marginVertical: 'auto',
     gap: s(2),
   },
   brand: {

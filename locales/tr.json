@@ -209,5 +209,11 @@
   "Shorts": "Shorts",
   "Write a comment": "Yorum yaz",
   "Comment could not be posted. Try again.": "Yorum gönderilemedi. Tekrar dene.",
-  "Press Back again to exit": "Çıkmak için tekrar Geri'ye bas"
+  "Press Back again to exit": "Çıkmak için tekrar Geri'ye bas",
+  "Previous channel": "Önceki kanal",
+  "Next channel": "Sonraki kanal",
+  "Previous station": "Önceki istasyon",
+  "Next station": "Sonraki istasyon",
+  "{i} of {n} · Up / Down to change": "{i} / {n} · Değiştirmek için Yukarı / Aşağı",
+  "{title} is offline right now. Moving to the next one…": "{title} şu anda yayında değil. Sıradakine geçiliyor…"
 }

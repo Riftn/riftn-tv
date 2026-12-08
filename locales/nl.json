@@ -209,5 +209,11 @@
   "Shorts": "Shorts",
   "Write a comment": "Schrijf een reactie",
   "Comment could not be posted. Try again.": "Reactie kon niet worden geplaatst. Probeer het opnieuw.",
-  "Press Back again to exit": "Druk nogmaals op Terug om af te sluiten"
+  "Press Back again to exit": "Druk nogmaals op Terug om af te sluiten",
+  "Previous channel": "Vorige zender",
+  "Next channel": "Volgende zender",
+  "Previous station": "Vorige zender",
+  "Next station": "Volgende zender",
+  "{i} of {n} · Up / Down to change": "{i} van {n} · Omhoog / Omlaag om te wisselen",
+  "{title} is offline right now. Moving to the next one…": "{title} is nu offline. Door naar de volgende…"
 }
