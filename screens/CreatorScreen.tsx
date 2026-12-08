@@ -128,6 +128,7 @@ export function CreatorScreen() {
         renderItem={(item, _index, autoFocus) => (
           <PosterCard
             title={item.name || t('Untitled')}
+            translate
             imageUrl={posterUrl(item, cellWidth)}
             durationSeconds={item.videoDuration}
             views={resolveViewCount(item)}

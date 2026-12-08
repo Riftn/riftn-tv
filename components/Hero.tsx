@@ -11,6 +11,7 @@ import { Badge } from './Badge';
 import { colors, radius, spacing, STAGE_INSET, s } from '../config/theme';
 import { formatCount, viewsLabel } from '../lib/format';
 import { t } from '../lib/i18n';
+import { useTranslatedTitle } from '../lib/translateTitle';
 
 export interface HeroAction {
   label: string;
@@ -52,6 +53,7 @@ export function Hero({
   live,
   actions,
 }: HeroProps) {
+  const shownTitle = useTranslatedTitle(title);
   const { height } = useWindowDimensions();
   const { theme } = useTvTheme();
   const focus = useFocusColors();
@@ -102,7 +104,7 @@ export function Hero({
         )}
 
         <Txt variant="hero" numberOfLines={2}>
-          {title}
+          {shownTitle}
         </Txt>
 
         {(!!creator || !!views) && (

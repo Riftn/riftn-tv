@@ -168,6 +168,7 @@ export function SearchScreen() {
             renderItem={(item, index, api) => (
               <PosterCard
                 title={item.name || t('Untitled')}
+                translate
                 imageUrl={posterUrl(item, cardSize.wide.width)}
                 durationSeconds={item.videoDuration}
                 subtitle={creatorName(item)}
