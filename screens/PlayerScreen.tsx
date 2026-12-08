@@ -18,7 +18,7 @@ import { Txt } from '../components/Txt';
 import { Badge } from '../components/Badge';
 import { Focusable } from '../components/Focusable';
 import { ErrorState } from '../components/States';
-import { CommentsPanel } from '../components/CommentsPanel';
+import { CommentsPanel, COMMENTS_PANEL_WIDTH } from '../components/CommentsPanel';
 import { LiveChatOverlay } from '../components/LiveChatOverlay';
 import { TipSheet } from '../components/TipSheet';
 import { useTVEventHandler } from '../lib/tv';
@@ -37,6 +37,8 @@ import { t } from '../lib/i18n';
 
 const CONTROLS_TIMEOUT_MS = 4_000;
 const SEEK_STEP_SECONDS = 10;
+/** Room kept free on the right while the comments column is open. */
+const SIDE_INSET = COMMENTS_PANEL_WIDTH + OVERSCAN.x + spacing.md;
 
 /**
  * Fullscreen playback.
@@ -313,17 +315,15 @@ export function PlayerScreen() {
         showControls();
         return true;
       }
-      if (controlsVisible) {
-        navigation.goBack();
-        return true;
-      }
-      // First Back reveals the chrome, second leaves. Otherwise a stray press
-      // during a film dumps the viewer back to the grid with no warning.
-      showControls();
+      if (tipping) return false; // the tip sheet handles its own Back
+      // One Back leaves the video, chrome or not. Asking for a second press
+      // read as "Back is broken", and the second press then landed on Home
+      // and closed the whole app.
+      if (navigation.canGoBack()) navigation.goBack();
       return true;
     });
     return () => sub.remove();
-  }, [commentsOpen, controlsVisible, navigation, showControls]);
+  }, [commentsOpen, tipping, navigation, showControls]);
 
   const total = player.duration || route.params.durationSeconds || 0;
   const progress = useMemo(() => {
@@ -351,7 +351,7 @@ export function PlayerScreen() {
     <View style={styles.root}>
       <VideoView
         player={player}
-        style={StyleSheet.absoluteFill}
+        style={commentsOpen ? [StyleSheet.absoluteFill, { right: SIDE_INSET }] : StyleSheet.absoluteFill}
         contentFit="contain"
         nativeControls={false}
         fullscreenOptions={{ enable: false }}
@@ -393,6 +393,22 @@ export function PlayerScreen() {
         />
       )}
 
+      {/* With the chrome hidden nothing on screen can hold focus, and some
+          remotes then deliver OK nowhere. This invisible full-screen target
+          holds focus instead, so OK (or a tap) always brings the bar back. */}
+      {!controlsVisible && !commentsOpen && !tipping && (
+        <Focusable
+          onPress={showControls}
+          autoFocus
+          ring={false}
+          scaleOnFocus={false}
+          borderRadius={0}
+          style={StyleSheet.absoluteFill}
+        >
+          <View style={styles.wake} />
+        </Focusable>
+      )}
+
       {controlsVisible && (
         <>
           <LinearGradient
@@ -406,7 +422,7 @@ export function PlayerScreen() {
             pointerEvents="none"
           />
 
-          <View style={styles.topBar} pointerEvents="none">
+          <View style={[styles.topBar, commentsOpen && { right: SIDE_INSET }]} pointerEvents="none">
             {isLive && (
               <View style={styles.badgeRow}>
                 <Badge label={kind === 'channel' ? t('Live TV') : t('Live')} tone="live" />
@@ -431,7 +447,7 @@ export function PlayerScreen() {
             )}
           </View>
 
-          <View style={styles.bottomBar}>
+          <View style={[styles.bottomBar, commentsOpen && { right: SIDE_INSET }]}>
             {!isLive && (
               <View style={styles.progressRow}>
                 <Txt variant="meta" color={colors.neutrals[300]}>
@@ -449,6 +465,7 @@ export function PlayerScreen() {
             <View style={styles.buttons}>
               {!isLive && (
                 <ControlButton
+                  compact
                   icon="play-back"
                   label={`-${SEEK_STEP_SECONDS}s`}
                   onPress={() => seekBy(-SEEK_STEP_SECONDS)}
@@ -463,6 +480,7 @@ export function PlayerScreen() {
               />
               {!isLive && (
                 <ControlButton
+                  compact
                   icon="play-forward"
                   label={`+${SEEK_STEP_SECONDS}s`}
                   onPress={() => seekBy(SEEK_STEP_SECONDS)}
@@ -475,12 +493,14 @@ export function PlayerScreen() {
               {isSignedIn && tokenId !== undefined && (
                 <>
                   <ControlButton
+                    compact
                     icon={liked ? 'heart' : 'heart-outline'}
                     label={liked ? t('Liked') : t('Like')}
                     onPress={onLike}
                     busy={likePending}
                   />
                   <ControlButton
+                    compact
                     icon={saved ? 'bookmark' : 'bookmark-outline'}
                     label={saved ? t('Saved') : t('Save')}
                     onPress={onSave}
@@ -491,6 +511,7 @@ export function PlayerScreen() {
                       worse than no button. */}
                   {!!creatorAddress && (
                     <ControlButton
+                      compact
                       icon="cash-outline"
                       label={t('Tip')}
                       onPress={() => {
@@ -507,6 +528,7 @@ export function PlayerScreen() {
 
               {hasChat && (
                 <ControlButton
+                  compact
                   icon={chatOn ? 'chatbox-ellipses' : 'chatbox-ellipses-outline'}
                   label={chatOn ? t('Hide chat') : t('Show chat')}
                   onPress={() => {
@@ -520,14 +542,19 @@ export function PlayerScreen() {
                   public, and a television is mostly a signed-out device. */}
               {tokenId !== undefined && (
                 <ControlButton
+                  compact
                   icon={commentsOpen ? 'chatbubble' : 'chatbubble-outline'}
                   label={t('Comments')}
-                  onPress={() => setCommentsOpen((v) => !v)}
+                  onPress={() => {
+                    setCommentsOpen((v) => !v);
+                    showControls();
+                  }}
                 />
               )}
 
               {!!creatorAddress && (
                 <ControlButton
+                  compact
                   icon="person-outline"
                   label={creatorName ? t('More from {name}', { name: creatorName }) : t('Creator')}
                   onPress={() =>
@@ -539,7 +566,7 @@ export function PlayerScreen() {
                 />
               )}
 
-              <ControlButton icon="close" label={t('Back')} onPress={() => navigation.goBack()} />
+              <ControlButton compact icon="close" label={t('Back')} onPress={() => navigation.goBack()} />
             </View>
           </View>
         </>
@@ -568,6 +595,7 @@ function ControlButton({
   autoFocus,
   primary,
   busy,
+  compact,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
@@ -577,6 +605,9 @@ function ControlButton({
   /** In flight. Dimmed but still focusable — a control that loses focus
    *  mid-press throws the ring somewhere else and the user loses their place. */
   busy?: boolean;
+  /** Icon only until focused, then the label slides in. Keeps the whole row
+   *  on screen on smaller panels and with long names ("More from …"). */
+  compact?: boolean;
 }) {
   const focus = useFocusColors();
   return (
@@ -597,9 +628,16 @@ function ControlButton({
           ]}
         >
           <Ionicons name={icon} size={s(21)} color={focused ? focus.onFill : colors.foreground} />
-          <Txt variant="card" color={focused ? focus.onFill : colors.foreground}>
-            {label}
-          </Txt>
+          {(!compact || focused) && (
+            <Txt
+              variant="card"
+              numberOfLines={1}
+              style={compact ? styles.compactLabel : undefined}
+              color={focused ? focus.onFill : colors.foreground}
+            >
+              {label}
+            </Txt>
+          )}
         </View>
       )}
     </Focusable>
@@ -689,8 +727,15 @@ const styles = StyleSheet.create({
   },
   buttons: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    gap: spacing.md,
+    gap: spacing.sm,
+  },
+  compactLabel: {
+    maxWidth: s(200),
+  },
+  wake: {
+    flex: 1,
   },
   control: {
     flexDirection: 'row',

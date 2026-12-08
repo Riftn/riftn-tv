@@ -205,5 +205,9 @@
   "{time} left": "متبقٍ {time}",
   "{title} could not be loaded.": "تعذّر تحميل {title}.",
   "{title} is offline or has moved. It has been reported so the channel list can be updated.": "{title} غير متصل أو تم نقله. تم الإبلاغ عنه لتحديث قائمة القنوات.",
-  "· Paused": "· متوقف مؤقتًا"
+  "· Paused": "· متوقف مؤقتًا",
+  "Shorts": "مقاطع قصيرة",
+  "Write a comment": "اكتب تعليقًا",
+  "Comment could not be posted. Try again.": "تعذّر نشر التعليق. حاول مرة أخرى.",
+  "Press Back again to exit": "اضغط رجوع مرة أخرى للخروج"
 }

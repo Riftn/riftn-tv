@@ -12,7 +12,7 @@ import { withAlpha, type ThemeIconKey } from '../config/themes';
 import { colors, spacing, OVERSCAN, NAV_RAIL_WIDTH, s } from '../config/theme';
 import { t } from '../lib/i18n';
 
-export type NavKey = 'home' | 'videos' | 'live' | 'stages' | 'tv' | 'music' | 'search' | 'themes' | 'account';
+export type NavKey = 'home' | 'videos' | 'shorts' | 'live' | 'stages' | 'tv' | 'music' | 'search' | 'themes' | 'account';
 
 export interface NavItem {
   key: NavKey;
@@ -25,6 +25,8 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { key: 'home', label: 'Home', icon: 'home', themeIcon: 'home' },
   { key: 'videos', label: 'Videos', icon: 'film', themeIcon: 'videos' },
+  // Vertical clips, opened in the up/down Shorts player.
+  { key: 'shorts', label: 'Shorts', icon: 'phone-portrait-outline' },
   { key: 'live', label: 'Live', icon: 'radio', themeIcon: 'live' },
   { key: 'stages', label: 'Stages & Debates', icon: 'mic', themeIcon: 'stages' },
   { key: 'tv', label: 'Live TV', icon: 'tv', themeIcon: 'tv' },

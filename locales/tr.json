@@ -142,7 +142,7 @@
   "Stage replay": "Sesli oda tekrarı",
   "Stage replays": "Sesli oda tekrarları",
   "Stages": "Sesli odalar",
-  "Stages & Debates": "Sesli odalar ve tartışmalar",
+  "Stages & Debates": "Sesli odalar",
   "Starting soon": "Birazdan başlıyor",
   "That code expired": "Bu kodun süresi doldu",
   "That code is wrong or has expired.": "Bu kod yanlış ya da süresi dolmuş.",
@@ -205,5 +205,9 @@
   "{time} left": "{time} kaldı",
   "{title} could not be loaded.": "{title} yüklenemedi.",
   "{title} is offline or has moved. It has been reported so the channel list can be updated.": "{title} çevrimdışı veya taşınmış. Kanal listesinin güncellenmesi için bildirildi.",
-  "· Paused": "· Duraklatıldı"
+  "· Paused": "· Duraklatıldı",
+  "Shorts": "Shorts",
+  "Write a comment": "Yorum yaz",
+  "Comment could not be posted. Try again.": "Yorum gönderilemedi. Tekrar dene.",
+  "Press Back again to exit": "Çıkmak için tekrar Geri'ye bas"
 }
