@@ -202,6 +202,7 @@ export function HomeScreen() {
           renderItem={(item, index, api) => (
             <PosterCard
               title={item.name || t('Untitled')}
+              translate
               imageUrl={posterUrl(item, POSTER_WIDTH)}
               durationSeconds={item.videoDuration}
               subtitle={creatorName(item)}
@@ -246,6 +247,7 @@ export function HomeScreen() {
           renderItem={(item, index, api) => (
             <PosterCard
               title={item.name || t('Untitled')}
+              translate
               imageUrl={posterUrl(item, POSTER_WIDTH)}
               durationSeconds={item.videoDuration}
               subtitle={creatorName(item)}
@@ -268,6 +270,7 @@ export function HomeScreen() {
             renderItem={(stream, index, api) => (
               <PosterCard
                 title={stream.title || t('Untitled stream')}
+                translate
                 imageUrl={liveThumbnail(stream)}
                 subtitle={stream.account?.displayName || stream.account?.username}
                 views={stream.totalViews}
@@ -290,6 +293,7 @@ export function HomeScreen() {
           renderItem={(item, index, api) => (
             <PosterCard
               title={item.name || t('Untitled')}
+              translate
               imageUrl={posterUrl(item, POSTER_WIDTH)}
               durationSeconds={item.videoDuration}
               subtitle={creatorName(item)}
@@ -311,6 +315,7 @@ export function HomeScreen() {
           renderItem={(item, index, api) => (
             <PosterCard
               title={item.name || t('Untitled')}
+              translate
               imageUrl={posterUrl(item, POSTER_WIDTH)}
               durationSeconds={item.videoDuration}
               subtitle={creatorName(item)}
@@ -332,6 +337,7 @@ export function HomeScreen() {
           renderItem={(item, index, api) => (
             <PosterCard
               title={item.name || t('Untitled')}
+              translate
               imageUrl={posterUrl(item, POSTER_WIDTH)}
               durationSeconds={item.videoDuration}
               subtitle={creatorName(item)}
@@ -368,6 +374,7 @@ export function HomeScreen() {
           renderItem={(replay, index, api) => (
             <PosterCard
               title={postTitle(replay.item, replay.stream.title || t('Live replay'))}
+              translate
               imageUrl={
                 liveThumbnail(replay.stream) ||
                 (replay.item.imageUrl ? cdnPath(replay.item.imageUrl) : '')

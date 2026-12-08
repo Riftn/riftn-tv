@@ -8,6 +8,7 @@ import { Txt } from './Txt';
 import { colors, radius, spacing, cardSize, s } from '../config/theme';
 import { formatCount, duration, viewsLabel } from '../lib/format';
 import { t } from '../lib/i18n';
+import { useTranslatedTitle } from '../lib/translateTitle';
 
 export interface PosterCardProps {
   title: string;
@@ -27,6 +28,8 @@ export interface PosterCardProps {
   onPress?: () => void;
   onFocus?: () => void;
   autoFocus?: boolean;
+  /** A post or stream title someone wrote: shown in the app language. */
+  translate?: boolean;
 }
 
 /**
@@ -52,7 +55,9 @@ export function PosterCard({
   onPress,
   onFocus,
   autoFocus,
+  translate,
 }: PosterCardProps) {
+  const shownTitle = useTranslatedTitle(title, !!translate);
   const durationLabel = duration(durationSeconds);
   const surface = useSurface();
 
@@ -102,7 +107,7 @@ export function PosterCard({
               numberOfLines={2}
               color={focused ? colors.foreground : colors.neutrals[200]}
             >
-              {title}
+              {shownTitle}
             </Txt>
             {(!!subtitle || !!views) && (
               <Txt variant="meta" color={colors.mutedForeground} numberOfLines={1}>

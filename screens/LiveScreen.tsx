@@ -97,6 +97,7 @@ export function LiveScreen() {
             return (
               <PosterCard
                 title={postTitle(item, stream.title || t('Live replay'))}
+                translate
                 imageUrl={liveThumbnail(stream) || (item.imageUrl ? cdnPath(item.imageUrl) : '')}
                 durationSeconds={tile.replay.durationSeconds}
                 subtitle={`${creatorName(item)} · ${timeAgo(stream.startedAt || item.createdAt)}`}
@@ -113,6 +114,7 @@ export function LiveScreen() {
           return (
             <PosterCard
               title={stream.title || t('Untitled stream')}
+              translate
               imageUrl={liveThumbnail(stream)}
               live={isLive}
               subtitle={

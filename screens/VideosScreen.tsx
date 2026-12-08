@@ -120,6 +120,7 @@ export function VideosScreen({ mode = 'videos' }: { mode?: 'videos' | 'shorts' }
           renderItem={(item) => (
             <PosterCard
               title={item.name || t('Untitled')}
+              translate
               imageUrl={posterUrl(item, cellWidth)}
               durationSeconds={item.videoDuration}
               subtitle={creatorName(item)}

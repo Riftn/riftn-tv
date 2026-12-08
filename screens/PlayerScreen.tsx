@@ -31,6 +31,7 @@ import { useFocusColors } from '../lib/useFocusColors';
 import { openCreator, streamParams } from '../lib/open';
 import { getStreamBuckets } from '../services/live.service';
 import { resumePosition, saveResumePoint } from '../lib/resume';
+import { useTranslatedTitle } from '../lib/translateTitle';
 import { queryClient } from '../config/queryClient';
 import { colors, radius, spacing, OVERSCAN, s } from '../config/theme';
 import type { RootStackParamList } from '../navigation/types';
@@ -83,6 +84,8 @@ export function PlayerScreen() {
   } = route.params;
   const { isSignedIn } = useAuth();
   const audioOnly = !!route.params.audioOnly;
+  // Posts read in the app language, like the rails that opened them.
+  const shownTitle = useTranslatedTitle(title, !!tokenId);
 
   // Up and down flip between lives, like swiping on the phone. The list is the
   // one the Live screen already loaded, so a flip costs no extra request.
@@ -476,7 +479,7 @@ export function PlayerScreen() {
               </View>
             )}
             <Txt variant="title" numberOfLines={1}>
-              {title}
+              {shownTitle}
             </Txt>
             {!!subtitle && (
               <Txt variant="body" color={colors.neutrals[300]} numberOfLines={1}>
