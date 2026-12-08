@@ -5,7 +5,7 @@ import { creatorName, postTitle, resolveViewCount, type FeedItem } from '../serv
 import type { LiveStream, LiveReplay } from '../services/live.service';
 import { chatRoomFor } from '../services/liveChat.service';
 import type { TVChannel } from '../services/liveTv.service';
-import type { PlayerParams, RootStackParamList, ShortClip } from '../navigation/types';
+import type { PlayerParams, QueueEntry, RootStackParamList, ShortClip } from '../navigation/types';
 import type { Stage } from '../services/stages.service';
 import { countStationClick, type RadioStation } from '../services/music.service';
 import { t } from './i18n';
@@ -112,17 +112,36 @@ export function openReplay(navigation: Nav, replay: LiveReplay) {
   });
 }
 
-export function openChannel(navigation: Nav, channel: TVChannel) {
-  if (!channel.streamUrl) return;
-
-  navigation.navigate('Player', {
+function channelEntry(channel: TVChannel): QueueEntry | null {
+  if (!channel.streamUrl) return null;
+  return {
     kind: 'channel',
     title: channel.name,
     subtitle: channel.country,
     sources: [channel.streamUrl],
     poster: channel.logo ?? undefined,
     channelId: channel.id,
-  });
+  };
+}
+
+/** Opens one entry of a list, carrying the list so the player can step through it. */
+function openInQueue<T>(navigation: Nav, list: T[] | undefined, picked: T, toEntry: (x: T) => QueueEntry | null) {
+  const entry = toEntry(picked);
+  if (!entry) return;
+  const queue: QueueEntry[] = [];
+  let queueIndex = 0;
+  for (const item of list ?? [picked]) {
+    const e = item === picked ? entry : toEntry(item);
+    if (!e) continue;
+    if (item === picked) queueIndex = queue.length;
+    queue.push(e);
+  }
+  navigation.navigate('Player', queue.length > 1 ? { ...entry, queue, queueIndex } : entry);
+}
+
+/** A Live TV channel. Pass the row it came from to get Previous / Next. */
+export function openChannel(navigation: Nav, channel: TVChannel, list?: TVChannel[]) {
+  openInQueue(navigation, list, channel, channelEntry);
 }
 
 /** A short as the Shorts player carries it, or null when it has no video. */
@@ -201,19 +220,26 @@ export function openSong(navigation: Nav, item: FeedItem) {
   });
 }
 
-/** An internet radio station: sound only, live, logo on screen. */
-export function openStation(navigation: Nav, station: RadioStation) {
+function stationEntry(station: RadioStation): QueueEntry | null {
   const url = station.url_resolved || station.url;
-  if (!url) return;
-  countStationClick(station.stationuuid);
-  navigation.navigate('Player', {
+  if (!url) return null;
+  return {
     kind: 'channel',
     audioOnly: true,
     title: station.name.trim(),
     subtitle: [station.country, t('Radio')].filter(Boolean).join('  ·  '),
     sources: [url],
     poster: station.favicon || undefined,
-  });
+    stationId: station.stationuuid,
+  };
+}
+
+/** An internet radio station: sound only, live, logo on screen. Pass the row
+ *  it came from to get Previous / Next station. */
+export function openStation(navigation: Nav, station: RadioStation, list?: RadioStation[]) {
+  if (!(station.url_resolved || station.url)) return;
+  countStationClick(station.stationuuid);
+  openInQueue(navigation, list, station, stationEntry);
 }
 
 /** "1 listen", "12 listens", "1.2K listens". */

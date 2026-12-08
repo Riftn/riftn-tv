@@ -74,10 +74,10 @@ export function MusicScreen() {
     />
   );
 
-  const stationCard = (st: RadioStation, index: number, api: { focusIndex: (i: number) => void }) => (
+  const stationCard = (list: RadioStation[]) => (st: RadioStation, index: number, api: { focusIndex: (i: number) => void }) => (
     <ChannelCard
       channel={asChannel(st)}
-      onPress={() => openStation(navigation, st)}
+      onPress={() => openStation(navigation, st, list)}
       onFocus={() => api.focusIndex(index)}
     />
   );
@@ -139,7 +139,7 @@ export function MusicScreen() {
             itemWidth={SQ}
             itemHeight={SQ}
             keyExtractor={(st) => st.stationuuid}
-            renderItem={stationCard}
+            renderItem={stationCard(radio[i]?.data ?? [])}
           />
         ))}
       </ScrollView>

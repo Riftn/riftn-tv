@@ -209,5 +209,11 @@
   "Shorts": "Shorts",
   "Write a comment": "Escribe un comentario",
   "Comment could not be posted. Try again.": "No se pudo publicar el comentario. Inténtalo de nuevo.",
-  "Press Back again to exit": "Pulsa Atrás otra vez para salir"
+  "Press Back again to exit": "Pulsa Atrás otra vez para salir",
+  "Previous channel": "Canal anterior",
+  "Next channel": "Canal siguiente",
+  "Previous station": "Emisora anterior",
+  "Next station": "Emisora siguiente",
+  "{i} of {n} · Up / Down to change": "{i} de {n} · Arriba / Abajo para cambiar",
+  "{title} is offline right now. Moving to the next one…": "{title} no está disponible ahora. Pasando a la siguiente…"
 }

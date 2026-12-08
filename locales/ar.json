@@ -209,5 +209,11 @@
   "Shorts": "مقاطع قصيرة",
   "Write a comment": "اكتب تعليقًا",
   "Comment could not be posted. Try again.": "تعذّر نشر التعليق. حاول مرة أخرى.",
-  "Press Back again to exit": "اضغط رجوع مرة أخرى للخروج"
+  "Press Back again to exit": "اضغط رجوع مرة أخرى للخروج",
+  "Previous channel": "القناة السابقة",
+  "Next channel": "القناة التالية",
+  "Previous station": "المحطة السابقة",
+  "Next station": "المحطة التالية",
+  "{i} of {n} · Up / Down to change": "{i} من {n} · أعلى / أسفل للتبديل",
+  "{title} is offline right now. Moving to the next one…": "{title} غير متاحة الآن. ننتقل إلى التالية…"
 }

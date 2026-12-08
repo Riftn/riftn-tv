@@ -88,7 +88,7 @@ export function TVScreen() {
               channel={channel}
               width={cellWidth}
               height={cellHeight}
-              onPress={() => openChannel(navigation, channel)}
+              onPress={() => openChannel(navigation, channel, channels.data ?? [])}
             />
           )}
         />
