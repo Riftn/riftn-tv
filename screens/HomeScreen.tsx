@@ -166,7 +166,32 @@ export function HomeScreen() {
       )}
 
       <View style={styles.rails}>
-        {/* First, above even Saved: something half-watched is the strongest
+        {/* Videos first: the row right under the banner is the only one on
+            screen when the app opens, and people open the TV to watch. */}
+        <Rail
+          title={t('Trending this week')}
+          data={trendingItems}
+          itemWidth={POSTER_WIDTH}
+          itemHeight={cardSize.wide.height}
+          autoFocusFirst={!heroClaimsFocus}
+          keyExtractor={(item, i) => String(item.tokenId ?? i)}
+          renderItem={(item, index, api) => (
+            <PosterCard
+              title={item.name || t('Untitled')}
+              translate
+              imageUrl={posterUrl(item, POSTER_WIDTH)}
+              durationSeconds={item.videoDuration}
+              subtitle={creatorName(item)}
+              views={resolveViewCount(item)}
+              width={POSTER_WIDTH}
+              onPress={() => openFeedItem(navigation, item)}
+              onFocus={() => api.focusIndex(index)}
+              autoFocus={api.autoFocus}
+            />
+          )}
+        />
+
+        {/* Next, above even Saved: something half-watched is the strongest
             signal a lean-back device has, and picking it up again is the
             single most common reason to switch the television on. */}
         <Rail
@@ -282,29 +307,6 @@ export function HomeScreen() {
             )}
           />
         )}
-
-        <Rail
-          title={t('Trending this week')}
-          data={trendingItems}
-          itemWidth={POSTER_WIDTH}
-          itemHeight={cardSize.wide.height}
-          autoFocusFirst={!heroClaimsFocus}
-          keyExtractor={(item, i) => String(item.tokenId ?? i)}
-          renderItem={(item, index, api) => (
-            <PosterCard
-              title={item.name || t('Untitled')}
-              translate
-              imageUrl={posterUrl(item, POSTER_WIDTH)}
-              durationSeconds={item.videoDuration}
-              subtitle={creatorName(item)}
-              views={resolveViewCount(item)}
-              width={POSTER_WIDTH}
-              onPress={() => openFeedItem(navigation, item)}
-              onFocus={() => api.focusIndex(index)}
-              autoFocus={api.autoFocus}
-            />
-          )}
-        />
 
         <Rail
           title={t('New on Riftn')}
