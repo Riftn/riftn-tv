@@ -70,7 +70,7 @@ export function PosterCard({
               <Image
                 source={{ uri: imageUrl }}
                 style={StyleSheet.absoluteFill}
-                contentFit="cover"
+                contentFit={height > width ? "contain" : "cover"}
                 // A TV redraws the same rails all evening; caching in memory as
                 // well as on disk keeps re-entry to the home screen instant.
                 cachePolicy="memory-disk"
@@ -151,6 +151,8 @@ const styles = StyleSheet.create({
     right: spacing.sm,
   },
   meta: {
+    paddingHorizontal: spacing.sm,
+    paddingBottom: spacing.sm,
     paddingTop: spacing.sm,
     gap: 2,
     // Two title lines plus one meta line, reserved. Without a fixed height the
