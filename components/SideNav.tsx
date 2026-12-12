@@ -58,7 +58,8 @@ const FOCUS_SLOT = s(2);
 const NAV_ROW_LEFT = NAV_ICON_LEFT - NAV_ITEM_PAD - NAV_ITEM_BORDER - FOCUS_SLOT;
 
 /** How wide the rail grows when focus enters it. */
-const NAV_EXPANDED_WIDTH = s(240);
+// Wide enough for the longest label ("Themes & languages" and its translations).
+const NAV_EXPANDED_WIDTH = s(300);
 
 export interface SideNavProps {
   active: NavKey;
@@ -112,7 +113,11 @@ export function SideNav({ active, onSelect }: SideNavProps) {
   return (
     <Animated.View style={[styles.wrapper, { width }]} pointerEvents="box-none">
       <LinearGradient
-        colors={[withAlpha(theme.page, 0.98), withAlpha(theme.page, 0.92), withAlpha(theme.page, 0)]}
+        // Solid under the labels, fading only past them: with the fade across
+        // the whole panel, the page behind (the Account sign-out button, card
+        // text) showed through and swallowed letters of the menu.
+        colors={[withAlpha(theme.page, 0.98), withAlpha(theme.page, 0.97), withAlpha(theme.page, 0)]}
+        locations={expanded ? [0, 0.86, 1] : [0, 0.5, 1]}
         start={{ x: 0, y: 0.5 }}
         end={{ x: 1, y: 0.5 }}
         style={StyleSheet.absoluteFill}

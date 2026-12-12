@@ -93,7 +93,8 @@ function Note({
     <View style={styles.note}>
       <View style={styles.noteHead}>
         <Ionicons name={icon} size={s(20)} color={colors.foreground} />
-        <Txt variant="card">{title}</Txt>
+        {/* Shrinks and wraps inside the card; a long title ran past its edge. */}
+        <Txt variant="card" style={styles.noteTitle}>{title}</Txt>
       </View>
       <Txt variant="meta" color={colors.mutedForeground}>
         {body}
@@ -146,8 +147,12 @@ const styles = StyleSheet.create({
   },
   noteHead: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: spacing.sm,
+  },
+  noteTitle: {
+    flex: 1,
+    flexShrink: 1,
   },
   signOut: {
     alignSelf: 'flex-start',
