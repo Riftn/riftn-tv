@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Image, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Txt } from './Txt';
 import { Focusable } from './Focusable';
@@ -78,6 +78,7 @@ export function TipSheet({
 
   const send = useCallback(
     async (value: number) => {
+      setRequest(null);
       setAmount(value);
       setPhase('waiting');
       setMessage('');
@@ -177,8 +178,14 @@ export function TipSheet({
 
         {phase === 'waiting' && (
           <View style={styles.centred}>
-            <ActivityIndicator size="large" color={colors.foreground} />
-            <Txt variant="title">{t('Check your phone')}</Txt>
+            {request ? (
+              <Image
+                source={require('../assets/tv-tips.png')}
+                accessibilityLabel="https://riftn.com/link?tvTips=1"
+                style={{ width: s(148), height: s(148) }}
+              />
+            ) : <ActivityIndicator size="large" color={colors.foreground} />}
+            <Txt variant="title">{request ? t('Scan to review on your phone') : t('Check your phone')}</Txt>
             <Txt variant="body" color={colors.neutrals[300]} style={styles.centredText}>{recipientName ? t('Approve the {amount} token tip to {name} in the Riftn app.', { amount: tokenAmount(amount ?? 0), name: recipientName }) : t('Approve the {amount} token tip in the Riftn app.', { amount: tokenAmount(amount ?? 0) })}</Txt>
             {/* The exact path, not just "on your phone". The request expires in
                 five minutes, and a person hunting through settings for a screen
