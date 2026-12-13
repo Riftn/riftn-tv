@@ -1,0 +1,162 @@
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
+import { useSurface } from '../lib/useSurface';
+import { Focusable } from './Focusable';
+import { Badge } from './Badge';
+import { Txt } from './Txt';
+import { colors, radius, spacing, cardSize, s } from '../config/theme';
+import { formatCount, duration, viewsLabel } from '../lib/format';
+import { t } from '../lib/i18n';
+import { useTranslatedTitle } from '../lib/translateTitle';
+
+export interface PosterCardProps {
+  title: string;
+  imageUrl?: string;
+  /** Bottom-left overlay: "4:31". Omitted when zero. */
+  durationSeconds?: number;
+  /** Top-left overlay. */
+  live?: boolean;
+  /** Top-left label when not live, e.g. "Debate" or "Coming up". */
+  tag?: string;
+  /** Drawn instead of the plain placeholder when there is no image. */
+  fallback?: React.ReactNode;
+  subtitle?: string;
+  views?: number;
+  width?: number;
+  height?: number;
+  onPress?: () => void;
+  onFocus?: () => void;
+  autoFocus?: boolean;
+  /** A post or stream title someone wrote: shown in the app language. */
+  translate?: boolean;
+}
+
+/**
+ * The standard 16:9 tile — one video, one stream, one replay.
+ *
+ * The title sits BELOW the artwork rather than over it. Overlaid titles look
+ * better in a mock and fail in the field, because the artwork is a frame from
+ * someone else's video and half of them are bright: white text over an
+ * unpredictable frame is a contrast lottery, and there is no hover state on a
+ * TV to recover from a losing ticket.
+ */
+export function PosterCard({
+  title,
+  imageUrl,
+  durationSeconds,
+  live,
+  tag,
+  fallback,
+  subtitle,
+  views,
+  width = cardSize.wide.width,
+  height = cardSize.wide.height,
+  onPress,
+  onFocus,
+  autoFocus,
+  translate,
+}: PosterCardProps) {
+  const shownTitle = useTranslatedTitle(title, !!translate);
+  const durationLabel = duration(durationSeconds);
+  const surface = useSurface();
+
+  return (
+    <Focusable onPress={onPress} onFocus={onFocus} autoFocus={autoFocus} borderRadius={radius.md}>
+      {(focused) => (
+        <View style={{ width }}>
+          <View style={[styles.art, { width, height, borderRadius: surface.corner(radius.md) }, surface.rim]}>
+            {imageUrl ? (
+              <Image
+                source={{ uri: imageUrl }}
+                style={StyleSheet.absoluteFill}
+                contentFit={height > width ? "contain" : "cover"}
+                // A TV redraws the same rails all evening; caching in memory as
+                // well as on disk keeps re-entry to the home screen instant.
+                cachePolicy="memory-disk"
+                transition={160}
+              />
+            ) : fallback ? (
+              <View style={StyleSheet.absoluteFill}>{fallback}</View>
+            ) : (
+              <View style={styles.placeholder}>
+                <Image
+                  source={require('../assets/riftn-mark.png')}
+                  style={styles.placeholderMark}
+                  contentFit="contain"
+                  tintColor={colors.dimForeground}
+                />
+              </View>
+            )}
+
+            {(live || !!tag) && (
+              <View style={styles.topLeft}>
+                <Badge label={live ? t('Live') : (tag as string)} tone={live ? 'live' : 'default'} />
+              </View>
+            )}
+            {!live && !!durationLabel && (
+              <View style={styles.bottomRight}>
+                <Badge label={durationLabel} />
+              </View>
+            )}
+          </View>
+
+          <View style={styles.meta}>
+            <Txt
+              variant="card"
+              numberOfLines={2}
+              color={focused ? colors.foreground : colors.neutrals[200]}
+            >
+              {shownTitle}
+            </Txt>
+            {(!!subtitle || !!views) && (
+              <Txt variant="meta" color={colors.mutedForeground} numberOfLines={1}>
+                {[subtitle, views ? viewsLabel(views) : null]
+                  .filter(Boolean)
+                  .join('  ·  ')}
+              </Txt>
+            )}
+          </View>
+        </View>
+      )}
+    </Focusable>
+  );
+}
+
+const styles = StyleSheet.create({
+  art: {
+    borderRadius: radius.md,
+    overflow: 'hidden',
+    backgroundColor: colors.neutrals[800],
+  },
+  placeholderMark: {
+    width: s(18),
+    height: s(24),
+    opacity: 0.6,
+  },
+  placeholder: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.neutrals[800],
+  },
+  topLeft: {
+    position: 'absolute',
+    top: spacing.sm,
+    left: spacing.sm,
+  },
+  bottomRight: {
+    position: 'absolute',
+    bottom: spacing.sm,
+    right: spacing.sm,
+  },
+  meta: {
+    paddingHorizontal: spacing.sm,
+    paddingBottom: spacing.sm,
+    paddingTop: spacing.sm,
+    gap: 2,
+    // Two title lines plus one meta line, reserved. Without a fixed height the
+    // rail's baseline jitters as one-line and two-line titles alternate.
+    minHeight: s(56),
+  },
+});
