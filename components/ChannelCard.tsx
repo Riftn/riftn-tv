@@ -9,6 +9,7 @@ import type { TVChannel } from '../services/liveTv.service';
 
 export interface ChannelCardProps {
   channel: TVChannel;
+  row?: boolean;
   width?: number;
   height?: number;
   onPress?: () => void;
@@ -32,6 +33,7 @@ export interface ChannelCardProps {
  */
 export function ChannelCard({
   channel,
+  row = false,
   width = cardSize.square.width,
   height = cardSize.square.height,
   onPress,
@@ -43,10 +45,10 @@ export function ChannelCard({
   // the initials instead of leaving an empty plate.
   const [logoFailed, setLogoFailed] = useState(false);
   return (
-    <Focusable onPress={onPress} onFocus={onFocus} autoFocus={autoFocus} borderRadius={radius.md}>
+    <Focusable alignContent scaleOnFocus={!row} onPress={onPress} onFocus={onFocus} autoFocus={autoFocus} borderRadius={radius.md}>
       {(focused) => (
-        <View style={{ width }}>
-          <View style={[styles.plate, { width, height, borderRadius: surface.corner(radius.md) }]}>
+        <View style={[{ width }, row && styles.row]}>
+          <View style={[styles.plate, { width: row ? height : width, height, borderRadius: surface.corner(radius.md) }]}>
             {channel.logo && !logoFailed ? (
               <Image
                 source={{ uri: channel.logo }}
@@ -63,7 +65,7 @@ export function ChannelCard({
             )}
           </View>
 
-          <View style={styles.meta}>
+          <View style={row ? styles.details : styles.meta}>
             <Txt
               variant="card"
               numberOfLines={2}
@@ -75,6 +77,11 @@ export function ChannelCard({
               {channel.country}
             </Txt>
           </View>
+          {row && (
+            <Txt variant="body" numberOfLines={1} style={styles.category} color={colors.neutrals[300]}>
+              {channel.category}
+            </Txt>
+          )}
         </View>
       )}
     </Focusable>
@@ -91,6 +98,15 @@ function initials(name: string): string {
 }
 
 const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.lg,
+    borderRadius: radius.md,
+    backgroundColor: colors.card,
+  },
+  details: { flex: 1, gap: spacing.xs },
+  category: { width: '32%', paddingRight: spacing.md },
   plate: {
     borderRadius: radius.md,
     overflow: 'hidden',

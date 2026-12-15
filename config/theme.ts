@@ -152,25 +152,20 @@ export const type = {
   meta: { fontSize: s(14), lineHeight: s(19), fontFamily: 'Manrope_400Regular' },
 } as const;
 
-/**
- * Tile geometry.
- *
- * `wide` is sized so a rail shows four tiles and the edge of a fifth. That last
- * sliver is doing real work — a row that ends flush at the screen edge gives no
- * signal that there is anything further right, and on a TV there is no scrollbar
- * and no drag to discover it with.
- */
+// The same four columns anchor both scrolling shelves and full grids.
+export const RAIL_GAP = s(20);
+export function columnWidth(width: number, columns: number) {
+  const usable = width - NAV_RAIL_WIDTH - STAGE_INSET - OVERSCAN.x;
+  return Math.floor((usable - RAIL_GAP * (columns - 1)) / columns);
+}
+
+const wide = columnWidth(windowWidth, 4);
+const tall = columnWidth(windowWidth, 5);
+const square = columnWidth(windowWidth, 5);
 export const cardSize = {
-  /** 16:9 video poster. */
-  wide: { width: s(176), height: s(99) },
-  /** 9:16 shorts poster. */
-  tall: { width: s(99), height: s(176) },
-  /** 1:1 channel / stage tile. */
-  square: { width: s(132), height: s(132) },
+  wide: { width: wide, height: Math.round(wide * 9 / 16) },
+  tall: { width: tall, height: Math.round(tall * 16 / 9) },
+  square: { width: square, height: square },
 } as const;
 
-/** How much a focused tile grows. Big enough to read across a room, small
- *  enough not to shove its neighbours out of the row. */
-export const FOCUS_SCALE = 1.08;
-
-export const RAIL_GAP = s(20);
+export const FOCUS_SCALE = 1.04;

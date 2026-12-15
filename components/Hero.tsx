@@ -108,13 +108,13 @@ export function Hero({
         </Txt>
 
         {(!!creator || !!views) && (
-          <Txt variant="body" color={colors.neutrals[300]}>
+          <Txt variant="body" numberOfLines={1} color={colors.neutrals[300]}>
             {[creator, views ? viewsLabel(views) : null].filter(Boolean).join('  ·  ')}
           </Txt>
         )}
 
         {!!description && (
-          <Txt variant="body" color={colors.neutrals[300]} numberOfLines={2} style={styles.description}>
+          <Txt variant="body" color={colors.neutrals[300]} numberOfLines={1} style={styles.description}>
             {description}
           </Txt>
         )}
@@ -122,6 +122,7 @@ export function Hero({
         <View style={styles.actions}>
           {actions.map((action) => (
             <Focusable
+              alignContent
               key={action.label}
               onPress={action.onPress}
               autoFocus={action.autoFocus}
@@ -166,7 +167,7 @@ const styles = StyleSheet.create({
     // Never the full width. Long titles running under the artwork's subject is
     // the thing that makes a hero look like a stock template.
     maxWidth: '52%',
-    gap: spacing.sm,
+    gap: spacing.xs,
   },
   badgeRow: {
     flexDirection: 'row',
@@ -178,11 +179,11 @@ const styles = StyleSheet.create({
   actions: {
     flexDirection: 'row',
     gap: spacing.md,
-    marginTop: spacing.md,
+    marginTop: spacing.sm,
   },
   button: {
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: s(12),
     borderRadius: radius.button,
     backgroundColor: colors.control,
     borderWidth: s(2),

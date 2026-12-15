@@ -20,6 +20,8 @@ export interface FocusableProps {
   style?: StyleProp<ViewStyle>;
   /** Grow on focus. Off for full-width rows, where scaling shifts the text. */
   scaleOnFocus?: boolean;
+  /** Align the content edge with its column while reserving the focus border. */
+  alignContent?: boolean;
   scale?: number;
   /** Draw the white focus edge. Off when the child paints its own. */
   ring?: boolean;
@@ -53,6 +55,7 @@ export function Focusable({
   autoFocus,
   style,
   scaleOnFocus = true,
+  alignContent = false,
   scale = FOCUS_SCALE,
   ring = true,
   borderRadius = radius.md,
@@ -106,6 +109,7 @@ export function Focusable({
       <Animated.View
         style={[
           styles.inner,
+          alignContent && { margin: -s(2) },
           { borderRadius: corner },
           scaleStyle,
           ring && focused

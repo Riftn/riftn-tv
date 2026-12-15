@@ -20,7 +20,7 @@ import { getStreamBuckets } from '../services/live.service';
 import { getMomentShelf } from '../services/moments.service';
 import { getChannelsByCountry } from '../services/liveTv.service';
 import { cdnPath, posterUrl, liveThumbnail } from '../lib/media';
-import { openFeedItem, openStream, openChannel, openReplay, openShorts } from '../lib/open';
+import { openCreator, openFeedItem, openStream, openChannel, openReplay, openShorts } from '../lib/open';
 import { timeAgo, duration } from '../lib/format';
 import { useResumeShelf } from '../lib/useResumeShelf';
 import { useAuth } from '../contexts/AuthContext';
@@ -120,12 +120,19 @@ export function HomeScreen() {
   );
 
   const featured: FeedItem | undefined = trendingItems[0] ?? freshItems[0];
+  const resume = resumeShelf[0];
+  const creator = resume
+    ? { address: resume.params.creatorAddress, name: resume.params.creatorName }
+    : { address: featured?.minter ?? featured?.minterUser?.address, name: featured && creatorName(featured) };
+  const creatorActions = creator.address
+    ? [{ label: t('View creator'), onPress: () => openCreator(navigation, creator) }]
+    : [];
   const liveNow = streams.data?.live ?? [];
   const replays = streams.data?.replay ?? [];
 
-  if (trending.isLoading && fresh.isLoading) return <Loading label={t('Loading Riftn')} />;
+  if (!resume && trending.isLoading && fresh.isLoading) return <Loading label={t('Loading Riftn')} />;
 
-  if (trending.isError && fresh.isError) {
+  if (!resume && trending.isError && fresh.isError) {
     return (
       <ErrorState
         detail={(trending.error as Error)?.message}
@@ -140,7 +147,7 @@ export function HomeScreen() {
   // Initial focus goes to the hero's Play button when there is a hero, and to
   // the first rail otherwise. Exactly one element may claim it — two elements
   // both asking for preferred focus is a coin toss the user watches happen.
-  const heroClaimsFocus = !!featured;
+  const heroClaimsFocus = !!resume || !!featured;
 
   return (
     <ScrollView
@@ -148,10 +155,22 @@ export function HomeScreen() {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      {featured && (
+      {resume ? (
+        <Hero
+          title={resume.params.title}
+          imageUrl={resume.params.poster}
+          creator={resume.params.creatorName}
+          description={resume.duration > 0
+            ? t('{time} left', { time: duration(Math.max(0, resume.duration - resume.position)) })
+            : t('Continue watching')}
+          actions={[
+            { label: t('Resume'), autoFocus: true, onPress: () => navigation.navigate('Player', resume.params) },
+            ...creatorActions,
+          ]}
+        />
+      ) : featured && (
         <Hero
           title={featured.name || 'Riftn'}
-          description={featured.description}
           imageUrl={posterUrl(featured, 1280)}
           creator={creatorName(featured)}
           views={resolveViewCount(featured)}
@@ -161,13 +180,36 @@ export function HomeScreen() {
               autoFocus: true,
               onPress: () => openFeedItem(navigation, featured),
             },
+            ...creatorActions,
           ]}
         />
       )}
 
       <View style={styles.rails}>
-        {/* Videos first: the row right under the banner is the only one on
-            screen when the app opens, and people open the TV to watch. */}
+        <Rail
+          title={t('Continue watching')}
+          data={resumeShelf.slice(1)}
+          itemWidth={POSTER_WIDTH}
+          itemHeight={cardSize.wide.height}
+          keyExtractor={(entry) => entry.id}
+          renderItem={(entry, index, api) => (
+            <PosterCard
+              title={entry.params.title}
+              imageUrl={entry.params.poster}
+              durationSeconds={entry.duration}
+              progress={entry.duration > 0 ? entry.position / entry.duration : 0}
+              subtitle={
+                entry.duration > 0
+                  ? t('{time} left', { time: duration(Math.max(0, entry.duration - entry.position)) })
+                  : entry.params.creatorName
+              }
+              width={POSTER_WIDTH}
+              onPress={() => navigation.navigate('Player', entry.params)}
+              onFocus={() => api.focusIndex(index)}
+            />
+          )}
+        />
+
         <Rail
           title={t('Trending this week')}
           data={trendingItems}
@@ -187,31 +229,6 @@ export function HomeScreen() {
               onPress={() => openFeedItem(navigation, item)}
               onFocus={() => api.focusIndex(index)}
               autoFocus={api.autoFocus}
-            />
-          )}
-        />
-
-        {/* Next, above even Saved: something half-watched is the strongest
-            signal a lean-back device has, and picking it up again is the
-            single most common reason to switch the television on. */}
-        <Rail
-          title={t('Continue watching')}
-          data={resumeShelf}
-          itemWidth={POSTER_WIDTH}
-          itemHeight={cardSize.wide.height}
-          keyExtractor={(entry) => entry.id}
-          renderItem={(entry, index, api) => (
-            <PosterCard
-              title={entry.params.title}
-              imageUrl={entry.params.poster}
-              subtitle={
-                entry.duration > 0
-                  ? t('{time} left', { time: duration(Math.max(0, entry.duration - entry.position)) })
-                  : entry.params.creatorName
-              }
-              width={POSTER_WIDTH}
-              onPress={() => navigation.navigate('Player', entry.params)}
-              onFocus={() => api.focusIndex(index)}
             />
           )}
         />

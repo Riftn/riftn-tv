@@ -1,5 +1,5 @@
 import { useWindowDimensions } from 'react-native';
-import { STAGE_INSET, RAIL_GAP, NAV_RAIL_WIDTH } from '../config/theme';
+import { columnWidth } from '../config/theme';
 
 export interface GridMetrics {
   cellWidth: number;
@@ -21,8 +21,7 @@ export interface GridMetrics {
 export function useGrid(columns: number, aspect = 16 / 9): GridMetrics {
   const { width } = useWindowDimensions();
 
-  const usable = width - NAV_RAIL_WIDTH - STAGE_INSET * 2 - RAIL_GAP * (columns - 1);
-  const cellWidth = Math.floor(usable / columns);
+  const cellWidth = columnWidth(width, columns);
 
   return {
     columns,

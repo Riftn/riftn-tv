@@ -63,6 +63,7 @@ export function PillRow({ pills, activeId, onSelect, autoFocusFirst, inset = tru
             }}
           >
             <Focusable
+              alignContent
               onPress={() => onSelect(pill.id)}
               onFocus={() => focusIndex(index)}
               autoFocus={autoFocusFirst && index === 0}

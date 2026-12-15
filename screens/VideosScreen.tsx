@@ -55,7 +55,7 @@ const SHORT_LANES: Lane[] = [
   { id: 'shorts-trending', label: 'Trending', postType: 'short', sortBy: 'score', range: 'week' },
   { id: 'shorts-views', label: 'Most watched', postType: 'short', sortBy: 'views' },
 ];
-const SHORT_COLUMNS = 6;
+const SHORT_COLUMNS = 5;
 
 export function VideosScreen({ mode = 'videos' }: { mode?: 'videos' | 'shorts' } = {}) {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
@@ -92,7 +92,7 @@ export function VideosScreen({ mode = 'videos' }: { mode?: 'videos' | 'shorts' }
     <View style={styles.root}>
       <View style={styles.header}>
         <Txt variant="title">{shorts ? t('Shorts') : t('Videos')}</Txt>
-        <PillRow pills={pills} activeId={laneId} onSelect={setLaneId} autoFocusFirst />
+        <PillRow inset={false} pills={pills} activeId={laneId} onSelect={setLaneId} autoFocusFirst />
       </View>
 
       {query.isLoading ? (

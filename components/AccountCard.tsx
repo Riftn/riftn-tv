@@ -39,7 +39,7 @@ export function AccountCard({
   const name = account.displayName || account.username || 'Creator';
 
   return (
-    <Focusable onPress={onPress} onFocus={onFocus} autoFocus={autoFocus} borderRadius={radius.md}>
+    <Focusable alignContent onPress={onPress} onFocus={onFocus} autoFocus={autoFocus} borderRadius={radius.md}>
       {(focused) => (
         <View style={{ width }}>
           <View style={[styles.plate, { width, height: width, borderRadius: surface.corner(radius.md) }, surface.rim]}>

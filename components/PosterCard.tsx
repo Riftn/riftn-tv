@@ -15,6 +15,7 @@ export interface PosterCardProps {
   imageUrl?: string;
   /** Bottom-left overlay: "4:31". Omitted when zero. */
   durationSeconds?: number;
+  progress?: number;
   /** Top-left overlay. */
   live?: boolean;
   /** Top-left label when not live, e.g. "Debate" or "Coming up". */
@@ -45,6 +46,7 @@ export function PosterCard({
   title,
   imageUrl,
   durationSeconds,
+  progress,
   live,
   tag,
   fallback,
@@ -62,7 +64,7 @@ export function PosterCard({
   const surface = useSurface();
 
   return (
-    <Focusable onPress={onPress} onFocus={onFocus} autoFocus={autoFocus} borderRadius={radius.md}>
+    <Focusable alignContent onPress={onPress} onFocus={onFocus} autoFocus={autoFocus} borderRadius={radius.md}>
       {(focused) => (
         <View style={{ width }}>
           <View style={[styles.art, { width, height, borderRadius: surface.corner(radius.md) }, surface.rim]}>
@@ -99,12 +101,17 @@ export function PosterCard({
                 <Badge label={durationLabel} />
               </View>
             )}
+            {!!progress && progress > 0 && (
+              <View style={styles.track}>
+                <View style={{ height: '100%', width: `${Math.min(1, progress) * 100}%`, backgroundColor: colors.foreground }} />
+              </View>
+            )}
           </View>
 
           <View style={styles.meta}>
             <Txt
               variant="card"
-              numberOfLines={2}
+              numberOfLines={1}
               color={focused ? colors.foreground : colors.neutrals[200]}
             >
               {shownTitle}
@@ -147,16 +154,23 @@ const styles = StyleSheet.create({
   },
   bottomRight: {
     position: 'absolute',
-    bottom: spacing.sm,
+    bottom: spacing.sm + s(2),
     right: spacing.sm,
   },
+  track: {
+    position: 'absolute',
+    left: spacing.sm,
+    right: spacing.sm,
+    bottom: s(4),
+    height: s(3),
+    backgroundColor: 'rgba(255,255,255,0.32)',
+    borderRadius: radius.sm,
+    overflow: 'hidden',
+  },
   meta: {
-    paddingHorizontal: spacing.sm,
     paddingBottom: spacing.sm,
     paddingTop: spacing.sm,
     gap: 2,
-    // Two title lines plus one meta line, reserved. Without a fixed height the
-    // rail's baseline jitters as one-line and two-line titles alternate.
-    minHeight: s(56),
+    minHeight: s(58),
   },
 });
