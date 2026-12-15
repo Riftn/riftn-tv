@@ -14,8 +14,8 @@ import { colors, spacing, OVERSCAN, STAGE_INSET } from '../config/theme';
 import type { RootStackParamList } from '../navigation/types';
 import { t } from '../lib/i18n';
 
-const COLUMNS = 6;
-/** Twelve rows of six. More than anyone browses in one sitting, and it keeps
+const COLUMNS = 1;
+/** Keep the channel guide bounded. More than anyone browses in one sitting, and it keeps
  *  the country switch instant instead of rendering seven hundred tiles. */
 const PER_COUNTRY_LIMIT = 72;
 
@@ -31,7 +31,7 @@ const PER_COUNTRY_LIMIT = 72;
 export function TVScreen() {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const [country, setCountry] = useState('all');
-  const { cellWidth, cellHeight } = useGrid(COLUMNS, 1);
+  const { cellWidth, cellHeight } = useGrid(COLUMNS, 11);
 
   const countries = useQuery({
     queryKey: ['tv', 'countries'],
@@ -64,7 +64,7 @@ export function TVScreen() {
         {countries.isLoading ? (
           <Txt variant="meta" color={colors.mutedForeground}>{t('Loading channel list…')}</Txt>
         ) : (
-          <PillRow pills={pills} activeId={country} onSelect={setCountry} autoFocusFirst />
+          <PillRow inset={false} pills={pills} activeId={country} onSelect={setCountry} autoFocusFirst />
         )}
       </View>
 
@@ -77,6 +77,7 @@ export function TVScreen() {
         />
       ) : (
         <Grid
+          key={country}
           data={channels.data ?? []}
           columns={COLUMNS}
           itemWidth={cellWidth}
@@ -85,6 +86,7 @@ export function TVScreen() {
           emptyLabel={t('No channels listed for {place}', { place: t(activeLabel) })}
           renderItem={(channel) => (
             <ChannelCard
+              row
               channel={channel}
               width={cellWidth}
               height={cellHeight}

@@ -49,7 +49,7 @@ export function Grid<T>({
       numColumns={columns}
       keyExtractor={keyExtractor}
       renderItem={({ item, index }) => (
-        <View style={{ width: itemWidth, marginBottom: RAIL_GAP + overflow }}>
+        <View style={{ width: itemWidth, marginBottom: columns === 1 ? spacing.md : RAIL_GAP }}>
           {renderItem(item, index, index === 0)}
         </View>
       )}
@@ -79,7 +79,8 @@ export function Grid<T>({
 
 const styles = StyleSheet.create({
   content: {
-    paddingHorizontal: STAGE_INSET,
+    paddingLeft: STAGE_INSET,
+    paddingRight: OVERSCAN.x,
   },
   column: {
     gap: RAIL_GAP,

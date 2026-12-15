@@ -3,6 +3,8 @@ import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
+import { useAuth } from '../contexts/AuthContext';
+import { PillRow } from '../components/PillRow';
 import { Rail } from '../components/Rail';
 import { PosterCard } from '../components/PosterCard';
 import { ChannelCard } from '../components/ChannelCard';
@@ -42,6 +44,11 @@ const MIN_QUERY_LENGTH = 2;
  */
 export function SearchScreen() {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+  const { user, isSignedIn } = useAuth();
+  // Keep only searches that led to a selection, in memory for this screen.
+  const [history, setHistory] = useState<string[]>([]);
+  const owner = isSignedIn ? user?.address : undefined;
+  useEffect(() => { setHistory([]); }, [owner]);
   const [raw, setRaw] = useState('');
   const [inputFocused, setInputFocused] = useState(false);
   // Pressing Search in the menu leaves focus on the menu row, so the menu
@@ -54,6 +61,12 @@ export function SearchScreen() {
   }, []);
   const query = useDebouncedValue(raw.trim());
   const enabled = query.length >= MIN_QUERY_LENGTH;
+
+  const remember = () => {
+    if (owner && enabled && raw.trim() === query) {
+      setHistory((old) => [query, ...old.filter((term) => term !== query)].slice(0, 5));
+    }
+  };
 
   const videos = useQuery({
     queryKey: ['search', 'videos', query],
@@ -115,7 +128,23 @@ export function SearchScreen() {
         </View>
       </View>
 
-      {!enabled && (
+      {!enabled && !!owner && history.length > 0 && (
+        <View style={{ paddingLeft: STAGE_INSET }}>
+          <Txt variant="rail">{t('Recent searches')}</Txt>
+          <PillRow
+            inset={false}
+            activeId=""
+            pills={[...history.map((label, i) => ({ id: String(i), label })), { id: 'clear', label: t('Clear') }]}
+            onSelect={(id) => {
+              if (id === 'clear') setHistory([]);
+              else setRaw(history[Number(id)] ?? raw);
+              inputRef.current?.focus();
+            }}
+          />
+        </View>
+      )}
+
+      {!enabled && (!owner || !history.length) && (
         <EmptyState
           icon="search-outline"
           title={t('What are you looking for?')}
@@ -146,13 +175,14 @@ export function SearchScreen() {
               <AccountCard
                 account={account}
                 ring={ringFor(account.address)}
-                onPress={() =>
+                onPress={() => {
+                  remember();
                   openCreator(navigation, {
                     handle: account.username,
                     address: account.address,
                     name: account.displayName || account.username,
-                  })
-                }
+                  });
+                }}
                 onFocus={() => api.focusIndex(index)}
               />
             )}
@@ -173,7 +203,7 @@ export function SearchScreen() {
                 durationSeconds={item.videoDuration}
                 subtitle={creatorName(item)}
                 views={resolveViewCount(item)}
-                onPress={() => openFeedItem(navigation, item)}
+                onPress={() => { remember(); openFeedItem(navigation, item); }}
                 onFocus={() => api.focusIndex(index)}
               />
             )}
@@ -189,7 +219,7 @@ export function SearchScreen() {
             renderItem={(channel, index, api) => (
               <ChannelCard
                 channel={channel}
-                onPress={() => openChannel(navigation, channel, channelItems)}
+                onPress={() => { remember(); openChannel(navigation, channel, channelItems); }}
                 onFocus={() => api.focusIndex(index)}
               />
             )}

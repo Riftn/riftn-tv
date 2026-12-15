@@ -100,7 +100,7 @@ export function Rail<T>({
             styles.content,
             {
               paddingLeft: STAGE_INSET,
-              paddingRight: STAGE_INSET + overflowX,
+              paddingRight: OVERSCAN.x + overflowX,
               paddingVertical: overflowY,
               gap,
             },
