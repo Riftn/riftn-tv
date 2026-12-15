@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [checks/tv-pr1-46988c70c1]
   pull_request:
 
 concurrency:
@@ -14,6 +14,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 5c933b119cc57d26c537339bb887733b39d224a9
+          persist-credentials: false
+      - name: Verify TV inputs for 46988c70c108885279bfe7b55b00223b9931464b
+        run: test "$(git rev-parse HEAD^{tree})" = "c06494f265e3f63fddcd497d52ba1010f661d9a9"
 
       - uses: actions/setup-node@v4
         with:
@@ -73,9 +78,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 5c933b119cc57d26c537339bb887733b39d224a9
+          persist-credentials: false
+      - name: Verify TV inputs for 46988c70c108885279bfe7b55b00223b9931464b
+        run: test "$(git rev-parse HEAD^{tree})" = "c06494f265e3f63fddcd497d52ba1010f661d9a9"
 
       - uses: actions/setup-node@v4
         with:
@@ -132,16 +142,3 @@ jobs:
       #   https://github.com/Riftn/riftn-tv/releases/latest/download/riftn-tv.apk
       # Type that into the Downloader app on the TV (or sideload it) to install
       # or update.
-      - name: Publish the test build
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          VERSION=$(node -p "require('./app.json').expo.version")
-          TAG="v${VERSION}-test.${GITHUB_RUN_NUMBER}"
-          cp android/app/build/outputs/apk/release/app-release.apk riftn-tv.apk
-          gh release create "$TAG" riftn-tv.apk \
-            --target "$GITHUB_SHA" \
-            --latest \
-            --title "Riftn TV ${VERSION} (test ${GITHUB_RUN_NUMBER})" \
-            --notes "Test build from ${GITHUB_SHA::8}. Install on Android TV / Google TV / Fire TV: open https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/riftn-tv.apk in the Downloader app."
