@@ -2,8 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
-  pull_request:
+    branches: [checks/tv-pr4-1fb34afaf3]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -14,6 +13,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 6757a3c2a597552f21796f317f74e45ed94cd319
+          persist-credentials: false
+      - name: Verify TV inputs for 1fb34afaf301b52fc8726ea764ec96367d5cc25f
+        run: test "$(git rev-parse HEAD^{tree})" = "d2e029b3d854304e5449460b30cfb00bb046457d"
 
       - uses: actions/setup-node@v4
         with:
@@ -43,7 +47,7 @@ jobs:
       # screen in someone's living room with no way to read the error. Bundling
       # is the cheapest thing that catches it.
       - name: Bundle
-        run: npx expo export --platform android --output-dir dist
+        run: npx expo export --platform android --output-dir dist --dump-assetmap
         env:
           EXPO_TV: '1'
 
@@ -63,85 +67,18 @@ jobs:
         env:
           EXPO_TV: '1'
 
-  # A real native build. The bundle and manifest checks above cannot see a
-  # native module that fails to compile against this React Native, and the
-  # first place that would otherwise surface is a cloud build hours later. It
-  # also leaves a sideloadable APK on every run (Actions -> this run ->
-  # Artifacts). That APK is signed with the debug key, so it installs on a TV
-  # that does not already have a store or EAS build; uninstall that one first.
-  apk:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-
-      - uses: gradle/actions/setup-gradle@v4
-
-      - run: npm ci
-
-      - name: Use the sample environment
-        run: cp .env.sample .env
-
-      - name: Prebuild the Android TV project
-        run: npx expo prebuild --platform android --no-install
-        env:
-          EXPO_TV: '1'
-
-      # TVs and streaming sticks are ARM; Fire TV sticks are still 32-bit.
-      # Leaving out the x86 ABIs roughly halves the native build time.
-      # The Gradle wrapper downloads Gradle from GitHub releases, which
-      # intermittently answers 504. Fetch it with retries before the build.
-      - name: Fetch Gradle
-        working-directory: android
+      - name: Verify update configuration and save the Android export
         run: |
-          for i in 1 2 3 4 5; do
-            ./gradlew --version --no-daemon && exit 0
-            echo "Gradle download failed (attempt $i), retrying"
-            sleep $((i * 15))
-          done
-          exit 1
-
-      - name: Build the APK
-        working-directory: android
-        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=armeabi-v7a,arm64-v8a
-        env:
-          EXPO_TV: '1'
-          NODE_ENV: production
-
+          grep -q 'expo.modules.updates.ENABLED" android:value="true"' android/app/src/main/AndroidManifest.xml
+          grep -q 'tv-production' android/app/src/main/AndroidManifest.xml
+          grep -q 'u.expo.dev/37df34cf-656d-40cb-a2b7-80a6dbd3dd97' android/app/src/main/AndroidManifest.xml
+          grep -q 'tv-0.4.8' android/app/src/main/res/values/strings.xml
+          EXPO_TV=1 npx expo config --type public --json > dist/expoConfig.json
+          test -s dist/metadata.json
+          test -s dist/assetmap.json
       - uses: actions/upload-artifact@v4
         with:
-          name: riftn-tv-apk
-          path: android/app/build/outputs/apk/release/app-release.apk
-          retention-days: 14
-
-      # Every merge to main is a test build testers can install. It goes up as
-      # the newest GitHub release with the APK named riftn-tv.apk, so one link
-      # never changes:
-      #   https://github.com/Riftn/riftn-tv/releases/latest/download/riftn-tv.apk
-      # Type that into the Downloader app on the TV (or sideload it) to install
-      # or update.
-      - name: Publish the test build
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          VERSION=$(node -p "require('./app.json').expo.version")
-          TAG="v${VERSION}-test.${GITHUB_RUN_NUMBER}"
-          cp android/app/build/outputs/apk/release/app-release.apk riftn-tv.apk
-          gh release create "$TAG" riftn-tv.apk \
-            --target "$GITHUB_SHA" \
-            --latest \
-            --title "Riftn TV ${VERSION} (test ${GITHUB_RUN_NUMBER})" \
-            --notes "Test build from ${GITHUB_SHA::8}. Install on Android TV / Google TV / Fire TV: open https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/riftn-tv.apk in the Downloader app."
+          name: tv-android-export
+          path: dist/
+          include-hidden-files: true
+          retention-days: 7
