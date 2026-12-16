@@ -223,37 +223,26 @@ export function PlayerScreen() {
     return () => clearTimeout(timer);
   }, [status, isLive, player]);
 
-  // Written on a timer rather than every tick: `timeUpdate` fires once a
-  // second, and a disk write per second for two hours is a lot of writes for a
-  // number that only has to survive someone turning the television off.
+  // The native player can be released before effect cleanup runs. Keep a
+  // snapshot from the last playback tick so Back never reads a disposed player.
+  const total = player.duration || route.params.durationSeconds || 0;
+  const lastPosition = useRef({ position: currentTime, duration: total });
   const lastSaved = useRef(0);
   useEffect(() => {
-    if (isLive || tokenId === undefined) return;
+    if (isLive || tokenId === undefined || !Number.isFinite(currentTime)) return;
+    lastPosition.current = { position: currentTime, duration: total };
+    // Save every five seconds and after a backwards seek.
     if (currentTime - lastSaved.current < 5 && currentTime >= lastSaved.current) return;
     lastSaved.current = currentTime;
-    saveResumePoint({
-      id: tokenId,
-      params: route.params,
-      position: currentTime,
-      duration: player.duration || route.params.durationSeconds || 0,
-    });
-  }, [currentTime, isLive, tokenId, route.params, player]);
+    saveResumePoint({ id: tokenId, params: route.params, ...lastPosition.current });
+  }, [currentTime, total, isLive, tokenId, route.params]);
 
-  // Leaving mid-video is the common case — the Back button, not the credits —
-  // so the final position is written on the way out as well.
   useEffect(() => {
     return () => {
-      if (isLive || tokenId === undefined) return;
-      const position = player.currentTime;
-      if (!Number.isFinite(position)) return;
-      saveResumePoint({
-        id: tokenId,
-        params: route.params,
-        position,
-        duration: player.duration || route.params.durationSeconds || 0,
-      });
+      if (isLive || tokenId === undefined || !Number.isFinite(lastPosition.current.position)) return;
+      saveResumePoint({ id: tokenId, params: route.params, ...lastPosition.current });
     };
-  }, [isLive, tokenId, route.params, player]);
+  }, [isLive, tokenId, route.params]);
 
   const showControls = useCallback(() => {
     setControlsVisible(true);
@@ -372,7 +361,6 @@ export function PlayerScreen() {
     return () => sub.remove();
   }, [commentsOpen, tipping, navigation, showControls]);
 
-  const total = player.duration || route.params.durationSeconds || 0;
   const progress = useMemo(() => {
     if (isLive || !total) return 0;
     return Math.min(1, Math.max(0, currentTime / total));

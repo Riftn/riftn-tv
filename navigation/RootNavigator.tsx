@@ -54,11 +54,7 @@ export function RootNavigator() {
         <Stack.Screen
           name="Player"
           component={PlayerScreen}
-          // Keep the source rail attached under the opaque song deck. A
-          // native detach/reattach can leave an empty screen on Android TV.
-          options={({ route }) => route.params.audioOnly && route.params.kind === 'video'
-            ? { presentation: 'transparentModal', animation: 'none' }
-            : { contentStyle: { backgroundColor: '#000' } }}
+          options={{ contentStyle: { backgroundColor: '#000' } }}
         />
         <Stack.Screen name="Creator" component={CreatorScreen} />
         <Stack.Screen
