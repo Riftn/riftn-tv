@@ -20,7 +20,7 @@ import {
 } from '../services/music.service';
 import type { TVChannel } from '../services/liveTv.service';
 import { useGrid } from '../lib/useGrid';
-import { colors, spacing, cardSize, OVERSCAN, STAGE_INSET, s } from '../config/theme';
+import { spacing, cardSize, OVERSCAN, STAGE_INSET, s } from '../config/theme';
 import type { RootStackParamList } from '../navigation/types';
 import { t } from '../lib/i18n';
 
@@ -35,7 +35,7 @@ const WIDE = cardSize.wide;
  */
 export function MusicScreen() {
   const { cellWidth: songWidth } = useGrid(3, 1);
-  const songHeight = s(166);
+  const songHeight = s(178);
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
 
   const top = useQuery({ queryKey: ['music', 'songs', 'top'], queryFn: () => getSongs('score') });
@@ -68,7 +68,7 @@ export function MusicScreen() {
       artist={creatorName(item)}
       listens={listensLabel(item.listens)}
       seed={String(item.tokenId ?? item.name ?? '')}
-      rank={ranked ? String(index + 1).padStart(2, '0') : undefined}
+      rank={ranked ? index + 1 : undefined}
       cover={songCover(item, songWidth) || undefined}
       seconds={item.audioDuration}
       width={songWidth}
@@ -96,7 +96,6 @@ export function MusicScreen() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <Txt variant="title">{t('Music')}</Txt>
-          <Txt variant="body" color={colors.mutedForeground}>{t('Songs and mixes from Riftn creators, music videos, and radio from around the world.')}</Txt>
         </View>
 
         <Rail
@@ -173,6 +172,5 @@ const styles = StyleSheet.create({
     paddingTop: OVERSCAN.y,
     paddingLeft: STAGE_INSET,
     paddingBottom: spacing.sm,
-    gap: spacing.xs,
   },
 });

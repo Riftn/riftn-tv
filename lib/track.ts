@@ -25,3 +25,15 @@ export function lyricPair(lines: Line[] | undefined, time: number) {
     next: lines?.find(line => line.start > time),
   };
 }
+
+// Move a repeated creator credit onto the artist line, keeping the exact
+// wording and any mix numbers. A guest credit stays part of the track name.
+export function trackHeading(title: string, artist: string) {
+  const name = title.trim().replace(/\s+/g, ' ');
+  const credit = artist.trim();
+  const split = name.toLowerCase().lastIndexOf(' by ');
+  if (split > 0 && credit && name.slice(split + 4).toLowerCase() === credit.toLowerCase()) {
+    return { name: name.slice(0, split), byline: name.slice(split + 1) };
+  }
+  return { name, byline: credit };
+}

@@ -173,6 +173,7 @@ export function PlayerScreen() {
 
   const [sourceIndex, setSourceIndex] = useState(0);
   const [exhausted, setExhausted] = useState(false);
+  const [songControlsHeight, setSongControlsHeight] = useState(s(57));
   const [controlsVisible, setControlsVisible] = useState(true);
   const [commentsOpen, setCommentsOpen] = useState(false);
   // On by default: a live without its chat is half the live. A replay plays
@@ -257,8 +258,8 @@ export function PlayerScreen() {
   const showControls = useCallback(() => {
     setControlsVisible(true);
     if (hideTimer.current) clearTimeout(hideTimer.current);
-    hideTimer.current = setTimeout(() => setControlsVisible(false), CONTROLS_TIMEOUT_MS);
-  }, []);
+    if (!song) hideTimer.current = setTimeout(() => setControlsVisible(false), CONTROLS_TIMEOUT_MS);
+  }, [song]);
 
   useEffect(() => {
     showControls();
@@ -416,7 +417,7 @@ export function PlayerScreen() {
           progress={progress}
           seconds={total}
           right={commentsOpen ? SIDE_INSET : OVERSCAN.x}
-          playing={isPlaying}
+          controlsHeight={songControlsHeight}
           lyrics={showLyrics ? lyrics : undefined}
           resume={controlsVisible && resumedFrom !== null
             ? t('Resumed from {time}', { time: fmtDuration(resumedFrom) }) : undefined}
@@ -480,11 +481,11 @@ export function PlayerScreen() {
             style={styles.topScrim}
             pointerEvents="none"
           />}
-          <LinearGradient
+          {!song && <LinearGradient
             colors={['transparent', 'rgba(1,3,5,0.92)']}
             style={styles.bottomScrim}
             pointerEvents="none"
-          />
+          />}
 
           {!song && <View style={[styles.topBar, commentsOpen && { right: SIDE_INSET }]} pointerEvents="none">
             {isLive && (
@@ -514,7 +515,10 @@ export function PlayerScreen() {
             )}
           </View>}
 
-          <View style={[styles.bottomBar, commentsOpen && { right: SIDE_INSET }]}>
+          <View
+            style={[styles.bottomBar, song && { bottom: OVERSCAN.y }, commentsOpen && { right: SIDE_INSET }]}
+            onLayout={song ? e => setSongControlsHeight(e.nativeEvent.layout.height) : undefined}
+          >
             {!isLive && !song && (
               <View style={styles.progressRow}>
                 <Txt variant="meta" color={colors.neutrals[300]}>
@@ -529,7 +533,7 @@ export function PlayerScreen() {
               </View>
             )}
 
-            <View style={styles.buttons}>
+            <View style={[styles.buttons, song && styles.songButtons]}>
               {!isLive && (
                 <ControlButton
                   compact
@@ -821,6 +825,10 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     alignItems: 'center',
     gap: spacing.sm,
+  },
+  songButtons: {
+    justifyContent: 'center',
+    columnGap: spacing.md,
   },
   compactLabel: {
     maxWidth: s(200),

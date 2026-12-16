@@ -1,6 +1,7 @@
 import type { NavigationProp } from '@react-navigation/native';
 import { avatarUrl, cdnPath, liveHlsCandidates, liveThumbnail, playbackSources, posterUrl } from './media';
 import { listensLabel, viewsLabel } from './format';
+import { trackHeading } from './track';
 import { creatorName, postTitle, resolveViewCount, type FeedItem } from '../services/feed.service';
 import type { LiveStream, LiveReplay } from '../services/live.service';
 import { chatRoomFor } from '../services/liveChat.service';
@@ -204,14 +205,15 @@ export function songCover(item: FeedItem, width?: number): string {
 /** A song or mix: sound only, with its cover on screen while it plays. */
 export function openSong(navigation: Nav, item: FeedItem) {
   if (!item.audioUrl) return;
+  const { name, byline } = trackHeading(postTitle(item, t('Untitled')), creatorName(item));
   navigation.navigate('Player', {
     kind: 'video',
     audioOnly: true,
     musicPost: true,
-    title: postTitle(item, t('Untitled')),
-    subtitle: `${creatorName(item)}  ·  ${listensLabel(item.listens)}`,
+    title: name,
+    subtitle: `${byline}  ·  ${listensLabel(item.listens)}`,
     sources: [cdnPath(item.audioUrl)],
-    poster: songCover(item, 512) || undefined,
+    poster: songCover(item, 768) || undefined,
     durationSeconds: item.audioDuration,
     tokenId: item.tokenId,
     isLiked: item.isLiked,
