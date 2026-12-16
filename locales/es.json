@@ -1,4 +1,11 @@
 {
+  "App updates": "Actualizaciones de la app",
+  "Check for updates": "Buscar actualizaciones",
+  "Checking for updates…": "Buscando actualizaciones…",
+  "Up to date": "Al día",
+  "Update ready": "Actualización lista",
+  "Restart to apply": "Reiniciar para aplicar",
+  "Update failed. Try again.": "Error al actualizar. Inténtalo de nuevo.",
   "Resume": "Reanudar",
   "View creator": "Ver creador",
   "Recent searches": "Búsquedas recientes",

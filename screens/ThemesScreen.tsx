@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
+import * as Updates from 'expo-updates';
 import { StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -35,6 +36,7 @@ export function ThemesScreen() {
         itemWidth={cellWidth}
         itemHeight={cellHeight}
         keyExtractor={(th) => th.key}
+        footer={Updates.isEnabled ? <AppUpdates /> : undefined}
         header={
           <View style={styles.header}>
             <Txt variant="title">{t('Themes & language')}</Txt>
@@ -189,3 +191,50 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
 });
+
+// The native loader checks on launch. Offer a remote action for TVs that
+// only suspend their apps. Never restart a programme in progress.
+function AppUpdates() {
+  const { isUpdatePending, isDownloading, isChecking } = Updates.useUpdates();
+  const busy = useRef(false);
+  const [state, setState] = useState<'idle' | 'checking' | 'current' | 'error'>('idle');
+  const check = async () => {
+    if (busy.current || isChecking || isDownloading) return;
+    busy.current = true;
+    setState('checking');
+    try {
+      if (isUpdatePending) {
+        await Updates.reloadAsync();
+        return;
+      }
+      const result = await Updates.checkForUpdateAsync();
+      if (result.isAvailable || result.isRollBackToEmbedded) {
+        await Updates.fetchUpdateAsync();
+        setState('idle');
+      } else {
+        setState('current');
+      }
+    } catch {
+      setState('error');
+    } finally {
+      busy.current = false;
+    }
+  };
+  const status = isDownloading || isChecking || state === 'checking'
+    ? t('Checking for updates…')
+    : state === 'error' ? t('Update failed. Try again.')
+    : isUpdatePending ? t('Update ready')
+    : state === 'current' ? t('Up to date') : '';
+  return (
+    <View style={{ marginVertical: spacing.lg, gap: spacing.sm }}>
+      <Txt variant="rail">{t('App updates')}</Txt>
+      <Focusable alignContent scaleOnFocus={false} onPress={check}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+          backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md }}>
+          <Txt variant="card">{isUpdatePending ? t('Restart to apply') : t('Check for updates')}</Txt>
+          <Txt variant="meta" color={colors.neutrals[300]}>{status}</Txt>
+        </View>
+      </Focusable>
+    </View>
+  );
+}

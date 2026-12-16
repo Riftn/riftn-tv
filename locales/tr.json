@@ -1,4 +1,11 @@
 {
+  "App updates": "Uygulama güncellemeleri",
+  "Check for updates": "Güncellemeleri denetle",
+  "Checking for updates…": "Güncellemeler denetleniyor…",
+  "Up to date": "Güncel",
+  "Update ready": "Güncelleme hazır",
+  "Restart to apply": "Uygulamak için yeniden başlat",
+  "Update failed. Try again.": "Güncelleme başarısız. Tekrar deneyin.",
   "Resume": "Devam et",
   "View creator": "Üreticiyi gör",
   "Recent searches": "Son aramalar",

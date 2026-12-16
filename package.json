@@ -1,11 +1,12 @@
 {
   "name": "dehub-tv",
-  "version": "0.4.7",
+  "version": "0.4.8",
   "license": "0BSD",
   "private": true,
   "main": "index.ts",
   "scripts": {
     "start": "EXPO_TV=1 expo start",
+    "update:tv": "EXPO_TV=1 eas update --platform android --channel tv-production --environment production --non-interactive",
     "prebuild": "EXPO_TV=1 expo prebuild --clean",
     "android": "EXPO_TV=1 expo run:android",
     "ios": "EXPO_TV=1 expo run:ios",
@@ -32,6 +33,7 @@
     "expo-linear-gradient": "~55.0.18",
     "expo-splash-screen": "~55.0.25",
     "expo-system-ui": "~55.0.22",
+    "expo-updates": "~55.0.33",
     "expo-video": "~55.0.21",
     "react": "19.2.0",
     "react-native": "npm:react-native-tvos@0.83.10-1",

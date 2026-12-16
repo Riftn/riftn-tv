@@ -1,4 +1,11 @@
 {
+  "App updates": "تحديثات التطبيق",
+  "Check for updates": "البحث عن تحديثات",
+  "Checking for updates…": "جارٍ البحث عن تحديثات…",
+  "Up to date": "التطبيق محدّث",
+  "Update ready": "التحديث جاهز",
+  "Restart to apply": "إعادة التشغيل للتطبيق",
+  "Update failed. Try again.": "فشل التحديث. حاول مرة أخرى.",
   "Resume": "استئناف",
   "View creator": "عرض المنشئ",
   "Recent searches": "عمليات البحث الأخيرة",
