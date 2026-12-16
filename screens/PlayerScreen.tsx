@@ -398,14 +398,16 @@ export function PlayerScreen() {
 
   return (
     <View style={styles.root}>
-      <VideoView
-        player={player}
-        style={commentsOpen ? [StyleSheet.absoluteFill, { right: SIDE_INSET }] : StyleSheet.absoluteFill}
-        contentFit="contain"
-        nativeControls={false}
-        fullscreenOptions={{ enable: false }}
-        allowsPictureInPicture={false}
-      />
+      {!song && (
+        <VideoView
+          player={player}
+          style={commentsOpen ? [StyleSheet.absoluteFill, { right: SIDE_INSET }] : StyleSheet.absoluteFill}
+          contentFit="contain"
+          nativeControls={false}
+          fullscreenOptions={{ enable: false }}
+          allowsPictureInPicture={false}
+        />
+      )}
 
       {song && (
         <AudioPostDeck
