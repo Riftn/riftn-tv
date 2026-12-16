@@ -1,7 +1,9 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, Platform, StyleSheet, ToastAndroid, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import { BackHandler, StyleSheet, View } from 'react-native';
 import { SideNav, type NavKey } from '../components/SideNav';
 import { ThemeBackdrop } from '../components/ThemeBackdrop';
+import { ExitPrompt } from '../components/ExitPrompt';
 import { NAV_RAIL_WIDTH } from '../config/theme';
 import { HomeScreen } from './HomeScreen';
 import { VideosScreen } from './VideosScreen';
@@ -10,7 +12,6 @@ import { TVScreen } from './TVScreen';
 import { StagesScreen } from './StagesScreen';
 import { MusicScreen } from './MusicScreen';
 import { useLanguage } from '../contexts/LanguageContext';
-import { t } from '../lib/i18n';
 import { SearchScreen } from './SearchScreen';
 import { AccountScreen } from './AccountScreen';
 import { ThemesScreen } from './ThemesScreen';
@@ -24,10 +25,9 @@ import { ThemesScreen } from './ThemesScreen';
  * their own sightseeing three presses before it offers to leave. On a TV, Back
  * means "up a level", not "undo".
  *
- * So Back is defined explicitly: anywhere else goes Home, and Home hands the
- * press to the system, which is what actually exits to the launcher. Swallowing
- * it at Home instead would trap the user in the app with no way out but the
- * physical Home button.
+ * So Back is defined explicitly: anywhere else goes Home, and Home asks
+ * before leaving. The prompt always offers Leave, so the viewer is never
+ * trapped with no way out but the physical Home button.
  */
 export function BrowseScreen() {
   const [section, setSection] = useState<NavKey>('home');
@@ -35,24 +35,30 @@ export function BrowseScreen() {
 
   const handleSelect = useCallback((key: NavKey) => setSection(key), []);
 
-  // Home needs two Backs within two seconds to leave the app, with a hint
-  // after the first. One stray press (or a second press meant for a video
-  // that already closed) must not drop the viewer out to the launcher.
-  const lastHomeBack = useRef(0);
+  // Back on Home asks "Are you sure you want to leave?" instead of closing
+  // the app. A stray press, or a second press meant for a video that already
+  // closed, must not drop the viewer out to the launcher. Back while the
+  // prompt is open means Stay.
+  const [confirmExit, setConfirmExit] = useState(false);
+  const navigation = useNavigation();
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      // A pushed screen without its own Back handler (Creator) is popped by
+      // the navigator, not treated as Back on Home.
+      if (!navigation.isFocused()) return false;
+      if (confirmExit) {
+        setConfirmExit(false);
+        return true;
+      }
       if (section !== 'home') {
         setSection('home');
         return true;
       }
-      const now = Date.now();
-      if (now - lastHomeBack.current < 2_000) return false;
-      lastHomeBack.current = now;
-      if (Platform.OS === 'android') ToastAndroid.show(t('Press Back again to exit'), ToastAndroid.SHORT);
+      setConfirmExit(true);
       return true;
     });
     return () => sub.remove();
-  }, [section]);
+  }, [section, confirmExit, navigation]);
 
   return (
     <View style={styles.root}>
@@ -78,6 +84,9 @@ export function BrowseScreen() {
         {section === 'themes' && <ThemesScreen key="themes" />}
         {section === 'account' && <AccountScreen key="account" />}
       </View>
+      {confirmExit && (
+        <ExitPrompt onStay={() => setConfirmExit(false)} onLeave={() => BackHandler.exitApp()} />
+      )}
     </View>
   );
 }

@@ -41,9 +41,9 @@ export function AccountScreen() {
 
       <View style={styles.notes}>
         <Note
-          icon="eye-outline"
-          title={t('This TV can watch, not spend')}
-          body={t('Everything you have saved is on the home screen, and your likes carry across from your phone. This device cannot tip, post or move funds — those still need your wallet on a device that holds the key.')}
+          icon="wallet-outline"
+          title={t('Your wallet stays on your phone')}
+          body={t('Everything you have saved is on the home screen, and your likes carry across from your phone. Tips you start here are approved on your phone with a QR code. This TV never holds your wallet key.')}
         />
         <Note
           icon="shield-checkmark-outline"

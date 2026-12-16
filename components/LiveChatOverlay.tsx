@@ -6,6 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useQuery } from '@tanstack/react-query';
 import { Txt } from './Txt';
 import { getChat, getChatHistory, type ChatLine } from '../services/liveChat.service';
+import { badgeArt } from '../lib/badges';
 import { colors, spacing, OVERSCAN, s } from '../config/theme';
 import { t } from '../lib/i18n';
 
@@ -89,10 +90,16 @@ export function LiveChatOverlay({
               <View style={avatarStyle} />
             )}
             <View style={styles.lineBody}>
-              <Txt variant="meta" numberOfLines={1} color={line.moderator ? '#4FE3E0' : colors.neutrals[300]}>
-                {line.name}
-                {line.tier ? `  ·  ${line.tier}` : ''}
-              </Txt>
+              <View style={styles.nameRow}>
+                <Txt variant="meta" numberOfLines={1} style={styles.name} color={line.moderator ? '#4FE3E0' : colors.neutrals[300]}>
+                  {line.name}
+                </Txt>
+                {/* The badge picture, as on the site and the phone, never its
+                    tier name as text. */}
+                {!!badgeArt(line.tier) && (
+                  <Image source={badgeArt(line.tier)} style={styles.badge} contentFit="contain" accessibilityLabel={line.tier ?? undefined} />
+                )}
+              </View>
               <Txt variant="card" numberOfLines={3}>
                 {line.text}
               </Txt>
@@ -133,6 +140,18 @@ const styles = StyleSheet.create({
   },
   heading: {
     marginBottom: s(2),
+  },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: s(6),
+  },
+  name: {
+    flexShrink: 1,
+  },
+  badge: {
+    width: s(20),
+    height: s(20),
   },
   line: {
     flexDirection: 'row',
