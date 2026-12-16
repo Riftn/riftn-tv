@@ -207,6 +207,7 @@ export function openSong(navigation: Nav, item: FeedItem) {
   navigation.navigate('Player', {
     kind: 'video',
     audioOnly: true,
+    musicPost: true,
     title: postTitle(item, t('Untitled')),
     subtitle: `${creatorName(item)}  ·  ${listensLabel(item.listens)}`,
     sources: [cdnPath(item.audioUrl)],

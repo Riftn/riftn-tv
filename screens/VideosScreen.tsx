@@ -101,6 +101,7 @@ export function VideosScreen({ mode = 'videos' }: { mode?: 'videos' | 'shorts' }
         <ErrorState detail={(query.error as Error)?.message} onRetry={() => void query.refetch()} />
       ) : (
         <Grid
+          inset={false}
           data={items}
           columns={columns}
           itemWidth={cellWidth}
@@ -120,6 +121,7 @@ export function VideosScreen({ mode = 'videos' }: { mode?: 'videos' | 'shorts' }
           renderItem={(item) => (
             <PosterCard
               title={item.name || t('Untitled')}
+              fixedEdge
               translate
               imageUrl={posterUrl(item, cellWidth)}
               durationSeconds={item.videoDuration}
@@ -148,12 +150,13 @@ export function VideosScreen({ mode = 'videos' }: { mode?: 'videos' | 'shorts' }
 const styles = StyleSheet.create({
   root: {
     flex: 1,
+    // One left edge for the heading, first filter and first thumbnail.
+    paddingLeft: STAGE_INSET,
     // Transparent: BrowseScreen paints the theme behind every section.
     backgroundColor: 'transparent',
   },
   header: {
     paddingTop: OVERSCAN.y,
-    paddingLeft: STAGE_INSET,
     gap: spacing.xs,
   },
   footer: {

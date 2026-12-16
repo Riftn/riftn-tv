@@ -15,6 +15,7 @@ import { useKeepAwake } from 'expo-keep-awake';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Txt } from '../components/Txt';
+import { AudioPostDeck, useTrackLyrics } from '../components/AudioPost';
 import { Badge } from '../components/Badge';
 import { Focusable } from '../components/Focusable';
 import { ErrorState } from '../components/States';
@@ -84,6 +85,9 @@ export function PlayerScreen() {
   } = route.params;
   const { isSignedIn } = useAuth();
   const audioOnly = !!route.params.audioOnly;
+  const song = audioOnly && kind === 'video' && (route.params.musicPost || tokenId != null);
+  const lyrics = useTrackLyrics(song ? tokenId : undefined);
+  const [showLyrics, setShowLyrics] = useState(false);
   // Posts read in the app language, like the rails that opened them.
   const shownTitle = useTranslatedTitle(title, !!tokenId);
 
@@ -402,7 +406,23 @@ export function PlayerScreen() {
         allowsPictureInPicture={false}
       />
 
-      {audioOnly && (
+      {song && (
+        <AudioPostDeck
+          title={title}
+          subtitle={subtitle}
+          cover={poster}
+          seed={String(tokenId ?? title)}
+          time={currentTime}
+          progress={progress}
+          seconds={total}
+          right={commentsOpen ? SIDE_INSET : OVERSCAN.x}
+          playing={isPlaying}
+          lyrics={showLyrics ? lyrics : undefined}
+          resume={controlsVisible && resumedFrom !== null
+            ? t('Resumed from {time}', { time: fmtDuration(resumedFrom) }) : undefined}
+        />
+      )}
+      {audioOnly && !song && (
         <View style={styles.audioArt} pointerEvents="none">
           {poster ? (
             <Image source={{ uri: poster }} style={styles.audioCover} contentFit="cover" />
@@ -455,18 +475,18 @@ export function PlayerScreen() {
 
       {controlsVisible && (
         <>
-          <LinearGradient
+          {!song && <LinearGradient
             colors={['rgba(1,3,5,0.85)', 'transparent']}
             style={styles.topScrim}
             pointerEvents="none"
-          />
+          />}
           <LinearGradient
             colors={['transparent', 'rgba(1,3,5,0.92)']}
             style={styles.bottomScrim}
             pointerEvents="none"
           />
 
-          <View style={[styles.topBar, commentsOpen && { right: SIDE_INSET }]} pointerEvents="none">
+          {!song && <View style={[styles.topBar, commentsOpen && { right: SIDE_INSET }]} pointerEvents="none">
             {isLive && (
               <View style={styles.badgeRow}>
                 <Badge label={kind === 'channel' ? t('Live TV') : t('Live')} tone="live" />
@@ -492,10 +512,10 @@ export function PlayerScreen() {
               <Txt variant="meta" color={colors.neutrals[300]}>{t('Resumed from {time}', { time: fmtDuration(resumedFrom) })}
               </Txt>
             )}
-          </View>
+          </View>}
 
           <View style={[styles.bottomBar, commentsOpen && { right: SIDE_INSET }]}>
-            {!isLive && (
+            {!isLive && !song && (
               <View style={styles.progressRow}>
                 <Txt variant="meta" color={colors.neutrals[300]}>
                   {fmtDuration(currentTime)}
@@ -547,6 +567,14 @@ export function PlayerScreen() {
                   icon="play-forward"
                   label={`+${SEEK_STEP_SECONDS}s`}
                   onPress={() => seekBy(SEEK_STEP_SECONDS)}
+                />
+              )}
+              {song && !!lyrics?.length && (
+                <ControlButton
+                  compact
+                  icon={showLyrics ? 'mic' : 'mic-outline'}
+                  label={showLyrics ? t('Hide lyrics') : t('Lyrics')}
+                  onPress={() => { setShowLyrics(value => !value); showControls(); }}
                 />
               )}
               {/* Engagement is offered only when there is something to engage

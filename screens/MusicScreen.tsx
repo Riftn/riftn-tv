@@ -2,7 +2,7 @@ import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { useQueries, useQuery } from '@tanstack/react-query';
-import { Ionicons } from '@expo/vector-icons';
+import { AudioPostCard } from '../components/AudioPost';
 import { Rail } from '../components/Rail';
 import { PosterCard } from '../components/PosterCard';
 import { ChannelCard } from '../components/ChannelCard';
@@ -19,6 +19,7 @@ import {
   type RadioStation,
 } from '../services/music.service';
 import type { TVChannel } from '../services/liveTv.service';
+import { useGrid } from '../lib/useGrid';
 import { colors, spacing, cardSize, OVERSCAN, STAGE_INSET, s } from '../config/theme';
 import type { RootStackParamList } from '../navigation/types';
 import { t } from '../lib/i18n';
@@ -33,6 +34,8 @@ const WIDE = cardSize.wide;
  * player; songs and radio keep their cover on screen while they play.
  */
 export function MusicScreen() {
+  const { cellWidth: songWidth } = useGrid(3, 1);
+  const songHeight = s(166);
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
 
   const top = useQuery({ queryKey: ['music', 'songs', 'top'], queryFn: () => getSongs('score') });
@@ -60,15 +63,16 @@ export function MusicScreen() {
   }
 
   const songCard = (item: FeedItem, index: number, api: { focusIndex: (i: number) => void; autoFocus?: boolean }, ranked = false) => (
-    <PosterCard
+    <AudioPostCard
       title={item.name || t('Untitled')}
-      tag={ranked ? String(index + 1).padStart(2, '0') : undefined}
-      imageUrl={songCover(item, SQ) || undefined}
-      fallback={<CoverArt />}
-      durationSeconds={item.audioDuration}
-      subtitle={`${creatorName(item)}  ·  ${listensLabel(item.listens)}`}
-      width={SQ}
-      height={SQ}
+      artist={creatorName(item)}
+      listens={listensLabel(item.listens)}
+      seed={String(item.tokenId ?? item.name ?? '')}
+      rank={ranked ? String(index + 1).padStart(2, '0') : undefined}
+      cover={songCover(item, songWidth) || undefined}
+      seconds={item.audioDuration}
+      width={songWidth}
+      height={songHeight}
       onPress={() => openSong(navigation, item)}
       onFocus={() => api.focusIndex(index)}
       autoFocus={api.autoFocus}
@@ -98,8 +102,8 @@ export function MusicScreen() {
         <Rail
           title={t('Top songs this month')}
           data={top.data ?? []}
-          itemWidth={SQ}
-          itemHeight={SQ}
+          itemWidth={songWidth}
+          itemHeight={songHeight}
           autoFocusFirst
           keyExtractor={(item, i) => String(item.tokenId ?? i)}
           renderItem={(item, index, api) => songCard(item, index, api, true)}
@@ -108,8 +112,8 @@ export function MusicScreen() {
         <Rail
           title={t('New songs')}
           data={fresh.data ?? []}
-          itemWidth={SQ}
-          itemHeight={SQ}
+          itemWidth={songWidth}
+          itemHeight={songHeight}
           keyExtractor={(item, i) => String(item.tokenId ?? i)}
           renderItem={songCard}
         />
@@ -150,15 +154,6 @@ export function MusicScreen() {
   );
 }
 
-/** A song with no artwork and no artist picture. */
-function CoverArt() {
-  return (
-    <View style={styles.cover}>
-      <Ionicons name="musical-notes" size={s(40)} color={colors.mutedForeground} />
-    </View>
-  );
-}
-
 /** Station tiles reuse the channel tile: logo on a light plate, name, country. */
 function asChannel(st: RadioStation): TVChannel {
   return {
@@ -179,11 +174,5 @@ const styles = StyleSheet.create({
     paddingLeft: STAGE_INSET,
     paddingBottom: spacing.sm,
     gap: spacing.xs,
-  },
-  cover: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.card,
   },
 });
