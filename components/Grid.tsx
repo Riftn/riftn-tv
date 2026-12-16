@@ -15,6 +15,7 @@ export interface GridProps<T> {
   footer?: React.ReactNode;
   onEndReached?: () => void;
   emptyLabel?: string;
+  inset?: boolean;
 }
 
 /**
@@ -39,6 +40,7 @@ export function Grid<T>({
   footer,
   onEndReached,
   emptyLabel,
+  inset = true,
 }: GridProps<T>) {
   const overflow = Math.ceil((itemHeight * (FOCUS_SCALE - 1)) / 2) + s(5);
 
@@ -56,6 +58,7 @@ export function Grid<T>({
       columnWrapperStyle={columns > 1 ? styles.column : undefined}
       contentContainerStyle={[
         styles.content,
+        !inset && { paddingLeft: 0 },
         { paddingTop: overflow, paddingBottom: OVERSCAN.y + spacing.xxl },
       ]}
       ListHeaderComponent={header ? <>{header}</> : null}

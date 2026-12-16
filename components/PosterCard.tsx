@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
+import { useFocusColors } from '../lib/useFocusColors';
 import { useSurface } from '../lib/useSurface';
 import { Focusable } from './Focusable';
 import { Badge } from './Badge';
@@ -31,6 +32,7 @@ export interface PosterCardProps {
   autoFocus?: boolean;
   /** A post or stream title someone wrote: shown in the app language. */
   translate?: boolean;
+  fixedEdge?: boolean;
 }
 
 /**
@@ -58,13 +60,15 @@ export function PosterCard({
   onFocus,
   autoFocus,
   translate,
+  fixedEdge = false,
 }: PosterCardProps) {
   const shownTitle = useTranslatedTitle(title, !!translate);
   const durationLabel = duration(durationSeconds);
   const surface = useSurface();
+  const focus = useFocusColors();
 
   return (
-    <Focusable alignContent onPress={onPress} onFocus={onFocus} autoFocus={autoFocus} borderRadius={radius.md}>
+    <Focusable alignContent ring={!fixedEdge} scaleOnFocus={!fixedEdge} onPress={onPress} onFocus={onFocus} autoFocus={autoFocus} borderRadius={radius.md}>
       {(focused) => (
         <View style={{ width }}>
           <View style={[styles.art, { width, height, borderRadius: surface.corner(radius.md) }, surface.rim]}>
@@ -105,6 +109,11 @@ export function PosterCard({
               <View style={styles.track}>
                 <View style={{ height: '100%', width: `${Math.min(1, progress) * 100}%`, backgroundColor: colors.foreground }} />
               </View>
+            )}
+            {fixedEdge && focused && (
+              <View pointerEvents="none" style={[StyleSheet.absoluteFill, {
+                borderWidth: s(3), borderColor: focus.ring, borderRadius: surface.corner(radius.md),
+              }]} />
             )}
           </View>
 
