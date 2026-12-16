@@ -10,9 +10,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { loadResumeShelf, resumeEntries, subscribeResume, type ResumeEntry } from './resume';
 
 export function useResumeShelf(): ResumeEntry[] {
-  // The store is read off disk once. Doing it here rather than at startup keeps
-  // launch free of a disk read nothing is waiting for; the shelf appears a
-  // frame later, which on a rail below the hero is invisible.
+  // Home can display the last local position while network rows load.
   useEffect(() => {
     void loadResumeShelf();
   }, []);

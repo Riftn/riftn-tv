@@ -4,7 +4,17 @@
     "slug": "dehubtv",
     "owner": "dehubapp",
     "scheme": "dehubtv",
-    "version": "0.4.6",
+    "version": "0.4.8",
+    "runtimeVersion": "tv-0.4.8",
+    "updates": {
+      "enabled": true,
+      "url": "https://u.expo.dev/37df34cf-656d-40cb-a2b7-80a6dbd3dd97",
+      "requestHeaders": {
+        "expo-channel-name": "tv-production"
+      },
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
     "orientation": "landscape",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
@@ -19,7 +29,7 @@
     ],
     "android": {
       "package": "com.riftn.tv",
-      "versionCode": 10,
+      "versionCode": 12,
       "icon": "./assets/icon.png",
       "allowBackup": false,
       "permissions": [

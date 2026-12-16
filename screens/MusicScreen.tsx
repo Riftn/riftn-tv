@@ -23,7 +23,7 @@ import { colors, spacing, cardSize, OVERSCAN, STAGE_INSET, s } from '../config/t
 import type { RootStackParamList } from '../navigation/types';
 import { t } from '../lib/i18n';
 
-const SQ = cardSize.square.width;
+const SQ = cardSize.wide.width;
 const WIDE = cardSize.wide;
 
 /**
@@ -59,9 +59,10 @@ export function MusicScreen() {
     );
   }
 
-  const songCard = (item: FeedItem, index: number, api: { focusIndex: (i: number) => void; autoFocus?: boolean }) => (
+  const songCard = (item: FeedItem, index: number, api: { focusIndex: (i: number) => void; autoFocus?: boolean }, ranked = false) => (
     <PosterCard
       title={item.name || t('Untitled')}
+      tag={ranked ? String(index + 1).padStart(2, '0') : undefined}
       imageUrl={songCover(item, SQ) || undefined}
       fallback={<CoverArt />}
       durationSeconds={item.audioDuration}
@@ -76,6 +77,8 @@ export function MusicScreen() {
 
   const stationCard = (list: RadioStation[]) => (st: RadioStation, index: number, api: { focusIndex: (i: number) => void }) => (
     <ChannelCard
+      width={SQ}
+      height={SQ}
       channel={asChannel(st)}
       onPress={() => openStation(navigation, st, list)}
       onFocus={() => api.focusIndex(index)}
@@ -99,7 +102,7 @@ export function MusicScreen() {
           itemHeight={SQ}
           autoFocusFirst
           keyExtractor={(item, i) => String(item.tokenId ?? i)}
-          renderItem={songCard}
+          renderItem={(item, index, api) => songCard(item, index, api, true)}
         />
 
         <Rail
