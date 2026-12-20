@@ -512,15 +512,13 @@ export function PlayerScreen() {
             <View style={styles.buttons}>
               {!isLive && (
                 <ControlButton
-                  compact
                   icon="play-back"
-                  label={`-${SEEK_STEP_SECONDS}s`}
+                  label={t('Rewind {n} seconds', { n: SEEK_STEP_SECONDS })}
                   onPress={() => seekBy(-SEEK_STEP_SECONDS)}
                 />
               )}
               {hasQueue && (
                 <ControlButton
-                  compact
                   icon="play-skip-back"
                   label={audioOnly ? t('Previous station') : t('Previous channel')}
                   onPress={() => flipLive(-1)}
@@ -531,11 +529,9 @@ export function PlayerScreen() {
                 label={isPlaying ? t('Pause') : t('Play')}
                 onPress={togglePlay}
                 autoFocus
-                primary
               />
               {hasQueue && (
                 <ControlButton
-                  compact
                   icon="play-skip-forward"
                   label={audioOnly ? t('Next station') : t('Next channel')}
                   onPress={() => flipLive(1)}
@@ -543,9 +539,8 @@ export function PlayerScreen() {
               )}
               {!isLive && (
                 <ControlButton
-                  compact
                   icon="play-forward"
-                  label={`+${SEEK_STEP_SECONDS}s`}
+                  label={t('Fast forward {n} seconds', { n: SEEK_STEP_SECONDS })}
                   onPress={() => seekBy(SEEK_STEP_SECONDS)}
                 />
               )}
@@ -556,14 +551,12 @@ export function PlayerScreen() {
               {isSignedIn && tokenId !== undefined && (
                 <>
                   <ControlButton
-                    compact
                     icon={liked ? 'heart' : 'heart-outline'}
                     label={liked ? t('Liked') : t('Like')}
                     onPress={onLike}
                     busy={likePending}
                   />
                   <ControlButton
-                    compact
                     icon={saved ? 'bookmark' : 'bookmark-outline'}
                     label={saved ? t('Saved') : t('Save')}
                     onPress={onSave}
@@ -574,7 +567,6 @@ export function PlayerScreen() {
                       worse than no button. */}
                   {!!creatorAddress && (
                     <ControlButton
-                      compact
                       icon="cash-outline"
                       label={t('Tip')}
                       onPress={() => {
@@ -591,7 +583,6 @@ export function PlayerScreen() {
 
               {hasChat && (
                 <ControlButton
-                  compact
                   icon={chatOn ? 'chatbox-ellipses' : 'chatbox-ellipses-outline'}
                   label={chatOn ? t('Hide chat') : t('Show chat')}
                   onPress={() => {
@@ -605,7 +596,6 @@ export function PlayerScreen() {
                   public, and a television is mostly a signed-out device. */}
               {tokenId !== undefined && (
                 <ControlButton
-                  compact
                   icon={commentsOpen ? 'chatbubble' : 'chatbubble-outline'}
                   label={t('Comments')}
                   onPress={() => {
@@ -617,7 +607,6 @@ export function PlayerScreen() {
 
               {!!creatorAddress && (
                 <ControlButton
-                  compact
                   icon="person-outline"
                   label={creatorName ? t('More from {name}', { name: creatorName }) : t('Creator')}
                   onPress={() =>
@@ -656,25 +645,23 @@ function ControlButton({
   label,
   onPress,
   autoFocus,
-  primary,
   busy,
-  compact,
+  compact: showLabelOnFocus,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
   onPress: () => void;
   autoFocus?: boolean;
-  primary?: boolean;
   /** In flight. Dimmed but still focusable — a control that loses focus
    *  mid-press throws the ring somewhere else and the user loses their place. */
   busy?: boolean;
-  /** Icon only until focused, then the label slides in. Keeps the whole row
-   *  on screen on smaller panels and with long names ("More from …"). */
+  /** Keep the existing focus-only caption on Back. */
   compact?: boolean;
 }) {
   const focus = useFocusColors();
   return (
     <Focusable
+      accessibilityLabel={showLabelOnFocus ? undefined : label}
       onPress={onPress}
       autoFocus={autoFocus}
       scaleOnFocus={false}
@@ -685,17 +672,17 @@ function ControlButton({
         <View
           style={[
             styles.control,
-            primary && styles.controlPrimary,
+            !showLabelOnFocus && styles.iconButton,
             focused && { backgroundColor: focus.fill, borderColor: focus.fill },
             busy && styles.controlBusy,
           ]}
         >
           <Ionicons name={icon} size={s(21)} color={focused ? focus.onFill : colors.foreground} />
-          {(!compact || focused) && (
+          {showLabelOnFocus && focused && (
             <Txt
               variant="card"
               numberOfLines={1}
-              style={compact ? styles.compactLabel : undefined}
+              style={styles.compactLabel}
               color={focused ? focus.onFill : colors.foreground}
             >
               {label}
@@ -811,8 +798,9 @@ const styles = StyleSheet.create({
     borderWidth: s(2),
     borderColor: colors.border,
   },
-  controlPrimary: {
-    minWidth: s(140),
+  iconButton: {
+    width: s(52),
+    paddingHorizontal: 0,
     justifyContent: 'center',
   },
   controlBusy: {

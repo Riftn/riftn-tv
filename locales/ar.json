@@ -103,6 +103,8 @@
   "Open Riftn on your phone and go to": "افتح Riftn على هاتفك وانتقل إلى",
   "Open {host} or the Riftn app, go to Settings → Active sessions, and sign this television out remotely. It shows up there as “Riftn TV”.": "افتح {host} أو تطبيق Riftn، وانتقل إلى الإعدادات ← الجلسات النشطة، وسجّل خروج هذا التلفاز عن بُعد. يظهر هناك باسم «Riftn TV».",
   "Or visit {host}/link · code expires in {n}s": "أو زر {host}/link · ينتهي الرمز خلال {n} ث",
+  "Rewind {n} seconds": "الرجوع {n} ثوانٍ",
+  "Fast forward {n} seconds": "التقديم {n} ثوانٍ",
   "Pause": "إيقاف مؤقت",
   "Pick a side on your phone to get matched": "اختر جانبًا على هاتفك لتتم مطابقتك",
   "Play": "تشغيل",

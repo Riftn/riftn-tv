@@ -25,6 +25,7 @@ export interface FocusableProps {
   ring?: boolean;
   borderRadius?: number;
   disabled?: boolean;
+  accessibilityLabel?: string;
   testID?: string;
 }
 
@@ -57,6 +58,7 @@ export function Focusable({
   ring = true,
   borderRadius = radius.md,
   disabled,
+  accessibilityLabel,
   testID,
 }: FocusableProps) {
   const [focused, setFocused] = useState(false);
@@ -95,6 +97,8 @@ export function Focusable({
   return (
     <Pressable
       testID={testID}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole={accessibilityLabel ? 'button' : undefined}
       focusable={!disabled}
       disabled={disabled}
       onPress={onPress}

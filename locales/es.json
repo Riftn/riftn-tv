@@ -103,6 +103,8 @@
   "Open Riftn on your phone and go to": "Abre Riftn en tu móvil y ve a",
   "Open {host} or the Riftn app, go to Settings → Active sessions, and sign this television out remotely. It shows up there as “Riftn TV”.": "Abre {host} o la app de Riftn, ve a Ajustes → Sesiones activas y cierra la sesión de esta televisión a distancia. Aparece como «Riftn TV».",
   "Or visit {host}/link · code expires in {n}s": "O visita {host}/link · el código caduca en {n} s",
+  "Rewind {n} seconds": "Retroceder {n} segundos",
+  "Fast forward {n} seconds": "Avanzar {n} segundos",
   "Pause": "Pausa",
   "Pick a side on your phone to get matched": "Elige un bando en tu móvil para emparejarte",
   "Play": "Reproducir",
