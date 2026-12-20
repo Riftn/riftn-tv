@@ -62,7 +62,7 @@ export function PosterCard({
   const surface = useSurface();
 
   return (
-    <Focusable onPress={onPress} onFocus={onFocus} autoFocus={autoFocus} borderRadius={radius.md}>
+    <Focusable fullWidthTile onPress={onPress} onFocus={onFocus} autoFocus={autoFocus} borderRadius={radius.md}>
       {(focused) => (
         <View style={{ width }}>
           <View style={[styles.art, { width, height, borderRadius: surface.corner(radius.md) }, surface.rim]}>

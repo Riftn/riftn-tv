@@ -43,7 +43,7 @@ export function ChannelCard({
   // the initials instead of leaving an empty plate.
   const [logoFailed, setLogoFailed] = useState(false);
   return (
-    <Focusable onPress={onPress} onFocus={onFocus} autoFocus={autoFocus} borderRadius={radius.md}>
+    <Focusable fullWidthTile onPress={onPress} onFocus={onFocus} autoFocus={autoFocus} borderRadius={radius.md}>
       {(focused) => (
         <View style={{ width }}>
           <View style={[styles.plate, { width, height, borderRadius: surface.corner(radius.md) }]}>

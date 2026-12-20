@@ -23,6 +23,8 @@ export interface FocusableProps {
   scale?: number;
   /** Draw the white focus edge. Off when the child paints its own. */
   ring?: boolean;
+  /** The child already occupies the full width of its grid or rail cell. */
+  fullWidthTile?: boolean;
   borderRadius?: number;
   disabled?: boolean;
   testID?: string;
@@ -55,6 +57,7 @@ export function Focusable({
   scaleOnFocus = true,
   scale = FOCUS_SCALE,
   ring = true,
+  fullWidthTile = false,
   borderRadius = radius.md,
   disabled,
   testID,
@@ -106,10 +109,11 @@ export function Focusable({
       <Animated.View
         style={[
           styles.inner,
+          fullWidthTile && styles.tile,
           { borderRadius: corner },
           scaleStyle,
           ring && focused
-            ? [styles.ring, { borderRadius: corner ? corner + s(2) : 0, borderColor: focusColors.ring }]
+            ? [styles.ring, { borderRadius: corner ? corner + ringWidth : 0, borderColor: focusColors.ring }]
             : styles.ringIdle,
         ]}
       >
@@ -119,12 +123,18 @@ export function Focusable({
   );
 }
 
+const ringWidth = s(2);
+
 const styles = StyleSheet.create({
+  // Reserve the border outside the cell on both sides, even while idle.
+  tile: {
+    marginHorizontal: -ringWidth,
+  },
   inner: {
     overflow: 'visible',
   },
   ring: {
-    borderWidth: s(2),
+    borderWidth: ringWidth,
     borderColor: colors.borderFocused,
     // A focused tile has to lift off the rail, not just outline. On Android
     // this is the only shadow property that does anything.
@@ -135,7 +145,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: s(6) },
   },
   ringIdle: {
-    borderWidth: s(2),
+    borderWidth: ringWidth,
     // Transparent rather than absent: a border that only appears on focus
     // changes the element's size by twice its width and nudges every tile in
     // the row sideways.

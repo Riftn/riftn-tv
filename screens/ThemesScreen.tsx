@@ -83,7 +83,7 @@ function ThemeTile({
   onPress: () => void;
 }) {
   return (
-    <Focusable onPress={onPress} autoFocus={autoFocus} borderRadius={radius.lg}>
+    <Focusable fullWidthTile onPress={onPress} autoFocus={autoFocus} borderRadius={radius.lg}>
       <View style={[styles.tile, { width, height, backgroundColor: theme.page }]}>
         {theme.backdrop ? (
           <Image source={theme.backdrop} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory" />
