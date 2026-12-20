@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { MusicThumbnail } from '../components/MusicThumbnail';
 import {
   useNavigation,
   useRoute,
@@ -139,6 +140,7 @@ export function CreatorScreen() {
           />
         )}
       />
+      <MusicThumbnail />
     </View>
   );
 }

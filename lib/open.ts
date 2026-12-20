@@ -207,6 +207,7 @@ export function openSong(navigation: Nav, item: FeedItem) {
   navigation.navigate('Player', {
     kind: 'video',
     audioOnly: true,
+    music: true,
     title: postTitle(item, t('Untitled')),
     subtitle: `${creatorName(item)}  ·  ${listensLabel(item.listens)}`,
     sources: [cdnPath(item.audioUrl)],
@@ -226,6 +227,7 @@ function stationEntry(station: RadioStation): QueueEntry | null {
   return {
     kind: 'channel',
     audioOnly: true,
+    music: true,
     title: station.name.trim(),
     subtitle: [station.country, t('Radio')].filter(Boolean).join('  ·  '),
     sources: [url],

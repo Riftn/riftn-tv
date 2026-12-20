@@ -18,6 +18,8 @@ export interface PlayerParams {
   poster?: string;
   /** Sound only (a Stage replay): the poster stays on screen while it plays. */
   audioOnly?: boolean;
+  /** Songs, mixes and radio can keep playing in Browse. */
+  music?: boolean;
   /** Set for IPTV only — a failure here is reported back so the curated table
    *  can drop the channel. */
   channelId?: string;

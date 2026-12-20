@@ -1,5 +1,6 @@
 import React from 'react';
 import { NavigationContainer, DarkTheme, type Theme } from '@react-navigation/native';
+import { musicPlayback } from '../lib/musicPlayback';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { BrowseScreen } from '../screens/BrowseScreen';
 import { PlayerScreen } from '../screens/PlayerScreen';
@@ -24,6 +25,7 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
  * the home screen has lost their place entirely.
  */
 export function RootNavigator() {
+  React.useEffect(() => musicPlayback.stop, []);
   const { theme } = useTvTheme();
   const navTheme = React.useMemo<Theme>(
     () => ({
@@ -40,7 +42,16 @@ export function RootNavigator() {
     [theme.page],
   );
   return (
-    <NavigationContainer theme={navTheme}>
+    <NavigationContainer
+      theme={navTheme}
+      onStateChange={(state) => {
+        const route = state?.routes[state.index];
+        const mini = musicPlayback.snapshot();
+        if (!route || !mini || route.name === 'Browse' || route.name === 'Creator') return;
+        if (route.name === 'Player' && route.params === mini.params) return;
+        musicPlayback.stop();
+      }}
+    >
       <Stack.Navigator
         screenOptions={{
           headerShown: false,

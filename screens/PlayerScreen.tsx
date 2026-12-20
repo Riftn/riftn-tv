@@ -9,7 +9,8 @@ import {
 import { StackActions } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
-import { useVideoPlayer, VideoView } from 'expo-video';
+import { musicPlayback } from '../lib/musicPlayback';
+import { useVideoPlayer, VideoView, type VideoPlayer } from 'expo-video';
 import { useEvent } from 'expo';
 import { useKeepAwake } from 'expo-keep-awake';
 import { Ionicons } from '@expo/vector-icons';
@@ -34,7 +35,7 @@ import { resumePosition, saveResumePoint } from '../lib/resume';
 import { useTranslatedTitle } from '../lib/translateTitle';
 import { queryClient } from '../config/queryClient';
 import { colors, radius, spacing, OVERSCAN, s } from '../config/theme';
-import type { RootStackParamList } from '../navigation/types';
+import type { PlayerParams, RootStackParamList } from '../navigation/types';
 import { t } from '../lib/i18n';
 
 const CONTROLS_TIMEOUT_MS = 4_000;
@@ -67,6 +68,41 @@ const SIDE_INSET = COMMENTS_PANEL_WIDTH + OVERSCAN.x + spacing.md;
  * thing keeping the curated table honest.
  */
 export function PlayerScreen() {
+  const { params } = useRoute<RouteProp<RootStackParamList, 'Player'>>();
+  return params.music ? <MusicPlayer /> : <StandardPlayer />;
+}
+
+function StandardPlayer() {
+  const { params } = useRoute<RouteProp<RootStackParamList, 'Player'>>();
+  const [sourceIndex, setSourceIndex] = useState(0);
+  const player = useVideoPlayer(params.sources[sourceIndex] ?? null, (p) => {
+    p.loop = false;
+    p.timeUpdateEventInterval = 1;
+    p.play();
+  });
+  const retry = useCallback(() => setSourceIndex((i) => i + 1), []);
+  return <Playback player={player} sourceIndex={sourceIndex} retry={retry} />;
+}
+
+function MusicPlayer() {
+  const { params } = useRoute<RouteProp<RootStackParamList, 'Player'>>();
+  const [session, setSession] = useState<ReturnType<typeof musicPlayback.open>>();
+  useEffect(() => {
+    const current = musicPlayback.open(params);
+    setSession(current);
+    return current.close;
+  }, [params]);
+
+  return session ? <Playback {...session} /> : null;
+}
+
+function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
+  player: VideoPlayer;
+  restored?: boolean;
+  minimize?: (params: PlayerParams) => void;
+  sourceIndex?: number;
+  retry?: () => void;
+}) {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const route = useRoute<RouteProp<RootStackParamList, 'Player'>>();
   const {
@@ -167,7 +203,6 @@ export function PlayerScreen() {
   // film interrupted by a dimming TV is a bug report every time.
   useKeepAwake();
 
-  const [sourceIndex, setSourceIndex] = useState(0);
   const [exhausted, setExhausted] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
   const [commentsOpen, setCommentsOpen] = useState(false);
@@ -178,14 +213,6 @@ export function PlayerScreen() {
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const isLive = kind === 'live' || kind === 'channel';
-  const currentSource = sources[sourceIndex];
-
-  const player = useVideoPlayer(currentSource ?? null, (p) => {
-    p.loop = false;
-    p.timeUpdateEventInterval = 1;
-    p.play();
-  });
-
   const { status, error } = useEvent(player, 'statusChange', {
     status: player.status,
     error: undefined,
@@ -204,7 +231,7 @@ export function PlayerScreen() {
   // stall or a source retry, and seeking on those would drag the viewer back
   // to where they came in every time the network hiccuped.
   const resumeTarget = useRef(isLive ? 0 : resumePosition(tokenId));
-  const hasResumed = useRef(false);
+  const hasResumed = useRef(!!restored);
   const [resumedFrom, setResumedFrom] = useState<number | null>(null);
 
   useEffect(() => {
@@ -235,8 +262,8 @@ export function PlayerScreen() {
   }, [currentTime, isLive, tokenId, route.params, player]);
 
   // Leaving mid-video is the common case — the Back button, not the credits —
-  // so the final position is written on the way out as well.
-  useEffect(() => {
+  // so save in layout cleanup before the parent releases the player.
+  React.useLayoutEffect(() => {
     return () => {
       if (isLive || tokenId === undefined) return;
       const position = player.currentTime;
@@ -282,13 +309,13 @@ export function PlayerScreen() {
 
   useEffect(() => {
     if (status !== 'error' && !stalled) return;
-    if (sourceIndex + 1 < sources.length) {
-      setSourceIndex((i) => i + 1);
+    if (retry && sourceIndex + 1 < sources.length) {
+      retry();
       return;
     }
     setExhausted(true);
     if (channelId) void reportBrokenChannel(channelId);
-  }, [status, stalled, sourceIndex, sources.length, channelId]);
+  }, [status, stalled, sourceIndex, sources.length, channelId, retry]);
 
   // In a row of channels or stations, a dead one moves on to the next by
   // itself after the message has been read, like flicking past static.
@@ -547,6 +574,17 @@ export function PlayerScreen() {
                   icon="play-forward"
                   label={`+${SEEK_STEP_SECONDS}s`}
                   onPress={() => seekBy(SEEK_STEP_SECONDS)}
+                />
+              )}
+              {minimize && (
+                <ControlButton
+                  compact
+                  icon="contract-outline"
+                  label={t('Minimize')}
+                  onPress={() => {
+                    minimize({ ...route.params, isLiked: liked, isSaved: saved });
+                    navigation.goBack();
+                  }}
                 />
               )}
               {/* Engagement is offered only when there is something to engage

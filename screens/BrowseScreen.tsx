@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, Platform, StyleSheet, ToastAndroid, View } from 'react-native';
+import { MusicThumbnail } from '../components/MusicThumbnail';
 import { SideNav, type NavKey } from '../components/SideNav';
 import { ThemeBackdrop } from '../components/ThemeBackdrop';
 import { NAV_RAIL_WIDTH } from '../config/theme';
@@ -78,6 +79,7 @@ export function BrowseScreen() {
         {section === 'themes' && <ThemesScreen key="themes" />}
         {section === 'account' && <AccountScreen key="account" />}
       </View>
+      <MusicThumbnail />
     </View>
   );
 }
