@@ -27,7 +27,9 @@ import { t } from '../lib/i18n';
 export function CommentsPanel({
   tokenId,
   visible,
+  children,
 }: {
+  children?: React.ReactNode;
   tokenId: string | number;
   visible: boolean;
 }) {
@@ -68,6 +70,7 @@ export function CommentsPanel({
 
   return (
     <View style={styles.panel}>
+      {children}
       <Txt variant="rail" color={colors.neutrals[300]} style={styles.heading}>{t('Comments')}{comments.length ? ` · ${comments.length}` : ''}
       </Txt>
 

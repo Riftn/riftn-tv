@@ -5,12 +5,14 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useQuery } from '@tanstack/react-query';
 import { Txt } from './Txt';
-import { getChat, getChatHistory, type ChatLine } from '../services/liveChat.service';
+import { getChat, getChatHistory, replayLinesAt, type ChatLine } from '../services/liveChat.service';
 import { colors, spacing, OVERSCAN, s } from '../config/theme';
 import { t } from '../lib/i18n';
 
 /** Lines on screen. More than this and the column climbs over the picture. */
 const VISIBLE_LINES = 7;
+// Leave space for the composer and scrollable comments below the replay.
+const REPLAY_LINES = 2;
 const POLL_MS = 3_000;
 
 /**
@@ -56,9 +58,7 @@ export function LiveChatOverlay({
 
   const lines = useMemo<ChatLine[]>(() => {
     if (!isReplay) return (live.data ?? []).slice(-VISIBLE_LINES);
-    const now = (replayStartedAt ?? 0) + (positionSeconds ?? 0) * 1000;
-    const shown = (history.data ?? []).filter((l) => l.at <= now);
-    return shown.slice(-VISIBLE_LINES);
+    return replayLinesAt(history.data ?? [], replayStartedAt, positionSeconds ?? 0).slice(-REPLAY_LINES);
   }, [isReplay, live.data, history.data, replayStartedAt, positionSeconds]);
 
   if (!visible) return null;
@@ -66,13 +66,15 @@ export function LiveChatOverlay({
   const loading = isReplay ? history.isLoading : live.isLoading;
 
   return (
-    <View style={[styles.column, raised && styles.columnRaised]} pointerEvents="none">
-      <LinearGradient
-        colors={['rgba(1,3,5,0)', 'rgba(1,3,5,0.72)']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0, y: 0.35 }}
-        style={styles.scrim}
-      />
+    <View style={isReplay ? styles.replay : [styles.column, raised && styles.columnRaised]} pointerEvents="none">
+      {!isReplay && (
+        <LinearGradient
+          colors={['rgba(1,3,5,0)', 'rgba(1,3,5,0.72)']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0, y: 0.35 }}
+          style={styles.scrim}
+        />
+      )}
       <Txt variant="meta" color={colors.neutrals[300]} style={styles.heading}>
         {isReplay ? t('Chat replay') : t('Live chat')}
       </Txt>
@@ -93,7 +95,7 @@ export function LiveChatOverlay({
                 {line.name}
                 {line.tier ? `  ·  ${line.tier}` : ''}
               </Txt>
-              <Txt variant="card" numberOfLines={3}>
+              <Txt variant="card" numberOfLines={isReplay ? 1 : 3}>
                 {line.text}
               </Txt>
             </View>
@@ -112,6 +114,10 @@ const avatarStyle = {
 } as const;
 
 const styles = StyleSheet.create({
+  replay: {
+    gap: spacing.sm,
+    marginBottom: spacing.md,
+  },
   column: {
     position: 'absolute',
     right: OVERSCAN.x,
