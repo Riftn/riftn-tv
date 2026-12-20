@@ -146,6 +146,7 @@ export const radius = {
 export const type = {
   hero: { fontSize: s(42), lineHeight: s(50), fontFamily: 'Manrope_700Bold' },
   title: { fontSize: s(28), lineHeight: s(36), fontFamily: 'Manrope_600SemiBold' },
+  rowHeading: { fontSize: s(24), lineHeight: s(31), fontFamily: 'Manrope_600SemiBold' },
   rail: { fontSize: s(21), lineHeight: s(27), fontFamily: 'Manrope_600SemiBold' },
   card: { fontSize: s(16), lineHeight: s(21), fontFamily: 'Manrope_500Medium' },
   body: { fontSize: s(17), lineHeight: s(25), fontFamily: 'Manrope_400Regular' },

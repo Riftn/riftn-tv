@@ -22,6 +22,7 @@ import { getChannelsByCountry } from '../services/liveTv.service';
 import { cdnPath, posterUrl, liveThumbnail } from '../lib/media';
 import { openFeedItem, openStream, openChannel, openReplay, openShorts } from '../lib/open';
 import { timeAgo, duration } from '../lib/format';
+import { homeRows } from '../lib/homeRows';
 import { useResumeShelf } from '../lib/useResumeShelf';
 import { useAuth } from '../contexts/AuthContext';
 import { colors, spacing, cardSize, OVERSCAN } from '../config/theme';
@@ -108,16 +109,15 @@ export function HomeScreen() {
     () => (trending.data?.result ?? []).filter(isPlayableOnTv),
     [trending.data],
   );
-  const freshItems = useMemo(
-    () => (fresh.data?.result ?? []).filter(isPlayableOnTv),
-    [fresh.data],
+  const { freshItems, followingItems } = useMemo(
+    () => homeRows(
+      (fresh.data?.result ?? []).filter(isPlayableOnTv),
+      isSignedIn ? (following.data?.result ?? []).filter(isPlayableOnTv) : [],
+    ),
+    [fresh.data, following.data, isSignedIn],
   );
   const clipItems = useMemo(() => (clips.data?.result ?? []).filter(isPlayableOnTv), [clips.data]);
   const savedItems = useMemo(() => (saved.data ?? []).filter(isPlayableOnTv), [saved.data]);
-  const followingItems = useMemo(
-    () => (following.data?.result ?? []).filter(isPlayableOnTv),
-    [following.data],
-  );
 
   const featured: FeedItem | undefined = trendingItems[0] ?? freshItems[0];
   const liveNow = streams.data?.live ?? [];
@@ -268,7 +268,7 @@ export function HomeScreen() {
           data={followingItems}
           itemWidth={POSTER_WIDTH}
           itemHeight={cardSize.wide.height}
-          keyExtractor={(item, i) => String(item.tokenId ?? i)}
+          keyExtractor={(item, i) => String(item.tokenId ?? `index:${i}`)}
           renderItem={(item, index, api) => (
             <PosterCard
               title={item.name || t('Untitled')}
@@ -313,7 +313,7 @@ export function HomeScreen() {
           data={freshItems}
           itemWidth={POSTER_WIDTH}
           itemHeight={cardSize.wide.height}
-          keyExtractor={(item, i) => String(item.tokenId ?? i)}
+          keyExtractor={(item, i) => String(item.tokenId ?? `index:${i}`)}
           renderItem={(item, index, api) => (
             <PosterCard
               title={item.name || t('Untitled')}

@@ -76,7 +76,7 @@ export function Rail<T>({
   return (
     <View style={styles.wrapper}>
       <View style={styles.header}>
-        <Txt variant="rail">{title}</Txt>
+        <Txt variant="rowHeading" style={styles.title}>{title}</Txt>
         {!!subtitle && (
           <Txt variant="meta" color={colors.mutedForeground} style={styles.subtitle}>
             {subtitle}
@@ -131,6 +131,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: STAGE_INSET,
     marginBottom: spacing.xs,
   },
+  title: { flexShrink: 1 },
   subtitle: {
     marginBottom: s(2),
   },
