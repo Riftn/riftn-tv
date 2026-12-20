@@ -31,6 +31,7 @@ import { useFocusColors } from '../lib/useFocusColors';
 import { openCreator, streamParams } from '../lib/open';
 import { getStreamBuckets } from '../services/live.service';
 import { resumePosition, saveResumePoint } from '../lib/resume';
+import { useSaveResumeOnExit } from '../lib/useSaveResumeOnExit';
 import { useTranslatedTitle } from '../lib/translateTitle';
 import { queryClient } from '../config/queryClient';
 import { colors, radius, spacing, OVERSCAN, s } from '../config/theme';
@@ -234,21 +235,7 @@ export function PlayerScreen() {
     });
   }, [currentTime, isLive, tokenId, route.params, player]);
 
-  // Leaving mid-video is the common case — the Back button, not the credits —
-  // so the final position is written on the way out as well.
-  useEffect(() => {
-    return () => {
-      if (isLive || tokenId === undefined) return;
-      const position = player.currentTime;
-      if (!Number.isFinite(position)) return;
-      saveResumePoint({
-        id: tokenId,
-        params: route.params,
-        position,
-        duration: player.duration || route.params.durationSeconds || 0,
-      });
-    };
-  }, [isLive, tokenId, route.params, player]);
+  useSaveResumeOnExit(player, route.params);
 
   const showControls = useCallback(() => {
     setControlsVisible(true);
