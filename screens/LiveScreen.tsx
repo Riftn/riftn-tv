@@ -104,7 +104,7 @@ export function LiveScreen() {
                 views={stream.totalViews ?? resolveViewCount(item)}
                 width={cellWidth}
                 height={cellHeight}
-                onPress={() => openReplay(navigation, tile.replay)}
+                onPress={() => openReplay(navigation, tile.replay, replay)}
                 autoFocus={autoFocus}
               />
             );

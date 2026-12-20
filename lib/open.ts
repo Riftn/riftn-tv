@@ -25,11 +25,15 @@ type Nav = NavigationProp<RootStackParamList>;
 
 export { listensLabel, viewsLabel };
 
-export function openFeedItem(navigation: Nav, item: FeedItem) {
-  const sources = playbackSources(item);
-  if (!sources.length) return;
+export function openFeedItem(navigation: Nav, item: FeedItem, list: FeedItem[]) {
+  openInQueue(navigation, list, item, videoEntry);
+}
 
-  navigation.navigate('Player', {
+function videoEntry(item: FeedItem): QueueEntry | null {
+  const sources = playbackSources(item);
+  if (!sources.length) return null;
+
+  return {
     kind: 'video',
     title: item.name || t('Untitled'),
     subtitle: `${creatorName(item)}  ·  ${viewsLabel(resolveViewCount(item))}`,
@@ -41,7 +45,7 @@ export function openFeedItem(navigation: Nav, item: FeedItem) {
     isSaved: item.isSaved,
     creatorAddress: item.minter ?? item.minterUser?.address,
     creatorName: creatorName(item),
-  });
+  };
 }
 
 export function openCreator(
@@ -93,9 +97,14 @@ export function streamParams(stream: LiveStream): PlayerParams | null {
 }
 
 /** A finished live plays like any other video: the recording is an MP4. */
-export function openReplay(navigation: Nav, replay: LiveReplay) {
+export function openReplay(navigation: Nav, replay: LiveReplay, list: LiveReplay[]) {
+  openInQueue(navigation, list, replay, replayEntry);
+}
+
+function replayEntry(replay: LiveReplay): QueueEntry | null {
+  if (!replay.url) return null;
   const { item, stream } = replay;
-  navigation.navigate('Player', {
+  return {
     kind: 'video',
     title: postTitle(item, stream.title || t('Live replay')),
     subtitle: `${creatorName(item)}  ·  ${t('Live replay')}`,
@@ -109,7 +118,7 @@ export function openReplay(navigation: Nav, replay: LiveReplay) {
     isSaved: item.isSaved,
     creatorAddress: item.minter ?? item.minterUser?.address,
     creatorName: creatorName(item),
-  });
+  };
 }
 
 function channelEntry(channel: TVChannel): QueueEntry | null {
@@ -129,14 +138,32 @@ function openInQueue<T>(navigation: Nav, list: T[] | undefined, picked: T, toEnt
   const entry = toEntry(picked);
   if (!entry) return;
   const queue: QueueEntry[] = [];
-  let queueIndex = 0;
+  let queueIndex = -1;
   for (const item of list ?? [picked]) {
     const e = item === picked ? entry : toEntry(item);
     if (!e) continue;
     if (item === picked) queueIndex = queue.length;
     queue.push(e);
   }
-  navigation.navigate('Player', queue.length > 1 ? { ...entry, queue, queueIndex } : entry);
+  navigation.navigate('Player', queueIndex >= 0 && queue.length > 1 ? { ...entry, queue, queueIndex } : entry);
+}
+
+/** Both remote shortcuts and the player buttons cycle within the loaded row. */
+export function stepQueue(queue: QueueEntry[], index: number, delta: -1 | 1): PlayerParams | null {
+  if (queue.length < 2 || !queue[index]) return null;
+  const queueIndex = (index + delta + queue.length) % queue.length;
+  return { ...queue[queueIndex], queue, queueIndex };
+}
+
+/** Rebuild the video queue from the current Continue watching shelf. */
+export function openResume(navigation: Nav, picked: PlayerParams, list: PlayerParams[]) {
+  if (picked.audioOnly || picked.kind !== 'video') {
+    navigation.navigate('Player', picked);
+    return;
+  }
+  openInQueue(navigation, list, picked, (item) =>
+    item.kind === 'video' && !item.audioOnly && item.sources.length ? item : null,
+  );
 }
 
 /** A Live TV channel. Pass the row it came from to get Previous / Next. */
