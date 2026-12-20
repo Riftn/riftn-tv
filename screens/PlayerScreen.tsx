@@ -629,7 +629,7 @@ export function PlayerScreen() {
                 />
               )}
 
-              <ControlButton compact icon="close" label={t('Back')} onPress={() => navigation.goBack()} />
+              <ControlButton icon="arrow-back-outline" label={t('Back')} onPress={() => navigation.goBack()} />
             </View>
           </View>
         </>
