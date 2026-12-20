@@ -143,7 +143,9 @@ export function playbackSources(
   if (!item) return [];
   const key = item.hlsUrl?.trim();
   const hls = key && /\.m3u8(?:[?#]|$)/i.test(key) ? cdnPath(key) : '';
-  const mp4 = item.videoUrl ? cdnPath(item.videoUrl) : videoUrl(item.tokenId);
+  // The first posts used stream routes or extensionless keys for the same MP4.
+  const path = item.videoUrl?.trim().replace(/^\/*(?:streams\/video|videos)\/(\d+)$/, 'videos/$1.mp4');
+  const mp4 = path ? cdnPath(path) : videoUrl(item.tokenId);
   return [hls, mp4].filter((u, i, all): u is string => !!u && all.indexOf(u) === i);
 }
 

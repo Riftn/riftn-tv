@@ -31,6 +31,7 @@ import { useFocusColors } from '../lib/useFocusColors';
 import { openCreator, streamParams } from '../lib/open';
 import { getStreamBuckets } from '../services/live.service';
 import { resumePosition, saveResumePoint } from '../lib/resume';
+import { leavePlayer, handlePlayerBack } from '../lib/playerBack';
 import { useSaveResumeOnExit } from '../lib/useSaveResumeOnExit';
 import { useTranslatedTitle } from '../lib/translateTitle';
 import { queryClient } from '../config/queryClient';
@@ -336,23 +337,14 @@ export function PlayerScreen() {
 
   // The remote's Back button arrives as Android hardware back.
   useEffect(() => {
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      // The comments panel takes the first Back, before the chrome does —
-      // otherwise reading them and pressing Back exits the video entirely.
-      if (commentsOpen) {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () =>
+      handlePlayerBack(navigation, { exhausted, commentsOpen, tipping }, () => {
         setCommentsOpen(false);
         showControls();
-        return true;
-      }
-      if (tipping) return false; // the tip sheet handles its own Back
-      // One Back leaves the video, chrome or not. Asking for a second press
-      // read as "Back is broken", and the second press then landed on Home
-      // and closed the whole app.
-      if (navigation.canGoBack()) navigation.goBack();
-      return true;
-    });
+      }),
+    );
     return () => sub.remove();
-  }, [commentsOpen, tipping, navigation, showControls]);
+  }, [exhausted, commentsOpen, tipping, navigation, showControls]);
 
   const total = player.duration || route.params.durationSeconds || 0;
   const progress = useMemo(() => {
@@ -372,7 +364,7 @@ export function PlayerScreen() {
               ? t('{title} is offline or has moved. It has been reported so the channel list can be updated.', { title })
               : `${t('{title} could not be loaded.', { title })} ${error?.message ?? ''}`.trim()
           }
-          onRetry={() => navigation.goBack()}
+          onRetry={() => leavePlayer(navigation)}
         />
       </View>
     );
