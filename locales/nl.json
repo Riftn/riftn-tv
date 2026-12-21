@@ -116,6 +116,8 @@
   "Open Riftn on your phone and go to": "Open Riftn op je telefoon en ga naar",
   "Open {host} or the Riftn app, go to Settings → Active sessions, and sign this television out remotely. It shows up there as “Riftn TV”.": "Open {host} of de Riftn-app, ga naar Instellingen → Actieve sessies en log deze televisie op afstand uit. Hij staat daar als ‘Riftn TV’.",
   "Or visit {host}/link · code expires in {n}s": "Of ga naar {host}/link · code verloopt over {n} s",
+  "Rewind {n} seconds": "{n} seconden terugspoelen",
+  "Fast forward {n} seconds": "{n} seconden vooruitspoelen",
   "Pause": "Pauze",
   "Pick a side on your phone to get matched": "Kies een kant op je telefoon om gekoppeld te worden",
   "Play": "Afspelen",

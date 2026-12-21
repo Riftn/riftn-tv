@@ -518,15 +518,13 @@ export function PlayerScreen() {
             <View style={[styles.buttons, song && styles.songButtons]}>
               {!isLive && (
                 <ControlButton
-                  compact
                   icon="play-back"
-                  label={`-${SEEK_STEP_SECONDS}s`}
+                  label={t('Rewind {n} seconds', { n: SEEK_STEP_SECONDS })}
                   onPress={() => seekBy(-SEEK_STEP_SECONDS)}
                 />
               )}
               {hasQueue && (
                 <ControlButton
-                  compact
                   icon="play-skip-back"
                   label={audioOnly ? t('Previous station') : t('Previous channel')}
                   onPress={() => flipLive(-1)}
@@ -537,11 +535,9 @@ export function PlayerScreen() {
                 label={isPlaying ? t('Pause') : t('Play')}
                 onPress={togglePlay}
                 autoFocus
-                primary
               />
               {hasQueue && (
                 <ControlButton
-                  compact
                   icon="play-skip-forward"
                   label={audioOnly ? t('Next station') : t('Next channel')}
                   onPress={() => flipLive(1)}
@@ -549,15 +545,13 @@ export function PlayerScreen() {
               )}
               {!isLive && (
                 <ControlButton
-                  compact
                   icon="play-forward"
-                  label={`+${SEEK_STEP_SECONDS}s`}
+                  label={t('Fast forward {n} seconds', { n: SEEK_STEP_SECONDS })}
                   onPress={() => seekBy(SEEK_STEP_SECONDS)}
                 />
               )}
               {song && !!lyrics?.length && (
                 <ControlButton
-                  compact
                   icon={showLyrics ? 'mic' : 'mic-outline'}
                   label={showLyrics ? t('Hide lyrics') : t('Lyrics')}
                   onPress={() => { setShowLyrics(value => !value); showControls(); }}
@@ -570,14 +564,12 @@ export function PlayerScreen() {
               {isSignedIn && tokenId !== undefined && (
                 <>
                   <ControlButton
-                    compact
                     icon={liked ? 'heart' : 'heart-outline'}
                     label={liked ? t('Liked') : t('Like')}
                     onPress={onLike}
                     busy={likePending}
                   />
                   <ControlButton
-                    compact
                     icon={saved ? 'bookmark' : 'bookmark-outline'}
                     label={saved ? t('Saved') : t('Save')}
                     onPress={onSave}
@@ -588,8 +580,7 @@ export function PlayerScreen() {
                       worse than no button. */}
                   {!!creatorAddress && (
                     <ControlButton
-                      compact
-                      icon="cash-outline"
+                      icon="diamond-outline"
                       label={t('Tip')}
                       onPress={() => {
                         // Pin the chrome open — the sheet is what the user is
@@ -605,7 +596,6 @@ export function PlayerScreen() {
 
               {hasChat && (
                 <ControlButton
-                  compact
                   icon={chatOn ? 'chatbox-ellipses' : 'chatbox-ellipses-outline'}
                   label={chatOn ? t('Hide chat') : t('Show chat')}
                   onPress={() => {
@@ -619,7 +609,6 @@ export function PlayerScreen() {
                   public, and a television is mostly a signed-out device. */}
               {tokenId !== undefined && (
                 <ControlButton
-                  compact
                   icon={commentsOpen ? 'chatbubble' : 'chatbubble-outline'}
                   label={t('Comments')}
                   onPress={() => {
@@ -631,7 +620,6 @@ export function PlayerScreen() {
 
               {!!creatorAddress && (
                 <ControlButton
-                  compact
                   icon="person-outline"
                   label={creatorName ? t('More from {name}', { name: creatorName }) : t('Creator')}
                   onPress={() =>
@@ -643,7 +631,7 @@ export function PlayerScreen() {
                 />
               )}
 
-              <ControlButton compact icon="close" label={t('Back')} onPress={() => navigation.goBack()} />
+              <ControlButton icon="arrow-back-outline" label={t('Back')} onPress={() => leavePlayer(navigation)} />
             </View>
           </View>
         </>
@@ -670,25 +658,20 @@ function ControlButton({
   label,
   onPress,
   autoFocus,
-  primary,
   busy,
-  compact,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
   onPress: () => void;
   autoFocus?: boolean;
-  primary?: boolean;
   /** In flight. Dimmed but still focusable — a control that loses focus
    *  mid-press throws the ring somewhere else and the user loses their place. */
   busy?: boolean;
-  /** Icon only until focused, then the label slides in. Keeps the whole row
-   *  on screen on smaller panels and with long names ("More from …"). */
-  compact?: boolean;
 }) {
   const focus = useFocusColors();
   return (
     <Focusable
+      accessibilityLabel={label}
       onPress={onPress}
       autoFocus={autoFocus}
       scaleOnFocus={false}
@@ -699,22 +682,11 @@ function ControlButton({
         <View
           style={[
             styles.control,
-            primary && styles.controlPrimary,
             focused && { backgroundColor: focus.fill, borderColor: focus.fill },
             busy && styles.controlBusy,
           ]}
         >
           <Ionicons name={icon} size={s(21)} color={focused ? focus.onFill : colors.foreground} />
-          {(!compact || focused) && (
-            <Txt
-              variant="card"
-              numberOfLines={1}
-              style={compact ? styles.compactLabel : undefined}
-              color={focused ? focus.onFill : colors.foreground}
-            >
-              {label}
-            </Txt>
-          )}
         </View>
       )}
     </Focusable>
@@ -812,26 +784,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     columnGap: spacing.md,
   },
-  compactLabel: {
-    maxWidth: s(200),
-  },
   wake: {
     flex: 1,
   },
   control: {
-    flexDirection: 'row',
+    width: s(52),
     alignItems: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
     borderRadius: radius.button,
     backgroundColor: colors.control,
     borderWidth: s(2),
     borderColor: colors.border,
-  },
-  controlPrimary: {
-    minWidth: s(140),
-    justifyContent: 'center',
   },
   controlBusy: {
     opacity: 0.55,

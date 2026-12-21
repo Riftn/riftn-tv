@@ -239,6 +239,7 @@ export function TipSheet({
             <Action
               label={phase === 'done' ? t('Back to the video') : t('Close')}
               icon="close"
+              iconOnly={phase !== 'done'}
               autoFocus={phase !== 'error'}
               onPress={onClose}
             />
@@ -252,16 +253,19 @@ export function TipSheet({
 function Action({
   label,
   icon,
+  iconOnly,
   onPress,
   autoFocus,
 }: {
   label: string;
+  iconOnly?: boolean;
   icon: keyof typeof Ionicons.glyphMap;
   onPress: () => void;
   autoFocus?: boolean;
 }) {
   return (
     <Focusable
+      accessibilityLabel={label}
       onPress={onPress}
       autoFocus={autoFocus}
       scaleOnFocus={false}
@@ -269,15 +273,17 @@ function Action({
       borderRadius={radius.button}
     >
       {(focused) => (
-        <View style={[styles.action, focused && styles.actionFocused]}>
+        <View style={[styles.action, iconOnly && styles.iconButton, focused && styles.actionFocused]}>
           <Ionicons
             name={icon}
             size={s(20)}
             color={focused ? colors.controlFocusedForeground : colors.foreground}
           />
-          <Txt variant="card" color={focused ? colors.controlFocusedForeground : colors.foreground}>
-            {label}
-          </Txt>
+          {!iconOnly && (
+            <Txt variant="card" color={focused ? colors.controlFocusedForeground : colors.foreground}>
+              {label}
+            </Txt>
+          )}
         </View>
       )}
     </Focusable>
@@ -348,6 +354,9 @@ const styles = StyleSheet.create({
     borderWidth: s(2),
     borderColor: colors.border,
     backgroundColor: colors.control,
+  },
+  iconButton: {
+    paddingHorizontal: spacing.md,
   },
   actionFocused: {
     backgroundColor: colors.controlFocused,
