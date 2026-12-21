@@ -172,3 +172,9 @@ describe('playbackSources', () => {
     expect(playbackSources({ tokenId: 5 })).toEqual([`${CDN}/videos/5.mp4`]);
   });
 });
+
+it('plays the same older video keys as the profile player', () => {
+  for (const videoUrl of ['streams/video/2', '/videos/2']) {
+    expect(playbackSources({ videoUrl })).toEqual([`${CDN}/videos/2.mp4`]);
+  }
+});

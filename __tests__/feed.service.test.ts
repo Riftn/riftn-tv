@@ -14,7 +14,7 @@ import {
   type FeedItem,
 } from '../services/feed.service';
 
-const base: FeedItem = { postType: 'video' };
+const base: FeedItem = { postType: 'video', tokenId: 2 };
 
 describe('resolveLikeCount', () => {
   it('prefers totalVotes.for, the only real one', () => {
@@ -106,5 +106,28 @@ describe('isPlayableOnTv', () => {
     // Posts predating the field are playable; treating absent as "not done"
     // would empty the rails of everything older.
     expect(isPlayableOnTv(base)).toBe(true);
+  });
+});
+
+describe('TV video eligibility in mixed feeds', () => {
+  it.each(['feed-simple', 'feed-images', 'feed-audio', 'live', 'article'])(
+    'keeps %s out even with a token and a video field',
+    (postType) => {
+      expect(isPlayableOnTv({ postType, tokenId: 2, videoUrl: 'videos/2.mp4' })).toBe(false);
+    },
+  );
+
+  it('does not turn a token or a title into a video', () => {
+    expect(isPlayableOnTv({ postType: 'feed-images', tokenId: 2, imageUrl: 'poster.jpg' })).toBe(false);
+    expect(isPlayableOnTv({ tokenId: 2, name: 'Photo', imageUrl: 'poster.jpg' })).toBe(false);
+    expect(isPlayableOnTv({ postType: 'video' })).toBe(false);
+  });
+
+  it('keeps untitled videos, shorts and older profile videos with a source', () => {
+    expect(isPlayableOnTv(base)).toBe(true);
+    expect(isPlayableOnTv({ postType: 'short', tokenId: 3 })).toBe(true);
+    expect(isPlayableOnTv({ postType: null, tokenId: 4, videoExt: 'mp4' })).toBe(true);
+    expect(isPlayableOnTv({ videoUrl: 'streams/video/2' })).toBe(true);
+    expect(isPlayableOnTv({ videoExt: 'mp4' })).toBe(false);
   });
 });
