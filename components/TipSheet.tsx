@@ -239,7 +239,7 @@ export function TipSheet({
             <Action
               label={phase === 'done' ? t('Back to the video') : t('Close')}
               icon="close"
-              iconOnly={phase !== 'done'}
+              iconOnly
               autoFocus={phase !== 'error'}
               onPress={onClose}
             />
