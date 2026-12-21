@@ -9,7 +9,8 @@ import {
 import { StackActions } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
-import { useVideoPlayer, VideoView } from 'expo-video';
+import { musicPlayback } from '../lib/musicPlayback';
+import { useVideoPlayer, VideoView, type VideoPlayer } from 'expo-video';
 import { useEvent } from 'expo';
 import { useKeepAwake } from 'expo-keep-awake';
 import { Ionicons } from '@expo/vector-icons';
@@ -29,14 +30,14 @@ import { countStationClick } from '../services/music.service';
 import { react, toggleSave } from '../services/engagement.service';
 import { useAuth } from '../contexts/AuthContext';
 import { useFocusColors } from '../lib/useFocusColors';
-import { openCreator, streamParams } from '../lib/open';
+import { openCreator, stepQueue, streamParams } from '../lib/open';
 import { getStreamBuckets } from '../services/live.service';
 import { handlePlayerBack, leavePlayer } from '../lib/playerBack';
 import { resumePosition, saveResumePoint } from '../lib/resume';
 import { useTranslatedTitle } from '../lib/translateTitle';
 import { queryClient } from '../config/queryClient';
 import { colors, radius, spacing, OVERSCAN, s } from '../config/theme';
-import type { RootStackParamList } from '../navigation/types';
+import type { PlayerParams, RootStackParamList } from '../navigation/types';
 import { t } from '../lib/i18n';
 
 const CONTROLS_TIMEOUT_MS = 4_000;
@@ -69,6 +70,44 @@ const SIDE_INSET = COMMENTS_PANEL_WIDTH + OVERSCAN.x + spacing.md;
  * thing keeping the curated table honest.
  */
 export function PlayerScreen() {
+  const { params } = useRoute<RouteProp<RootStackParamList, 'Player'>>();
+  const music = params.audioOnly && (
+    params.musicPost || params.stationId != null || (params.kind === 'video' && params.tokenId != null)
+  );
+  return music ? <MusicPlayer /> : <StandardPlayer />;
+}
+
+function StandardPlayer() {
+  const { params } = useRoute<RouteProp<RootStackParamList, 'Player'>>();
+  const [sourceIndex, setSourceIndex] = useState(0);
+  const player = useVideoPlayer(params.sources[sourceIndex] ?? null, (p) => {
+    p.loop = false;
+    p.timeUpdateEventInterval = 1;
+    p.play();
+  });
+  const retry = useCallback(() => setSourceIndex((i) => i + 1), []);
+  return <Playback player={player} sourceIndex={sourceIndex} retry={retry} />;
+}
+
+function MusicPlayer() {
+  const { params } = useRoute<RouteProp<RootStackParamList, 'Player'>>();
+  const [session, setSession] = useState<ReturnType<typeof musicPlayback.open>>();
+  useEffect(() => {
+    const current = musicPlayback.open(params);
+    setSession(current);
+    return current.close;
+  }, [params]);
+
+  return session ? <Playback {...session} /> : null;
+}
+
+function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
+  player: VideoPlayer;
+  restored?: boolean;
+  minimize?: (params: PlayerParams) => void;
+  sourceIndex?: number;
+  retry?: () => void;
+}) {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const route = useRoute<RouteProp<RootStackParamList, 'Player'>>();
   const {
@@ -107,15 +146,15 @@ export function PlayerScreen() {
   const queue = route.params.queue;
   const queueIndex = route.params.queueIndex ?? 0;
   const hasQueue = !!queue && queue.length > 1;
-  const flipLive = useCallback(
-    (delta: number) => {
-      // A channel or radio station picked from a row steps through that row.
-      if (queue && queue.length > 1) {
-        const j = (queueIndex + delta + queue.length) % queue.length;
-        const entry = queue[j];
-        if (!entry || j === queueIndex) return false;
+  const skipDeadChannel = kind === 'channel' && hasQueue;
+  const stepPlayback = useCallback(
+    (delta: -1 | 1) => {
+      // Step only through the row that opened the player.
+      if (queue) {
+        const entry = stepQueue(queue, queueIndex, delta);
+        if (!entry) return false;
         if (entry.stationId) countStationClick(entry.stationId);
-        navigation.dispatch(StackActions.replace('Player', { ...entry, queue, queueIndex: j }));
+        navigation.dispatch(StackActions.replace('Player', entry));
         return true;
       }
       if (lives.length < 2) return false;
@@ -172,7 +211,6 @@ export function PlayerScreen() {
   // film interrupted by a dimming TV is a bug report every time.
   useKeepAwake();
 
-  const [sourceIndex, setSourceIndex] = useState(0);
   const [exhausted, setExhausted] = useState(false);
   const [songControlsHeight, setSongControlsHeight] = useState(s(57));
   const [controlsVisible, setControlsVisible] = useState(true);
@@ -184,14 +222,6 @@ export function PlayerScreen() {
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const isLive = kind === 'live' || kind === 'channel';
-  const currentSource = sources[sourceIndex];
-
-  const player = useVideoPlayer(currentSource ?? null, (p) => {
-    p.loop = false;
-    p.timeUpdateEventInterval = 1;
-    p.play();
-  });
-
   const { status, error } = useEvent(player, 'statusChange', {
     status: player.status,
     error: undefined,
@@ -210,7 +240,7 @@ export function PlayerScreen() {
   // stall or a source retry, and seeking on those would drag the viewer back
   // to where they came in every time the network hiccuped.
   const resumeTarget = useRef(isLive ? 0 : resumePosition(tokenId));
-  const hasResumed = useRef(false);
+  const hasResumed = useRef(!!restored);
   const [resumedFrom, setResumedFrom] = useState<number | null>(null);
 
   useEffect(() => {
@@ -277,21 +307,21 @@ export function PlayerScreen() {
 
   useEffect(() => {
     if (status !== 'error' && !stalled) return;
-    if (sourceIndex + 1 < sources.length) {
-      setSourceIndex((i) => i + 1);
+    if (retry && sourceIndex + 1 < sources.length) {
+      retry();
       return;
     }
     setExhausted(true);
     if (channelId) void reportBrokenChannel(channelId);
-  }, [status, stalled, sourceIndex, sources.length, channelId]);
+  }, [status, stalled, sourceIndex, sources.length, channelId, retry]);
 
   // In a row of channels or stations, a dead one moves on to the next by
   // itself after the message has been read, like flicking past static.
   useEffect(() => {
-    if (!exhausted || !hasQueue) return;
-    const timer = setTimeout(() => flipLive(1), SKIP_DEAD_MS);
+    if (!exhausted || !skipDeadChannel) return;
+    const timer = setTimeout(() => stepPlayback(1), SKIP_DEAD_MS);
     return () => clearTimeout(timer);
-  }, [exhausted, hasQueue, flipLive]);
+  }, [exhausted, skipDeadChannel, stepPlayback]);
 
   const togglePlay = useCallback(() => {
     if (player.playing) player.pause();
@@ -322,9 +352,9 @@ export function PlayerScreen() {
             break;
           case 'up':
           case 'down':
-            // With the chrome away, up/down is "next live"; with it showing,
+            // With the chrome away, up/down steps through the queue; with it showing,
             // they move between the buttons as usual.
-            if (!controlsVisible && flipLive(evt.eventType === 'down' ? 1 : -1)) break;
+            if (!controlsVisible && stepPlayback(evt.eventType === 'down' ? 1 : -1)) break;
             showControls();
             break;
           case 'left':
@@ -338,7 +368,7 @@ export function PlayerScreen() {
             break;
         }
       },
-      [controlsVisible, flipLive, showControls, togglePlay],
+      [controlsVisible, stepPlayback, showControls, togglePlay],
     ),
   );
 
@@ -364,7 +394,7 @@ export function PlayerScreen() {
         <ErrorState
           title={t('This stream would not play')}
           detail={
-            hasQueue
+            skipDeadChannel
               ? t('{title} is offline right now. Moving to the next one…', { title })
               : channelId
               ? t('{title} is offline or has moved. It has been reported so the channel list can be updated.', { title })
@@ -470,9 +500,9 @@ export function PlayerScreen() {
           />}
 
           {!song && <View style={[styles.topBar, commentsOpen && { right: SIDE_INSET }]} pointerEvents="none">
-            {isLive && (
+            {(isLive || hasQueue) && (
               <View style={styles.badgeRow}>
-                <Badge label={kind === 'channel' ? t('Live TV') : t('Live')} tone="live" />
+                {isLive && <Badge label={kind === 'channel' ? t('Live TV') : t('Live')} tone="live" />}
                 {lives.length > 1 && (
                   <Txt variant="meta" color={colors.neutrals[300]}>{t('Up / Down for the next live · {n} on now', { n: formatCount(lives.length) })}</Txt>
                 )}
@@ -528,8 +558,8 @@ export function PlayerScreen() {
                 <ControlButton
                   compact
                   icon="play-skip-back"
-                  label={audioOnly ? t('Previous station') : t('Previous channel')}
-                  onPress={() => flipLive(-1)}
+                  label={kind === 'video' ? t('Previous') : audioOnly ? t('Previous station') : t('Previous channel')}
+                  onPress={() => stepPlayback(-1)}
                 />
               )}
               <ControlButton
@@ -543,8 +573,8 @@ export function PlayerScreen() {
                 <ControlButton
                   compact
                   icon="play-skip-forward"
-                  label={audioOnly ? t('Next station') : t('Next channel')}
-                  onPress={() => flipLive(1)}
+                  label={kind === 'video' ? t('Next') : audioOnly ? t('Next station') : t('Next channel')}
+                  onPress={() => stepPlayback(1)}
                 />
               )}
               {!isLive && (
@@ -561,6 +591,17 @@ export function PlayerScreen() {
                   icon={showLyrics ? 'mic' : 'mic-outline'}
                   label={showLyrics ? t('Hide lyrics') : t('Lyrics')}
                   onPress={() => { setShowLyrics(value => !value); showControls(); }}
+                />
+              )}
+              {minimize && (
+                <ControlButton
+                  compact
+                  icon="contract-outline"
+                  label={t('Minimize')}
+                  onPress={() => {
+                    minimize({ ...route.params, isLiked: liked, isSaved: saved });
+                    leavePlayer(navigation);
+                  }}
                 />
               )}
               {/* Engagement is offered only when there is something to engage

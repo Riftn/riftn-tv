@@ -1,3 +1,4 @@
+import { MusicThumbnail } from '../components/MusicThumbnail';
 import React, { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import {
@@ -134,11 +135,12 @@ export function CreatorScreen() {
             views={resolveViewCount(item)}
             width={cellWidth}
             height={cellHeight}
-            onPress={() => openFeedItem(navigation, item)}
+            onPress={() => openFeedItem(navigation, item, items)}
             autoFocus={autoFocus}
           />
         )}
       />
+      <MusicThumbnail />
     </View>
   );
 }

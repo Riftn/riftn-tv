@@ -203,7 +203,7 @@ export function SearchScreen() {
                 durationSeconds={item.videoDuration}
                 subtitle={creatorName(item)}
                 views={resolveViewCount(item)}
-                onPress={() => { remember(); openFeedItem(navigation, item); }}
+                onPress={() => { remember(); openFeedItem(navigation, item, videoItems); }}
                 onFocus={() => api.focusIndex(index)}
               />
             )}

@@ -20,7 +20,7 @@ import { getStreamBuckets } from '../services/live.service';
 import { getMomentShelf } from '../services/moments.service';
 import { getChannelsByCountry } from '../services/liveTv.service';
 import { cdnPath, posterUrl, liveThumbnail } from '../lib/media';
-import { openCreator, openFeedItem, openStream, openChannel, openReplay, openShorts } from '../lib/open';
+import { openCreator, openFeedItem, openResume, openStream, openChannel, openReplay, openShorts } from '../lib/open';
 import { timeAgo, duration } from '../lib/format';
 import { useResumeShelf } from '../lib/useResumeShelf';
 import { useAuth } from '../contexts/AuthContext';
@@ -164,7 +164,7 @@ export function HomeScreen() {
             ? t('{time} left', { time: duration(Math.max(0, resume.duration - resume.position)) })
             : t('Continue watching')}
           actions={[
-            { label: t('Resume'), autoFocus: true, onPress: () => navigation.navigate('Player', resume.params) },
+            { label: t('Resume'), autoFocus: true, onPress: () => openResume(navigation, resume.params, resumeShelf.map(item => item.params)) },
             ...creatorActions,
           ]}
         />
@@ -178,7 +178,7 @@ export function HomeScreen() {
             {
               label: t('Play'),
               autoFocus: true,
-              onPress: () => openFeedItem(navigation, featured),
+              onPress: () => openFeedItem(navigation, featured, trendingItems.length ? trendingItems : freshItems),
             },
             ...creatorActions,
           ]}
@@ -204,7 +204,7 @@ export function HomeScreen() {
                   : entry.params.creatorName
               }
               width={POSTER_WIDTH}
-              onPress={() => navigation.navigate('Player', entry.params)}
+              onPress={() => openResume(navigation, entry.params, resumeShelf.map(item => item.params))}
               onFocus={() => api.focusIndex(index)}
             />
           )}
@@ -226,7 +226,7 @@ export function HomeScreen() {
               subtitle={creatorName(item)}
               views={resolveViewCount(item)}
               width={POSTER_WIDTH}
-              onPress={() => openFeedItem(navigation, item)}
+              onPress={() => openFeedItem(navigation, item, trendingItems)}
               onFocus={() => api.focusIndex(index)}
               autoFocus={api.autoFocus}
             />
@@ -250,7 +250,7 @@ export function HomeScreen() {
               subtitle={creatorName(item)}
               views={resolveViewCount(item)}
               width={POSTER_WIDTH}
-              onPress={() => openFeedItem(navigation, item)}
+              onPress={() => openFeedItem(navigation, item, savedItems)}
               onFocus={() => api.focusIndex(index)}
             />
           )}
@@ -295,7 +295,7 @@ export function HomeScreen() {
               subtitle={creatorName(item)}
               views={resolveViewCount(item)}
               width={POSTER_WIDTH}
-              onPress={() => openFeedItem(navigation, item)}
+              onPress={() => openFeedItem(navigation, item, followingItems)}
               onFocus={() => api.focusIndex(index)}
             />
           )}
@@ -340,7 +340,7 @@ export function HomeScreen() {
               subtitle={creatorName(item)}
               views={resolveViewCount(item)}
               width={POSTER_WIDTH}
-              onPress={() => openFeedItem(navigation, item)}
+              onPress={() => openFeedItem(navigation, item, freshItems)}
               onFocus={() => api.focusIndex(index)}
             />
           )}

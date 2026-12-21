@@ -2,7 +2,7 @@ import type { NavigationProp } from '@react-navigation/native';
 import { avatarUrl, cdnPath, liveHlsCandidates, liveThumbnail, playbackSources, posterUrl } from './media';
 import { listensLabel, viewsLabel } from './format';
 import { trackHeading } from './track';
-import { creatorName, postTitle, resolveViewCount, type FeedItem } from '../services/feed.service';
+import { isPlayableOnTv, creatorName, postTitle, resolveViewCount, type FeedItem } from '../services/feed.service';
 import type { LiveStream, LiveReplay } from '../services/live.service';
 import { chatRoomFor } from '../services/liveChat.service';
 import type { TVChannel } from '../services/liveTv.service';
@@ -26,11 +26,15 @@ type Nav = NavigationProp<RootStackParamList>;
 
 export { listensLabel, viewsLabel };
 
-export function openFeedItem(navigation: Nav, item: FeedItem) {
-  const sources = playbackSources(item);
-  if (!sources.length) return;
+export function openFeedItem(navigation: Nav, item: FeedItem, list: FeedItem[]) {
+  openInQueue(navigation, list, item, videoEntry);
+}
 
-  navigation.navigate('Player', {
+function videoEntry(item: FeedItem): QueueEntry | null {
+  if (!isPlayableOnTv(item)) return null;
+  const sources = playbackSources(item);
+
+  return {
     kind: 'video',
     title: item.name || t('Untitled'),
     subtitle: `${creatorName(item)}  ·  ${viewsLabel(resolveViewCount(item))}`,
@@ -42,7 +46,7 @@ export function openFeedItem(navigation: Nav, item: FeedItem) {
     isSaved: item.isSaved,
     creatorAddress: item.minter ?? item.minterUser?.address,
     creatorName: creatorName(item),
-  });
+  };
 }
 
 export function openCreator(
@@ -130,14 +134,32 @@ function openInQueue<T>(navigation: Nav, list: T[] | undefined, picked: T, toEnt
   const entry = toEntry(picked);
   if (!entry) return;
   const queue: QueueEntry[] = [];
-  let queueIndex = 0;
+  let queueIndex = -1;
   for (const item of list ?? [picked]) {
     const e = item === picked ? entry : toEntry(item);
     if (!e) continue;
     if (item === picked) queueIndex = queue.length;
     queue.push(e);
   }
-  navigation.navigate('Player', queue.length > 1 ? { ...entry, queue, queueIndex } : entry);
+  navigation.navigate('Player', queueIndex >= 0 && queue.length > 1 ? { ...entry, queue, queueIndex } : entry);
+}
+
+/** Both remote shortcuts and the player buttons cycle within the loaded row. */
+export function stepQueue(queue: QueueEntry[], index: number, delta: -1 | 1): PlayerParams | null {
+  if (queue.length < 2 || !queue[index]) return null;
+  const queueIndex = (index + delta + queue.length) % queue.length;
+  return { ...queue[queueIndex], queue, queueIndex };
+}
+
+/** Rebuild the video queue from the current Continue watching shelf. */
+export function openResume(navigation: Nav, picked: PlayerParams, list: PlayerParams[]) {
+  const video = (item: PlayerParams) =>
+    item.kind === 'video' && !item.audioOnly && !item.chatRoom && item.replayStartedAt == null && item.sources.length > 0;
+  if (!video(picked)) {
+    navigation.navigate('Player', picked);
+    return;
+  }
+  openInQueue(navigation, list, picked, (item) => video(item) ? item : null);
 }
 
 /** A Live TV channel. Pass the row it came from to get Previous / Next. */

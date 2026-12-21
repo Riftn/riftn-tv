@@ -137,7 +137,7 @@ export function VideosScreen({ mode = 'videos' }: { mode?: 'videos' | 'shorts' }
                       item,
                       query.hasNextPage ? (query.data?.pages.length ?? 1) + 1 : undefined,
                     )
-                  : openFeedItem(navigation, item)
+                  : openFeedItem(navigation, item, items)
               }
             />
           )}

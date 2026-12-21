@@ -131,7 +131,7 @@ export function MusicScreen() {
               subtitle={creatorName(item)}
               views={resolveViewCount(item)}
               width={WIDE.width}
-              onPress={() => openFeedItem(navigation, item)}
+              onPress={() => openFeedItem(navigation, item, musicVideos)}
               onFocus={() => api.focusIndex(index)}
             />
           )}
