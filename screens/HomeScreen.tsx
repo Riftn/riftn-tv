@@ -22,6 +22,7 @@ import { getChannelsByCountry } from '../services/liveTv.service';
 import { cdnPath, posterUrl, liveThumbnail } from '../lib/media';
 import { openCreator, openFeedItem, openStream, openChannel, openReplay, openShorts } from '../lib/open';
 import { timeAgo, duration } from '../lib/format';
+import { homeRows } from '../lib/homeRows';
 import { useResumeShelf } from '../lib/useResumeShelf';
 import { useAuth } from '../contexts/AuthContext';
 import { colors, spacing, cardSize, OVERSCAN } from '../config/theme';
@@ -97,10 +98,11 @@ export function HomeScreen() {
   });
 
   // The same "Following" feed the site and the phone app offer, as a rail.
+  const showFollowing = isSignedIn && !!user?.address;
   const following = useQuery({
     queryKey: ['feed', 'following', user?.address ?? ''],
     queryFn: () => getFeed({ followingOnly: true, sortBy: 'createdAt', limit: 20 }),
-    enabled: isSignedIn,
+    enabled: showFollowing,
     staleTime: 60_000,
   });
 
@@ -108,16 +110,15 @@ export function HomeScreen() {
     () => (trending.data?.result ?? []).filter(isPlayableOnTv),
     [trending.data],
   );
-  const freshItems = useMemo(
-    () => (fresh.data?.result ?? []).filter(isPlayableOnTv),
-    [fresh.data],
+  const { freshItems, clipItems, followingItems } = useMemo(
+    () => homeRows(
+      fresh.data?.result ?? [],
+      clips.data?.result ?? [],
+      showFollowing ? following.data?.result ?? [] : [],
+    ),
+    [fresh.data, clips.data, following.data, showFollowing],
   );
-  const clipItems = useMemo(() => (clips.data?.result ?? []).filter(isPlayableOnTv), [clips.data]);
   const savedItems = useMemo(() => (saved.data ?? []).filter(isPlayableOnTv), [saved.data]);
-  const followingItems = useMemo(
-    () => (following.data?.result ?? []).filter(isPlayableOnTv),
-    [following.data],
-  );
 
   const featured: FeedItem | undefined = trendingItems[0] ?? freshItems[0];
   const resume = resumeShelf[0];
@@ -282,10 +283,11 @@ export function HomeScreen() {
 
         <Rail
           title={t('From people you follow')}
+          compactTitle
           data={followingItems}
           itemWidth={POSTER_WIDTH}
           itemHeight={cardSize.wide.height}
-          keyExtractor={(item, i) => String(item.tokenId ?? i)}
+          keyExtractor={(item, i) => String(item.tokenId ?? `index:${i}`)}
           renderItem={(item, index, api) => (
             <PosterCard
               title={item.name || t('Untitled')}
@@ -330,7 +332,7 @@ export function HomeScreen() {
           data={freshItems}
           itemWidth={POSTER_WIDTH}
           itemHeight={cardSize.wide.height}
-          keyExtractor={(item, i) => String(item.tokenId ?? i)}
+          keyExtractor={(item, i) => String(item.tokenId ?? `index:${i}`)}
           renderItem={(item, index, api) => (
             <PosterCard
               title={item.name || t('Untitled')}
@@ -352,7 +354,7 @@ export function HomeScreen() {
           data={clipItems}
           itemWidth={POSTER_WIDTH}
           itemHeight={cardSize.wide.height}
-          keyExtractor={(item, i) => String(item.tokenId ?? i)}
+          keyExtractor={(item, i) => String(item.tokenId ?? `index:${i}`)}
           renderItem={(item, index, api) => (
             <PosterCard
               title={item.name || t('Untitled')}
