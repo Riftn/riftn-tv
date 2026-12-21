@@ -67,6 +67,12 @@ export function toChatLines(raw: RawChatMessage[]): ChatLine[] {
   return lines.sort((a, b) => a.at - b.at);
 }
 
+/** Derive visibility from the playhead on every seek. Unknown dates parse to zero. */
+export function replayLinesAt(lines: ChatLine[], startedAt: number, positionSeconds: number): ChatLine[] {
+  const cutoff = startedAt + positionSeconds * 1000;
+  return lines.filter(({ at }) => at > 0 && at >= startedAt && at <= cutoff);
+}
+
 export async function getChat(room: string, limit = 30): Promise<ChatLine[]> {
   const res = await apiClient.get<{ messages?: RawChatMessage[] }>('/livechat/messages', {
     params: { roomId: room, limit },

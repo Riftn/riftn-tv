@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Txt } from '../components/Txt';
 import { Focusable } from '../components/Focusable';
 import { CommentsPanel } from '../components/CommentsPanel';
+import { musicPlayback } from '../lib/musicPlayback';
 import { useTVEventHandler } from '../lib/tv';
 import { formatCount } from '../lib/format';
 import { openCreator, toShortClip } from '../lib/open';
@@ -66,18 +67,15 @@ export function ShortsScreen() {
 
   const player = useVideoPlayer(url ?? null, (p) => {
     p.loop = false;
-    p.play();
   });
-  const { status } = useEvent(player, 'statusChange', { status: player.status, error: undefined });
-
-  // Swap the source when the clip changes. The first clip is already loading
-  // from the hook above, so the first run is skipped.
-  const firstUrl = useRef<string | undefined>(url);
+  // Expo creates a player for each new URL, including an MP4 fallback.
   useEffect(() => {
-    if (!url || url === firstUrl.current) return;
-    firstUrl.current = undefined;
-    void player.replaceAsync(url).then(() => player.play());
-  }, [url]);
+    if (!navigation.isFocused() || !url) return;
+    musicPlayback.stop();
+    player.play();
+    return navigation.addListener('blur', () => player.pause());
+  }, [navigation, player, url]);
+  const { status } = useEvent(player, 'statusChange', { status: player.status, error: undefined });
 
   const go = useCallback(
     (delta: number) => {
@@ -88,6 +86,7 @@ export function ShortsScreen() {
   );
 
   useEventListener(player, 'playToEnd', () => {
+    if (!navigation.isFocused()) return;
     if (index < clips.length - 1) go(1);
     else player.replay();
   });
@@ -129,7 +128,7 @@ export function ShortsScreen() {
   useTVEventHandler(
     useCallback(
       (evt: { eventType: string }) => {
-        if (commentsOpen) return;
+        if (!navigation.isFocused() || commentsOpen) return;
         if (evt.eventType === 'up') go(-1);
         else if (evt.eventType === 'down') go(1);
         else if (evt.eventType === 'playPause') {
@@ -137,12 +136,13 @@ export function ShortsScreen() {
           else player.play();
         }
       },
-      [commentsOpen, go, player],
+      [navigation, commentsOpen, go, player],
     ),
   );
 
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (!navigation.isFocused()) return false;
       if (commentsOpen) {
         setCommentsOpen(false);
         return true;
@@ -150,7 +150,7 @@ export function ShortsScreen() {
       return false;
     });
     return () => sub.remove();
-  }, [commentsOpen]);
+  }, [navigation, commentsOpen]);
 
   const onLike = useCallback(async () => {
     if (!clip) return;

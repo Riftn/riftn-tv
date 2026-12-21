@@ -3,6 +3,7 @@ import {
   Animated,
   Pressable,
   StyleSheet,
+  View,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
@@ -20,13 +21,14 @@ export interface FocusableProps {
   style?: StyleProp<ViewStyle>;
   /** Grow on focus. Off for full-width rows, where scaling shifts the text. */
   scaleOnFocus?: boolean;
-  /** Align the content edge with its column while reserving the focus border. */
+  /** Keep the ring inside the content bounds without scaling or changing layout. */
   alignContent?: boolean;
   scale?: number;
   /** Draw the white focus edge. Off when the child paints its own. */
   ring?: boolean;
   borderRadius?: number;
   disabled?: boolean;
+  accessibilityLabel?: string;
   testID?: string;
 }
 
@@ -37,9 +39,9 @@ export interface FocusableProps {
  * — it is the cursor. Three things follow from that, and all three are the
  * reason this is a component rather than a prop on each call site:
  *
- * 1. **The focused element must be unmistakable across a room.** A subtle
- *    border is a desktop hover state. Here it is a solid white 3px edge plus a
- *    size change, which reads even out of focus in peripheral vision.
+ * 1. **The focused element must be unmistakable across a room.** Tiles draw
+ *    their ring inside the content edge. Free-standing controls can also grow
+ *    when there is room around them.
  * 2. **The size change must be cheap.** It runs on every D-pad press, so it is
  *    a native-driven transform rather than a layout change — animating width
  *    would re-flow the whole rail sixty times a second.
@@ -60,12 +62,14 @@ export function Focusable({
   ring = true,
   borderRadius = radius.md,
   disabled,
+  accessibilityLabel,
   testID,
 }: FocusableProps) {
   const [focused, setFocused] = useState(false);
   const focusColors = useFocusColors();
   const surface = useSurface();
   const corner = surface.corner(borderRadius);
+  const canScale = scaleOnFocus && !alignContent;
   const anim = useRef(new Animated.Value(0)).current;
 
   const animateTo = useCallback(
@@ -81,23 +85,25 @@ export function Focusable({
 
   const handleFocus = useCallback(() => {
     setFocused(true);
-    if (scaleOnFocus) animateTo(1);
+    if (canScale) animateTo(1);
     onFocus?.();
-  }, [animateTo, onFocus, scaleOnFocus]);
+  }, [animateTo, canScale, onFocus]);
 
   const handleBlur = useCallback(() => {
     setFocused(false);
-    if (scaleOnFocus) animateTo(0);
+    if (canScale) animateTo(0);
     onBlur?.();
-  }, [animateTo, onBlur, scaleOnFocus]);
+  }, [animateTo, canScale, onBlur]);
 
-  const scaleStyle = scaleOnFocus
+  const scaleStyle = canScale
     ? { transform: [{ scale: anim.interpolate({ inputRange: [0, 1], outputRange: [1, scale] }) }] }
     : undefined;
 
   return (
     <Pressable
       testID={testID}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole={accessibilityLabel ? 'button' : undefined}
       focusable={!disabled}
       disabled={disabled}
       onPress={onPress}
@@ -109,21 +115,29 @@ export function Focusable({
       <Animated.View
         style={[
           styles.inner,
-          alignContent && { margin: -s(2) },
           { borderRadius: corner },
           scaleStyle,
-          ring && focused
+          !alignContent && (ring && focused
             ? [styles.ring, { borderRadius: corner ? corner + s(2) : 0, borderColor: focusColors.ring }]
-            : styles.ringIdle,
+            : styles.ringIdle),
         ]}
       >
         {typeof children === 'function' ? children(focused) : children}
+        {alignContent && ring && focused && (
+          <View
+            pointerEvents="none"
+            style={[StyleSheet.absoluteFill, styles.insetRing, { borderRadius: corner, borderColor: focusColors.ring }]}
+          />
+        )}
       </Animated.View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  insetRing: {
+    borderWidth: s(2),
+  },
   inner: {
     overflow: 'visible',
   },

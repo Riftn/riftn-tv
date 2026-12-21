@@ -1,3 +1,4 @@
+import { MusicThumbnail } from '../components/MusicThumbnail';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { BackHandler, StyleSheet, View } from 'react-native';
@@ -84,6 +85,7 @@ export function BrowseScreen() {
         {section === 'themes' && <ThemesScreen key="themes" />}
         {section === 'account' && <AccountScreen key="account" />}
       </View>
+      {!confirmExit && <MusicThumbnail />}
       {confirmExit && (
         <ExitPrompt onStay={() => setConfirmExit(false)} onLeave={() => BackHandler.exitApp()} />
       )}
