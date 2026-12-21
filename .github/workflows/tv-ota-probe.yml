@@ -1,0 +1,12 @@
+name: TV update token probe
+on:
+  push:
+    branches: ['tv-ota-probe-*']
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check for the Expo token
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: if [ -n "$EXPO_TOKEN" ]; then echo "EXPO_TOKEN present"; else echo "EXPO_TOKEN missing"; exit 1; fi
