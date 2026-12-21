@@ -52,7 +52,7 @@ export interface PlayerParams {
   creatorAddress?: string;
   creatorName?: string;
   /**
-   * The row this channel or station was picked from, so Previous / Next (and
+   * The row this video, channel or station was picked from, so Previous / Next (and
    * Up / Down with the bar hidden) step through it like a TV remote's channel
    * keys. Entries carry no queue of their own.
    */

@@ -12,7 +12,7 @@
  * position of the thing that was last watched *in that room*, and there is no
  * account-level watch-position API to write to anyway.
  *
- * The entry keeps the full player params rather than a token id, so a card can
+ * The entry keeps the individual player params rather than a token id, so a card can
  * reopen a video without a feed lookup — the rail must render before, and
  * without, any network call.
  */
@@ -130,8 +130,10 @@ export function saveResumePoint(input: {
     return;
   }
 
+  // The browsing queue belongs to this session only.
+  const { queue, queueIndex, ...params } = input.params;
   cache = [
-    { id: key, params: input.params, position, duration, updatedAt: Date.now() },
+    { id: key, params, position, duration, updatedAt: Date.now() },
     ...cache.filter((entry) => entry.id !== key),
   ].slice(0, MAX_ENTRIES);
 
