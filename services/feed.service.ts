@@ -1,3 +1,4 @@
+import { playbackSources } from '../lib/media';
 import { apiClient } from '../lib/api.client';
 
 /**
@@ -57,7 +58,7 @@ export interface FeedItem {
   tokenId?: number | string;
   name?: string;
   description?: string;
-  postType: string;
+  postType?: string | null;
   status?: string;
   category?: string[];
 
@@ -65,6 +66,7 @@ export interface FeedItem {
   imageUrls?: string[];
   thumbnailUrl?: string;
   videoUrl?: string;
+  videoExt?: string;
   /** Adaptive HLS ladder (bucket key), on public posts once it is ready. */
   hlsUrl?: string;
   videoDuration?: number;
@@ -220,8 +222,13 @@ export async function getSavedPosts(params: {
  * for a dead end.
  */
 export function isPlayableOnTv(item: FeedItem): boolean {
+  // Mixed feeds include photos and text with token IDs. Only infer the
+  // format for older posts without a type, as the profile reels do.
+  const type = item.postType;
+  const legacyVideo = !type && (item.videoUrl?.trim() || item.videoExt?.trim());
+  if (type !== 'video' && type !== 'short' && !legacyVideo) return false;
   if (item.transcodingStatus && item.transcodingStatus !== 'done') return false;
   const stream = item.streamInfo;
   if (stream?.isPayPerView || stream?.isLockContent) return false;
-  return true;
+  return playbackSources(item).length > 0;
 }
