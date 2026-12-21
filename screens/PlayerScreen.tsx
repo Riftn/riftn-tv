@@ -177,9 +177,9 @@ export function PlayerScreen() {
   const [songControlsHeight, setSongControlsHeight] = useState(s(57));
   const [controlsVisible, setControlsVisible] = useState(true);
   const [commentsOpen, setCommentsOpen] = useState(false);
-  // On by default: a live without its chat is half the live. A replay plays
-  // its chat back too, but only when the start time is known to line it up.
-  const hasChat = !!chatRoom && (kind === 'live' || typeof replayStartedAt === 'number');
+  // Only live chat floats over the video. Replays share the comments disclosure.
+  const liveRoom = kind === 'live' && chatRoom;
+  const replayRoom = kind === 'video' && Number.isFinite(replayStartedAt) && chatRoom;
   const [chatOn, setChatOn] = useState(true);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -427,15 +427,22 @@ export function PlayerScreen() {
       {/* Over the picture, not instead of it: the film keeps playing while the
           comments are read, which is the point of a side channel. */}
       {tokenId !== undefined && (
-        <CommentsPanel tokenId={tokenId} visible={commentsOpen} />
+        <CommentsPanel tokenId={tokenId} visible={commentsOpen}>
+          {replayRoom && (
+            <LiveChatOverlay
+              room={replayRoom}
+              visible={commentsOpen}
+              replayStartedAt={replayStartedAt}
+              positionSeconds={currentTime}
+            />
+          )}
+        </CommentsPanel>
       )}
 
-      {hasChat && !!chatRoom && (
+      {liveRoom && (
         <LiveChatOverlay
-          room={chatRoom}
+          room={liveRoom}
           visible={chatOn && !commentsOpen && !tipping}
-          replayStartedAt={kind === 'live' ? undefined : replayStartedAt}
-          positionSeconds={currentTime}
           raised={controlsVisible}
         />
       )}
@@ -603,7 +610,7 @@ export function PlayerScreen() {
                 </>
               )}
 
-              {hasChat && (
+              {liveRoom && (
                 <ControlButton
                   compact
                   icon={chatOn ? 'chatbox-ellipses' : 'chatbox-ellipses-outline'}
