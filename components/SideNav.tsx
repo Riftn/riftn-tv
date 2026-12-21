@@ -60,6 +60,8 @@ const NAV_ROW_LEFT = NAV_ICON_LEFT - NAV_ITEM_PAD - NAV_ITEM_BORDER - FOCUS_SLOT
 /** How wide the rail grows when focus enters it. */
 // Wide enough for the longest label ("Themes & languages" and its translations).
 const NAV_EXPANDED_WIDTH = s(300);
+/** Room kept between the open rows and the panel's right edge. */
+const NAV_EXPANDED_INSET = s(24);
 
 export interface SideNavProps {
   active: NavKey;
@@ -112,18 +114,21 @@ export function SideNav({ active, onSelect }: SideNavProps) {
 
   return (
     <Animated.View style={[styles.wrapper, { width }]} pointerEvents="box-none">
-      <LinearGradient
-        // Solid under the labels, fading only past them: with the fade across
-        // the whole panel, the page behind (the Account sign-out button, card
-        // text) showed through and swallowed letters of the menu.
-        colors={[withAlpha(theme.page, 0.98), withAlpha(theme.page, 0.97), withAlpha(theme.page, 0)]}
-        locations={expanded ? [0, 0.86, 1] : [0, 0.5, 1]}
-        start={{ x: 0, y: 0.5 }}
-        end={{ x: 1, y: 0.5 }}
-        style={StyleSheet.absoluteFill}
-      />
+      {expanded ? (
+        // Open: one solid panel with a hard edge. The rows end inside it, so
+        // the focused pill can never hang over the page behind the menu.
+        <View style={[StyleSheet.absoluteFill, styles.panel, { backgroundColor: theme.page, borderColor: colors.border }]} />
+      ) : (
+        <LinearGradient
+          colors={[withAlpha(theme.page, 0.98), withAlpha(theme.page, 0.97), withAlpha(theme.page, 0)]}
+          locations={[0, 0.5, 1]}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={StyleSheet.absoluteFill}
+        />
+      )}
 
-      <TVFocusGuideView autoFocus style={styles.list}>
+      <TVFocusGuideView autoFocus style={[styles.list, expanded && styles.listExpanded]}>
         <View style={[styles.brand, !expanded && styles.brandCollapsed]}>
           {expanded ? (
             <Image
@@ -242,6 +247,14 @@ const styles = StyleSheet.create({
     // Leaves the closed rail exactly one square row wide, so the icon sits in
     // the middle of its row and under the brand mark.
     paddingRight: NAV_RAIL_WIDTH - NAV_ROW_LEFT - NAV_ITEM_SIZE - 2 * FOCUS_SLOT,
+  },
+  listExpanded: {
+    paddingRight: NAV_EXPANDED_INSET,
+  },
+  panel: {
+    borderRightWidth: s(1),
+    borderTopRightRadius: s(16),
+    borderBottomRightRadius: s(16),
   },
   items: {
     marginVertical: 'auto',

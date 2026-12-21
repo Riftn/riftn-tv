@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { BackHandler, ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
+import { Ionicons } from '@expo/vector-icons';
 import { Rail } from '../components/Rail';
 import { PosterCard } from '../components/PosterCard';
 import { StageArt } from '../components/StageArt';
@@ -212,7 +213,7 @@ export function StagesScreen() {
             >
               {(focused) => (
                 <View style={[styles.close, focused && styles.closeFocused]}>
-                  <Txt variant="card" color={focused ? colors.controlFocusedForeground : colors.foreground}>{t('Close')}</Txt>
+                  <Ionicons name="close" size={s(22)} color={focused ? colors.controlFocusedForeground : colors.foreground} />
                 </View>
               )}
             </Focusable>
@@ -251,8 +252,9 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
   },
   close: {
-    paddingHorizontal: spacing.xl,
+    width: s(44),
     height: s(44),
+    alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.button,
     backgroundColor: colors.control,
