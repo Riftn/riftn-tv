@@ -120,7 +120,7 @@ export function PosterCard({
           <View style={styles.meta}>
             <Txt
               variant="card"
-              numberOfLines={1}
+              numberOfLines={2}
               color={focused ? colors.foreground : colors.neutrals[200]}
             >
               {shownTitle}
@@ -179,6 +179,8 @@ const styles = StyleSheet.create({
   meta: {
     paddingBottom: spacing.sm,
     paddingTop: spacing.sm,
+    // The focus ring goes round the words too, so they keep off its edges.
+    paddingHorizontal: spacing.sm,
     gap: 2,
     minHeight: s(58),
   },
