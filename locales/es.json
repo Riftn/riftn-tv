@@ -244,5 +244,8 @@
   "Previous station": "Emisora anterior",
   "Next station": "Emisora siguiente",
   "{i} of {n} · Up / Down to change": "{i} de {n} · Arriba / Abajo para cambiar",
-  "{title} is offline right now. Moving to the next one…": "{title} no está disponible ahora. Pasando a la siguiente…"
+  "{title} is offline right now. Moving to the next one…": "{title} no está disponible ahora. Pasando a la siguiente…",
+  "sent {amount} Tokens": "envió {amount} Tokens",
+  "sent a tip": "envió una propina",
+  "Someone": "Alguien"
 }

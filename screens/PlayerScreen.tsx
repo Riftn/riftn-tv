@@ -23,6 +23,7 @@ import { ErrorState } from '../components/States';
 import { CommentsPanel, COMMENTS_PANEL_WIDTH } from '../components/CommentsPanel';
 import { WatchersPanel } from '../components/WatchersPanel';
 import { LiveChatOverlay } from '../components/LiveChatOverlay';
+import { LiveCheers } from '../components/LiveCheers';
 import { TipSheet } from '../components/TipSheet';
 import { PhoneTips } from '../components/PhoneTips';
 import { useTVEventHandler } from '../lib/tv';
@@ -542,6 +543,10 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
       )}
 
       {watchersOpen && !tipping && <WatchersPanel audience={audience.data} failed={audience.isError} />}
+
+      {kind === 'live' && !!streamId && !tipping && (
+        <LiveCheers streamId={streamId} hearts={!sideOpen} raised={controlsVisible} />
+      )}
 
       {liveRoom && (
         <LiveChatOverlay

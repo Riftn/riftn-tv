@@ -1,5 +1,6 @@
 import { apiClient } from '../lib/api.client';
-import type { BadgeHolder } from '../lib/badges';
+import { badgeTierFor, type BadgeHolder } from '../lib/badges';
+import { t } from '../lib/i18n';
 import { getFeed, type FeedItem } from './feed.service';
 
 /**
@@ -175,6 +176,77 @@ export async function getAudience(streamId: string): Promise<LiveAudience> {
   const body = res?.result ?? res;
   return { watching: Number(body?.watching) || 0, here: Array.isArray(body?.here) ? body.here : [] };
 }
+
+/** One thing somebody did in a live. */
+export interface LiveCheer {
+  _id?: string;
+  status?: string;
+  address?: string;
+  meta?: {
+    taps?: number;
+    amount?: number;
+    paidAmount?: number;
+    tokenAddress?: string;
+    paymentStatus?: string;
+    [key: string]: any;
+  };
+  account?: LiveAccount & BadgeHolder;
+}
+
+export interface LiveTip {
+  id: string;
+  name: string;
+  avatar: string | null;
+  tier: string | null;
+  /** Null when it was paid in another currency. */
+  tokens: number | null;
+}
+
+/** The latest hearts and tips in a live, newest first. Public. */
+export async function getLiveCheers(streamId: string): Promise<LiveCheer[]> {
+  const res = await apiClient.get<LiveCheer[] | { result?: LiveCheer[] }>(
+    `/live/${encodeURIComponent(streamId)}/activities`,
+    { params: { order: 'desc', limit: 60, exclude: 'JOINED,LEFT,MESSAGE,COMMENT,LIKE' }, withAuth: false },
+  );
+  const rows = Array.isArray(res) ? res : res?.result;
+  return Array.isArray(rows) ? rows : [];
+}
+
+/**
+ * Tells what is new since the last page it was given. The first page only sets
+ * the starting point: what happened before somebody tuned in is not replayed.
+ * A tip still being paid is left alone until it is confirmed.
+ */
+export function cheersReader(): (rows: LiveCheer[]) => { hearts: number; tips: LiveTip[] } {
+  let seen: Set<string> | null = null;
+  return (rows) => {
+    const ready = rows.filter((row) => !!row._id && (row.status === 'REACTION'
+      || (row.status === 'TIP' && (row.meta?.paymentStatus ?? 'confirmed') === 'confirmed')));
+    const before = seen;
+    seen = new Set([...(before ?? []), ...ready.map((row) => row._id!)].slice(-400));
+    if (!before) return { hearts: 0, tips: [] };
+    const fresh = ready.filter((row) => !before.has(row._id!));
+    return {
+      hearts: fresh.reduce((sum, row) => sum + (row.status === 'REACTION' ? Math.max(1, Number(row.meta?.taps) || 1) : 0), 0),
+      tips: fresh.filter((row) => row.status === 'TIP').reverse().map(toTip),
+    };
+  };
+}
+
+function toTip(row: LiveCheer): LiveTip {
+  const who = { ...row.meta, ...row.account } as LiveAccount & BadgeHolder;
+  const amount = Number(row.meta?.paidAmount ?? row.meta?.amount) || 0;
+  return {
+    id: row._id!,
+    name: who.displayName?.trim() || who.username || t('Someone'),
+    avatar: who.avatarImageUrl || null,
+    tier: badgeTierFor(who),
+    tokens: row.meta?.tokenAddress === APP_TOKENS && amount > 0 ? amount : null,
+  };
+}
+
+/** What a tip paid in Tokens carries where a coin address would be. */
+const APP_TOKENS = 'app-dhb';
 
 export async function getStream(streamId: string): Promise<LiveStream | null> {
   const res = await apiClient.get<LiveStream | { result?: LiveStream }>(

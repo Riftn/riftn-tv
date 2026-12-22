@@ -244,5 +244,8 @@
   "Previous station": "Vorige zender",
   "Next station": "Volgende zender",
   "{i} of {n} · Up / Down to change": "{i} van {n} · Omhoog / Omlaag om te wisselen",
-  "{title} is offline right now. Moving to the next one…": "{title} is nu offline. Door naar de volgende…"
+  "{title} is offline right now. Moving to the next one…": "{title} is nu offline. Door naar de volgende…",
+  "sent {amount} Tokens": "stuurde {amount} Tokens",
+  "sent a tip": "stuurde een fooi",
+  "Someone": "Iemand"
 }
