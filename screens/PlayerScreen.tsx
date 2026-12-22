@@ -21,6 +21,7 @@ import { Badge } from '../components/Badge';
 import { Focusable } from '../components/Focusable';
 import { ErrorState } from '../components/States';
 import { CommentsPanel, COMMENTS_PANEL_WIDTH } from '../components/CommentsPanel';
+import { WatchersPanel } from '../components/WatchersPanel';
 import { LiveChatOverlay } from '../components/LiveChatOverlay';
 import { TipSheet } from '../components/TipSheet';
 import { PhoneTips } from '../components/PhoneTips';
@@ -28,13 +29,14 @@ import { useTVEventHandler } from '../lib/tv';
 import { duration as fmtDuration, formatCount } from '../lib/format';
 import { reportBrokenChannel } from '../services/liveTv.service';
 import { countStationClick } from '../services/music.service';
-import { react, toggleSave } from '../services/engagement.service';
+import { heartLive, isPostLiked, react, toggleSave } from '../services/engagement.service';
 import { useAuth } from '../contexts/AuthContext';
 import { useFocusColors } from '../lib/useFocusColors';
 import { openCreator, stepQueue, streamParams } from '../lib/open';
-import { getStreamBuckets } from '../services/live.service';
+import { getAudience, getStreamBuckets } from '../services/live.service';
 import { handlePlayerBack, leavePlayer } from '../lib/playerBack';
 import { resumePosition, saveResumePoint } from '../lib/resume';
+import { behindLive, isBehindLive, liveStep } from '../lib/liveRewind';
 import { useTranslatedTitle } from '../lib/translateTitle';
 import { queryClient } from '../config/queryClient';
 import { colors, radius, spacing, OVERSCAN, s } from '../config/theme';
@@ -43,6 +45,8 @@ import { t } from '../lib/i18n';
 
 const CONTROLS_TIMEOUT_MS = 4_000;
 const SEEK_STEP_SECONDS = 10;
+/** How often a live asks how many are watching. */
+const AUDIENCE_POLL_MS = 15_000;
 /** How long a channel or station may sit on "Loading" before it counts as dead. */
 const STALL_MS = 15_000;
 /** How long the "offline" message stays up before the next channel plays. */
@@ -127,6 +131,7 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
     creatorAddress,
     creatorName,
     chatRoom,
+    streamId,
     replayStartedAt,
   } = route.params;
   const { isSignedIn } = useAuth();
@@ -186,8 +191,39 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
   const [savePending, setSavePending] = useState(false);
   const [tipping, setTipping] = useState(false);
 
+  // The live list does not say whether this account already liked the post, so
+  // it is asked once. Liking is a toggle on the server: guessing would take an
+  // existing like off.
+  const liveLiked = useRef<Promise<boolean> | null>(null);
+  useEffect(() => {
+    if (kind !== 'live' || tokenId === undefined || !isSignedIn) return;
+    let current = true;
+    const asked = isPostLiked(tokenId);
+    liveLiked.current = asked;
+    asked.then((yes) => { if (current && yes) setLiked(true); }).catch(() => {});
+    return () => { current = false; };
+  }, [kind, tokenId, isSignedIn]);
+
   const onLike = useCallback(async () => {
     if (tokenId === undefined || likePending) return;
+    // On a live every press is applause the streamer sees, as on the phone.
+    // The first one also likes the post, and pressing again never takes it off.
+    if (kind === 'live') {
+      if (streamId) heartLive(streamId).catch(() => {});
+      if (liked) return;
+      setLikePending(true);
+      setLiked(true);
+      try {
+        const already = await (liveLiked.current ?? isPostLiked(tokenId)).catch(() => isPostLiked(tokenId));
+        if (!already) await react(tokenId, 'like');
+        liveLiked.current = Promise.resolve(true);
+      } catch {
+        setLiked(false);
+      } finally {
+        setLikePending(false);
+      }
+      return;
+    }
     setLikePending(true);
     setLiked((v) => !v);
     try {
@@ -197,7 +233,7 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
     } finally {
       setLikePending(false);
     }
-  }, [likePending, tokenId]);
+  }, [kind, liked, likePending, streamId, tokenId]);
 
   const onSave = useCallback(async () => {
     if (tokenId === undefined || savePending) return;
@@ -224,6 +260,15 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
   const [controlsVisible, setControlsVisible] = useState(true);
   useEffect(() => navigation.addListener('blur', () => musicPlayback.pauseOnBlur(player)), [navigation, player]);
   const [commentsOpen, setCommentsOpen] = useState(false);
+  const [watchersOpen, setWatchersOpen] = useState(false);
+  /** Comments and "who is watching" share the column on the right. */
+  const sideOpen = commentsOpen || watchersOpen;
+  const audience = useQuery({
+    queryKey: ['live', 'audience', streamId],
+    queryFn: () => getAudience(streamId!),
+    enabled: kind === 'live' && !!streamId,
+    refetchInterval: AUDIENCE_POLL_MS,
+  });
   // Only live chat floats over the video. Replays share the comments disclosure.
   const liveRoom = kind === 'live' && chatRoom;
   const replayRoom = kind === 'video' && Number.isFinite(replayStartedAt) && chatRoom;
@@ -237,12 +282,21 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
   });
 
   const { isPlaying } = useEvent(player, 'playingChange', { isPlaying: player.playing });
-  const { currentTime } = useEvent(player, 'timeUpdate', {
+  const { currentTime, currentOffsetFromLive } = useEvent(player, 'timeUpdate', {
     currentTime: player.currentTime,
     currentLiveTimestamp: null,
     currentOffsetFromLive: null,
     bufferedPosition: 0,
   });
+
+  // A live can be rewound a few minutes, to go back to what a slow connection
+  // skipped, and then brought back to live.
+  const usualOffset = useRef<number | null>(null);
+  if (kind === 'live' && currentOffsetFromLive != null && Number.isFinite(currentOffsetFromLive) && isPlaying) {
+    usualOffset.current = Math.min(usualOffset.current ?? currentOffsetFromLive, currentOffsetFromLive);
+  }
+  const behind = kind === 'live' ? behindLive(currentOffsetFromLive, usualOffset.current) : 0;
+  const isBehind = isBehindLive(behind);
 
   // ── Resume ────────────────────────────────────────────────────────────────
   // Seek once, on the first ready. `readyToPlay` fires again after a buffer
@@ -287,8 +341,8 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
   const showControls = useCallback(() => {
     setControlsVisible(true);
     if (hideTimer.current) clearTimeout(hideTimer.current);
-    if (!song && !commentsOpen && !tipping) hideTimer.current = setTimeout(() => setControlsVisible(false), CONTROLS_TIMEOUT_MS);
-  }, [song, commentsOpen, tipping]);
+    if (!song && !sideOpen && !tipping) hideTimer.current = setTimeout(() => setControlsVisible(false), CONTROLS_TIMEOUT_MS);
+  }, [song, sideOpen, tipping]);
 
   useEffect(() => {
     showControls();
@@ -340,12 +394,19 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
 
   const seekBy = useCallback(
     (delta: number) => {
-      if (isLive) return;
-      player.seekBy(delta);
+      if (kind === 'channel') return;
+      const step = kind === 'live' ? liveStep(delta, player.currentTime, behind) : delta;
+      if (step) player.seekBy(step);
       showControls();
     },
-    [isLive, player, showControls],
+    [behind, kind, player, showControls],
   );
+
+  const goLive = useCallback(() => {
+    if (behind > 0) player.seekBy(behind);
+    player.play();
+    showControls();
+  }, [behind, player, showControls]);
 
   /**
    * Remote keys that are not focus movement. Focus movement is deliberately
@@ -355,7 +416,7 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
   useTVEventHandler(
     useCallback(
       (evt: { eventType: string }) => {
-        if (!navigation.isFocused() || exhausted || tipping || commentsOpen) return;
+        if (!navigation.isFocused() || exhausted || tipping || sideOpen) return;
         switch (evt.eventType) {
           case 'playPause':
             togglePlay();
@@ -378,20 +439,21 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
             break;
         }
       },
-      [navigation, exhausted, tipping, commentsOpen, controlsVisible, stepPlayback, showControls, togglePlay],
+      [navigation, exhausted, tipping, sideOpen, controlsVisible, stepPlayback, showControls, togglePlay],
     ),
   );
 
   // The remote's Back button arrives as Android hardware back.
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () =>
-      handlePlayerBack(navigation, { exhausted, commentsOpen: commentsOpen && !tipping, tipping }, () => {
+      handlePlayerBack(navigation, { exhausted, commentsOpen: sideOpen && !tipping, tipping }, () => {
         setCommentsOpen(false);
+        setWatchersOpen(false);
         showControls();
       }),
     );
     return () => sub.remove();
-  }, [exhausted, commentsOpen, tipping, navigation, showControls]);
+  }, [exhausted, sideOpen, tipping, navigation, showControls]);
 
   const progress = useMemo(() => {
     if (isLive || !total) return 0;
@@ -421,7 +483,7 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
       {!song && (
         <VideoView
           player={player}
-          style={commentsOpen ? [StyleSheet.absoluteFill, { right: SIDE_INSET }] : StyleSheet.absoluteFill}
+          style={sideOpen ? [StyleSheet.absoluteFill, { right: SIDE_INSET }] : StyleSheet.absoluteFill}
           contentFit="contain"
           nativeControls={false}
           fullscreenOptions={{ enable: false }}
@@ -479,10 +541,12 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
         </CommentsPanel>
       )}
 
+      {watchersOpen && !tipping && <WatchersPanel audience={audience.data} failed={audience.isError} />}
+
       {liveRoom && (
         <LiveChatOverlay
           room={liveRoom}
-          visible={chatOn && !commentsOpen && !tipping}
+          visible={chatOn && !sideOpen && !tipping}
           raised={controlsVisible}
         />
       )}
@@ -490,7 +554,7 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
       {/* With the chrome hidden nothing on screen can hold focus, and some
           remotes then deliver OK nowhere. This invisible full-screen target
           holds focus instead, so OK (or a tap) always brings the bar back. */}
-      {!controlsVisible && !commentsOpen && !tipping && (
+      {!controlsVisible && !sideOpen && !tipping && (
         <Focusable
           onPress={showControls}
           autoFocus
@@ -507,19 +571,25 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
         <>
           {!song && <LinearGradient
             colors={['rgba(1,3,5,0.85)', 'transparent']}
-            style={styles.topScrim}
+            style={[styles.topScrim, sideOpen && { right: SIDE_INSET }]}
             pointerEvents="none"
           />}
           {!song && <LinearGradient
             colors={['transparent', 'rgba(1,3,5,0.92)']}
-            style={styles.bottomScrim}
+            style={[styles.bottomScrim, sideOpen && { right: SIDE_INSET }]}
             pointerEvents="none"
           />}
 
-          {!song && <View style={[styles.topBar, commentsOpen && { right: SIDE_INSET }]} pointerEvents="none">
+          {!song && <View style={[styles.topBar, sideOpen && { right: SIDE_INSET }]} pointerEvents="none">
             {(isLive || hasQueue) && (
               <View style={styles.badgeRow}>
                 {isLive && <Badge label={kind === 'channel' ? t('Live TV') : t('Live')} tone="live" />}
+                {!!audience.data && (
+                  <Txt variant="meta" color={colors.neutrals[300]}>{t('{n} watching', { n: formatCount(audience.data.watching) })}</Txt>
+                )}
+                {isBehind && (
+                  <Txt variant="meta" color={colors.neutrals[300]}>{t('{time} behind live', { time: fmtDuration(behind) })}</Txt>
+                )}
                 {lives.length > 1 && (
                   <Txt variant="meta" color={colors.neutrals[300]}>{t('Up / Down for the next live · {n} on now', { n: formatCount(lives.length) })}</Txt>
                 )}
@@ -545,7 +615,7 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
           </View>}
 
           <View
-            style={[styles.bottomBar, song && { bottom: OVERSCAN.y }, commentsOpen && { right: SIDE_INSET }]}
+            style={[styles.bottomBar, song && { bottom: OVERSCAN.y }, sideOpen && { right: SIDE_INSET }]}
             onLayout={song ? e => setSongControlsHeight(e.nativeEvent.layout.height) : undefined}
           >
             {!isLive && !song && (
@@ -563,7 +633,7 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
             )}
 
             <View style={[styles.buttons, song && styles.songButtons]}>
-              {!isLive && (
+              {kind !== 'channel' && (
                 <ControlButton
                   icon="play-back"
                   label={t('Rewind {n} seconds', { n: SEEK_STEP_SECONDS })}
@@ -590,12 +660,15 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
                   onPress={() => stepPlayback(1)}
                 />
               )}
-              {!isLive && (
+              {kind !== 'channel' && (
                 <ControlButton
                   icon="play-forward"
                   label={t('Fast forward {n} seconds', { n: SEEK_STEP_SECONDS })}
                   onPress={() => seekBy(SEEK_STEP_SECONDS)}
                 />
+              )}
+              {kind === 'live' && (
+                <ControlButton icon="radio-outline" label={t('Go to live')} onPress={goLive} />
               )}
               {song && !!lyrics?.length && (
                 <ControlButton
@@ -662,6 +735,18 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
                 />
               )}
 
+              {kind === 'live' && !!streamId && (
+                <ControlButton
+                  icon={watchersOpen ? 'people' : 'people-outline'}
+                  label={t('Who is watching')}
+                  onPress={() => {
+                    setWatchersOpen((v) => !v);
+                    setCommentsOpen(false);
+                    showControls();
+                  }}
+                />
+              )}
+
               {/* Reading the room. Offered signed out too — the comments are
                   public, and a television is mostly a signed-out device. */}
               {tokenId !== undefined && (
@@ -670,6 +755,7 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
                   label={t('Comments')}
                   onPress={() => {
                     setCommentsOpen((v) => !v);
+                    setWatchersOpen(false);
                     showControls();
                   }}
                 />

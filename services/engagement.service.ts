@@ -71,6 +71,21 @@ export async function react(
   }
 }
 
+/** Whether this account already reacted to the post, in any positive way. */
+export async function isPostLiked(tokenId: number | string): Promise<boolean> {
+  const res = await apiClient.get<any>(`/nft_info/${tokenId}`);
+  return !!(res?.result ?? res)?.isLiked;
+}
+
+/**
+ * A heart sent into a live. The streamer sees it fly and their like counter
+ * moves, the same as a tap on the phone. Applause, not a toggle: pressing
+ * again sends another one.
+ */
+export async function heartLive(streamId: string): Promise<void> {
+  await apiClient.post(`/live/${encodeURIComponent(streamId)}/reaction`, { reactionType: 'HEART' });
+}
+
 /** Toggles server-side, same as reacting. */
 export async function toggleSave(tokenId: number | string): Promise<boolean> {
   const res = await apiClient.post<{ result?: any }>('/savePost', {
