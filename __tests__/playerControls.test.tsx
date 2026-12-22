@@ -28,6 +28,7 @@ jest.mock('expo-keep-awake', () => ({ useKeepAwake: jest.fn() }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'Gradient' }));
 jest.mock('@expo/vector-icons', () => ({ Ionicons: 'Icon' }));
 jest.mock('../contexts/AuthContext', () => ({ useAuth: () => ({ isSignedIn: true }) }));
+jest.mock('../components/PhoneTips', () => ({ PhoneTips: () => null }));
 jest.mock('../lib/tv', () => ({
   useTVEventHandler: (fn: typeof mockRemote) => { mockRemote = fn; }, TVFocusGuideView: 'Guide',
 }));

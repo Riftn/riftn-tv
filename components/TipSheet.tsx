@@ -150,6 +150,7 @@ export function TipSheet({
           <>
             <Txt variant="title">{t('Tip')}{' '}{recipientName || 'this creator'}</Txt>
             <Txt variant="meta" color={colors.mutedForeground}>{t('You will approve it on your phone — this television cannot move funds.')}</Txt>
+            <Txt variant="meta" color={colors.mutedForeground}>{t('Or tip any amount from your phone: Settings → Privacy → TV requests.')}</Txt>
             <View style={styles.amounts}>
               {QUICK_AMOUNTS.map((value, index) => (
                 <Focusable
