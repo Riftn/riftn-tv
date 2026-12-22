@@ -23,6 +23,7 @@ import { ErrorState } from '../components/States';
 import { CommentsPanel, COMMENTS_PANEL_WIDTH } from '../components/CommentsPanel';
 import { LiveChatOverlay } from '../components/LiveChatOverlay';
 import { TipSheet } from '../components/TipSheet';
+import { PhoneTips } from '../components/PhoneTips';
 import { useTVEventHandler } from '../lib/tv';
 import { duration as fmtDuration, formatCount } from '../lib/format';
 import { reportBrokenChannel } from '../services/liveTv.service';
@@ -692,6 +693,8 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
           </View>
         </>
       )}
+
+      {isSignedIn && tokenId !== undefined && !!creatorAddress && <PhoneTips tokenId={tokenId} />}
 
       {tipping && tokenId !== undefined && !!creatorAddress && (
         <TipSheet
