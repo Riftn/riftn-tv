@@ -14,6 +14,8 @@ import { t } from '../lib/i18n';
 const VISIBLE_LINES = 7;
 // Leave space for the composer and scrollable comments below the replay.
 const REPLAY_LINES = 2;
+/** Rows of text a replay message may take before it is shortened. */
+const REPLAY_TEXT_LINES = 6;
 const POLL_MS = 3_000;
 
 /**
@@ -84,7 +86,8 @@ export function LiveChatOverlay({
           {loading ? t('Loading chat…') : isReplay ? t('No chat yet at this point.') : t('Nobody has said anything yet.')}
         </Txt>
       ) : (
-        lines.map((line) => (
+        <View style={styles.lines}>
+        {lines.map((line) => (
           <View key={line.id} style={styles.line}>
             {line.avatar ? (
               <Image source={{ uri: line.avatar }} style={avatarStyle} contentFit="cover" cachePolicy="memory-disk" />
@@ -102,12 +105,15 @@ export function LiveChatOverlay({
                   <Image source={badgeArt(line.tier)} style={styles.badge} contentFit="contain" accessibilityLabel={line.tier ?? undefined} />
                 )}
               </View>
-              <Txt variant="card" numberOfLines={isReplay ? 1 : 3}>
+              {/* The whole message, however long: when the column is full the
+                  oldest lines slide out at the top instead. */}
+              <Txt variant="card" numberOfLines={isReplay ? REPLAY_TEXT_LINES : undefined}>
                 {line.text}
               </Txt>
             </View>
           </View>
-        ))
+        ))}
+        </View>
       )}
     </View>
   );
@@ -130,6 +136,7 @@ const styles = StyleSheet.create({
     right: OVERSCAN.x,
     bottom: OVERSCAN.y,
     width: s(330),
+    maxHeight: '78%',
     paddingHorizontal: spacing.md,
     paddingTop: spacing.md,
     paddingBottom: spacing.sm,
@@ -139,10 +146,17 @@ const styles = StyleSheet.create({
   columnRaised: {
     // Clear of the control bar (buttons plus the progress row).
     bottom: OVERSCAN.y + s(150),
+    maxHeight: '55%',
   },
   scrim: {
     ...StyleSheet.absoluteFillObject,
     borderRadius: s(14),
+  },
+  lines: {
+    flexShrink: 1,
+    overflow: 'hidden',
+    justifyContent: 'flex-end',
+    gap: spacing.sm,
   },
   heading: {
     marginBottom: s(2),

@@ -27,7 +27,8 @@ describe('live chat lines', () => {
         content: 'second',
         messageType: 'text',
         createdAt: '2026-11-08T15:39:31.000Z',
-        sender: { username: 'bob', badgeLock: { tier: 'King Cobra' } },
+        // Earned when it cost less: kept while the balance still covers that.
+        sender: { username: 'bob', badgeBalance: 120_000, badgeLock: { tier: 'King Cobra', requirement: 110_000 } },
       },
       { id: 'g', content: 'https://gif', messageType: 'gif', createdAt: '2026-11-08T15:39:32.000Z' },
       { id: 'e', content: '   ', messageType: 'text', createdAt: '2026-11-08T15:39:33.000Z' },

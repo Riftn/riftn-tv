@@ -10,6 +10,7 @@ import { Txt } from './Txt';
 import { Focusable } from './Focusable';
 import { getComments, postComment } from '../services/comments.service';
 import { colors, radius, spacing, OVERSCAN, s } from '../config/theme';
+import { badgeArt } from '../lib/badges';
 import { t } from '../lib/i18n';
 
 /**
@@ -134,10 +135,17 @@ export function CommentsPanel({
                 <Image source={{ uri: comment.avatar }} style={avatarStyle} contentFit="cover" />
               )}
               <View style={styles.body}>
-                <Txt variant="meta" color={colors.neutrals[300]} numberOfLines={1}>
-                  {comment.author}
-                  {comment.when ? `  ·  ${comment.when}` : ''}
-                </Txt>
+                <View style={styles.nameRow}>
+                  <Txt variant="meta" color={colors.neutrals[300]} numberOfLines={1} style={styles.name}>
+                    {comment.author}
+                  </Txt>
+                  {!!badgeArt(comment.tier) && (
+                    <Image source={badgeArt(comment.tier)} style={badgeStyle} contentFit="contain" accessibilityLabel={comment.tier ?? undefined} />
+                  )}
+                  {!!comment.when && (
+                    <Txt variant="meta" color={colors.neutrals[300]} numberOfLines={1}>{`·  ${comment.when}`}</Txt>
+                  )}
+                </View>
                 <Txt variant="body" numberOfLines={6}>
                   {comment.text}
                 </Txt>
@@ -162,6 +170,8 @@ const avatarStyle = {
   borderRadius: avatarRadius(s(44)),
   backgroundColor: colors.neutrals[800],
 } as const;
+
+const badgeStyle = { width: s(20), height: s(20) } as const;
 
 const styles = StyleSheet.create({
   panel: {
@@ -219,6 +229,14 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.sm,
+  },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: s(6),
+  },
+  name: {
+    flexShrink: 1,
   },
   body: {
     flex: 1,
