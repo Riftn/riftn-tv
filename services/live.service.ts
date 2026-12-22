@@ -1,4 +1,5 @@
 import { apiClient } from '../lib/api.client';
+import type { BadgeHolder } from '../lib/badges';
 import { getFeed, type FeedItem } from './feed.service';
 
 /**
@@ -157,6 +158,22 @@ export async function getStreamBuckets(): Promise<StreamBuckets> {
       .sort(soonestFirst),
     replay,
   };
+}
+
+export interface LiveAudience {
+  /** Everyone in the live, signed in or not. */
+  watching: number;
+  /** The signed in ones, newest first. */
+  here: (LiveAccount & Pick<BadgeHolder, 'badgeLock' | 'hideBadgeAndBalance'>)[];
+}
+
+/** Who is in a live right now. Public. */
+export async function getAudience(streamId: string): Promise<LiveAudience> {
+  const res = await apiClient.get<Partial<LiveAudience> & { result?: Partial<LiveAudience> }>(
+    `/live/${encodeURIComponent(streamId)}/audience`,
+  );
+  const body = res?.result ?? res;
+  return { watching: Number(body?.watching) || 0, here: Array.isArray(body?.here) ? body.here : [] };
 }
 
 export async function getStream(streamId: string): Promise<LiveStream | null> {

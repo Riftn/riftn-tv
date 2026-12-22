@@ -1,5 +1,6 @@
 import { apiClient } from '../lib/api.client';
 import { avatarUrl } from '../lib/media';
+import { badgeTierFor, type BadgeHolder } from '../lib/badges';
 
 /**
  * A stream's chat, read over REST.
@@ -20,13 +21,11 @@ interface RawChatMessage {
   content?: string;
   messageType?: string;
   createdAt?: string;
-  sender?: {
+  sender?: BadgeHolder & {
     address?: string;
-    username?: string;
     displayName?: string;
     avatarUrl?: string;
     isModerator?: boolean;
-    badgeLock?: { tier?: string } | null;
   };
 }
 
@@ -59,7 +58,7 @@ export function toChatLines(raw: RawChatMessage[]): ChatLine[] {
       name: sender.displayName || sender.username || 'Someone',
       avatar: sender.avatarUrl ? avatarUrl(sender.avatarUrl, 48) : '',
       text,
-      tier: sender.badgeLock?.tier ?? null,
+      tier: badgeTierFor(sender),
       moderator: !!sender.isModerator,
       at: m.createdAt ? Date.parse(m.createdAt) || 0 : 0,
     });

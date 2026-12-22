@@ -1,5 +1,6 @@
 import { apiClient } from '../lib/api.client';
 import { avatarUrl } from '../lib/media';
+import { badgeTierFor, type BadgeHolder } from '../lib/badges';
 import { timeAgo } from '../lib/format';
 
 /**
@@ -19,6 +20,8 @@ interface RawComment {
   createdAt: string;
   likeCount?: number;
   parentId?: number | null;
+  /** The writer's account, with their badge. */
+  user?: BadgeHolder;
   writor?: {
     username?: string;
     displayName?: string;
@@ -38,6 +41,8 @@ export interface TvComment {
   author: string;
   avatar: string;
   text: string;
+  /** Badge tier name, or null. */
+  tier: string | null;
   when: string;
   likes: number;
 }
@@ -64,6 +69,7 @@ export async function getComments(
       id: String(c.id),
       author: c.writor?.displayName || c.writor?.username || 'Someone',
       avatar: avatarUrl(c.writor?.avatarUrl, 64),
+      tier: badgeTierFor(c.user),
       text: (c.content || '').trim(),
       when: timeAgo(c.createdAt),
       likes: c.likeCount ?? 0,
