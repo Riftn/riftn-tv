@@ -244,5 +244,8 @@
   "Previous station": "Önceki istasyon",
   "Next station": "Sonraki istasyon",
   "{i} of {n} · Up / Down to change": "{i} / {n} · Değiştirmek için Yukarı / Aşağı",
-  "{title} is offline right now. Moving to the next one…": "{title} şu anda yayında değil. Sıradakine geçiliyor…"
+  "{title} is offline right now. Moving to the next one…": "{title} şu anda yayında değil. Sıradakine geçiliyor…",
+  "sent {amount} Tokens": "{amount} Token gönderdi",
+  "sent a tip": "bahşiş gönderdi",
+  "Someone": "Birisi"
 }

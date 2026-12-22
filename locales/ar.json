@@ -244,5 +244,8 @@
   "Previous station": "المحطة السابقة",
   "Next station": "المحطة التالية",
   "{i} of {n} · Up / Down to change": "{i} من {n} · أعلى / أسفل للتبديل",
-  "{title} is offline right now. Moving to the next one…": "{title} غير متاحة الآن. ننتقل إلى التالية…"
+  "{title} is offline right now. Moving to the next one…": "{title} غير متاحة الآن. ننتقل إلى التالية…",
+  "sent {amount} Tokens": "أرسل {amount} Tokens",
+  "sent a tip": "أرسل إكرامية",
+  "Someone": "شخص ما"
 }

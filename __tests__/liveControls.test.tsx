@@ -36,6 +36,7 @@ jest.mock('../components/AudioPost', () => ({ useTrackLyrics: jest.fn() }));
 jest.mock('../components/Focusable', () => ({ Focusable: () => null }));
 jest.mock('../components/CommentsPanel', () => ({ COMMENTS_PANEL_WIDTH: 300, CommentsPanel: () => null }));
 jest.mock('../components/LiveChatOverlay', () => ({ LiveChatOverlay: () => null }));
+jest.mock('../components/LiveCheers', () => ({ LiveCheers: () => null }));
 jest.mock('../components/TipSheet', () => ({ TipSheet: () => null }));
 jest.mock('../services/liveTv.service', () => ({}));
 jest.mock('../services/engagement.service', () => ({
