@@ -14,10 +14,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 0dac5ef3866236dbd70a7430160361cc614d70d2
+          ref: 9c75b113c9ad3df4c29347f00cc6816bfce6893a
           persist-credentials: false
       - name: Verify TV inputs for f7802d8af48173bb57e819dcffb5dc664752b4c0
-        run: test "$(git rev-parse HEAD^{tree})" = "517fb033f198ea433841c0bb951d8a7b8d4eb657"
+        run: test "$(git rev-parse HEAD^{tree})" = "19e86cf87c79efb1eadd1f1b68e1574502345b5a"
 
       - uses: actions/setup-node@v4
         with:
