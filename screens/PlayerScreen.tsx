@@ -10,7 +10,7 @@ import { StackActions } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { musicPlayback } from '../lib/musicPlayback';
-import { useVideoPlayer, VideoView, type VideoPlayer } from 'expo-video';
+import { useVideoPlayer, type VideoPlayer } from 'expo-video';
 import { useEvent } from 'expo';
 import { useKeepAwake } from 'expo-keep-awake';
 import { Ionicons } from '@expo/vector-icons';
@@ -23,6 +23,7 @@ import { ErrorState } from '../components/States';
 import { CommentsPanel, COMMENTS_PANEL_WIDTH } from '../components/CommentsPanel';
 import { WatchersPanel } from '../components/WatchersPanel';
 import { LiveChatOverlay } from '../components/LiveChatOverlay';
+import { LiveVideo } from '../components/LiveVideo';
 import { LiveCheers } from '../components/LiveCheers';
 import { TipSheet } from '../components/TipSheet';
 import { PhoneTips } from '../components/PhoneTips';
@@ -482,13 +483,10 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
   return (
     <View style={styles.root}>
       {!song && (
-        <VideoView
+        <LiveVideo
           player={player}
-          style={sideOpen ? [StyleSheet.absoluteFill, { right: SIDE_INSET }] : StyleSheet.absoluteFill}
-          contentFit="contain"
-          nativeControls={false}
-          fullscreenOptions={{ enable: false }}
-          allowsPictureInPicture={false}
+          streamId={kind === 'live' ? streamId : undefined}
+          right={sideOpen ? SIDE_INSET : 0}
         />
       )}
 

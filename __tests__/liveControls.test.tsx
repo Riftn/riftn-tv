@@ -5,7 +5,7 @@ import { heartLive, isPostLiked, react } from '../services/engagement.service';
 const { act, create } = require('react-test-renderer');
 const mockPlayer = {
   status: 'readyToPlay', playing: true, currentTime: 300, duration: 0,
-  play: jest.fn(), pause: jest.fn(), seekBy: jest.fn(),
+  play: jest.fn(), pause: jest.fn(), seekBy: jest.fn(), addListener: jest.fn(() => ({ remove: jest.fn() })),
 };
 let mockOffset = 6;
 const mockNav = { isFocused: jest.fn(() => true), addListener: jest.fn(() => () => {}), dispatch: jest.fn() };
