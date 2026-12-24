@@ -46,6 +46,7 @@ jest.mock('../services/liveTv.service', () => ({}));
 jest.mock('../services/engagement.service', () => ({}));
 jest.mock('../services/music.service', () => ({}));
 jest.mock('../services/live.service', () => ({}));
+jest.mock('../services/tvTip.service', () => ({ tvTipRoom: () => new Promise(() => {}) }));
 jest.mock('../services/tvRequest.service', () => ({ requestTip: jest.fn(), pollRequest: jest.fn() }));
 
 it('keeps replay chat in Comments and prevents covered player controls from handling remote input', () => {
