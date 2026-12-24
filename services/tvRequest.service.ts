@@ -6,10 +6,9 @@ const log = createLogger('tvRequest');
 /**
  * Asking the account owner's phone to sign something.
  *
- * The television holds a session that cannot move funds — no wallet key ever
- * reaches it. So a tip is not a transaction this app makes; it is a request
- * this app raises, which the owner's phone approves and submits with the wallet
- * it already has unlocked.
+ * Small tips from tokens go straight through (tvTip.service). Everything past
+ * the daily limit is a request this app raises, which the owner's phone
+ * approves and submits.
  *
  * What goes over the wire is INTENT, never contract parameters. The TV says
  * "100 tokens to this address, for this post"; the phone resolves the token

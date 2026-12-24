@@ -100,7 +100,7 @@ export function SignInScreen({ onDone }: { onDone?: () => void }) {
       <View style={styles.copy}>
         <Txt variant="title">{t('Sign in to Riftn')}</Txt>
         <Txt variant="body" color={colors.mutedForeground}>{t('Signing in puts everything you have saved on the home screen, and carries your likes across from your phone.')}</Txt>
-        <Txt variant="meta" color={colors.dimForeground} style={styles.assurance}>{t('A television can watch, and only watch. Tipping, posting and anything that moves funds still needs your wallet on your phone — this device never holds a key. You can sign this TV out at any time from Settings → Active sessions on another device.')}</Txt>
+        <Txt variant="meta" color={colors.dimForeground} style={styles.assurance}>{t('This TV can send small tips from your tokens, up to a daily limit. Posting and anything bigger still needs your phone, and this device never holds your wallet key. You can switch TV tips off in Settings → Privacy, or sign this TV out in Settings → Active sessions, on another device.')}</Txt>
       </View>
 
       <View style={styles.form}>

@@ -43,7 +43,7 @@ export function AccountScreen() {
         <Note
           icon="wallet-outline"
           title={t('Your wallet stays on your phone')}
-          body={t('Everything you have saved is on the home screen, and your likes carry across from your phone. Tips you start here are approved on your phone with a QR code. This TV never holds your wallet key.')}
+          body={t('Everything you have saved is on the home screen, and your likes carry across from your phone. Small tips go straight from this TV; bigger ones are approved on your phone with a QR code. This TV never holds your wallet key.')}
         />
         <Note
           icon="shield-checkmark-outline"
