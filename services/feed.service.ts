@@ -1,3 +1,4 @@
+import { ratingAllowed } from '../lib/storefront';
 import { playbackSources } from '../lib/media';
 import { apiClient } from '../lib/api.client';
 
@@ -224,6 +225,7 @@ export async function getSavedPosts(params: {
 export function isPlayableOnTv(item: FeedItem): boolean {
   // Mixed feeds include photos and text with token IDs. Only infer the
   // format for older posts without a type, as the profile reels do.
+  if (!ratingAllowed(item) || !ratingAllowed(item.stream)) return false;
   const type = item.postType;
   const legacyVideo = !type && (item.videoUrl?.trim() || item.videoExt?.trim());
   if (type !== 'video' && type !== 'short' && !legacyVideo) return false;

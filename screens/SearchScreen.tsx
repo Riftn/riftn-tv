@@ -19,6 +19,7 @@ import {
   resolveViewCount,
 } from '../services/feed.service';
 import { searchChannels } from '../services/liveTv.service';
+import { WORLD_CHANNELS_ENABLED } from '../lib/storefront';
 import { searchAccounts } from '../services/user.service';
 import { posterUrl } from '../lib/media';
 import { openFeedItem, openChannel, openCreator } from '../lib/open';
@@ -77,7 +78,7 @@ export function SearchScreen() {
   const channels = useQuery({
     queryKey: ['search', 'channels', query],
     queryFn: () => searchChannels(query, 24),
-    enabled,
+    enabled: enabled && WORLD_CHANNELS_ENABLED,
   });
 
   const accounts = useQuery({
@@ -115,7 +116,7 @@ export function SearchScreen() {
             onChangeText={setRaw}
             onFocus={() => setInputFocused(true)}
             onBlur={() => setInputFocused(false)}
-            placeholder={t('Creators, videos, channels')}
+            placeholder={WORLD_CHANNELS_ENABLED ? t('Creators, videos, channels') : t('Creators and videos')}
             placeholderTextColor={colors.dimForeground}
             style={styles.input}
             autoCorrect={false}
@@ -148,7 +149,9 @@ export function SearchScreen() {
         <EmptyState
           icon="search-outline"
           title={t('What are you looking for?')}
-          detail={t('Type at least two characters to search Riftn videos and live TV channels.')}
+          detail={WORLD_CHANNELS_ENABLED
+            ? t('Type at least two characters to search Riftn videos and live TV channels.')
+            : t('Type at least two characters to search Riftn creators and videos.')}
         />
       )}
 

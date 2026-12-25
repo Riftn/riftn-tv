@@ -20,19 +20,21 @@ import { t } from '../lib/i18n';
  * Signed in, a "Write a comment" box sits on top: the system keyboard (or
  * voice typing) fills it, OK on the Send button posts it.
  *
- * Every row is focusable and does nothing when pressed. That is deliberate:
- * the focus ring is the only cursor a TV has, so a list you cannot move
+ * Every row is focusable, and OK on one offers to report it. The focus ring is the only cursor a TV has, so a list you cannot move
  * through is a list you cannot read past the first screenful — the ring is
  * what scrolls it.
  */
 export function CommentsPanel({
   tokenId,
   visible,
+  onReport,
   children,
 }: {
   children?: React.ReactNode;
   tokenId: string | number;
   visible: boolean;
+  /** Opens the report sheet for one comment. */
+  onReport?: (commentId: string) => void;
 }) {
   const { isSignedIn } = useAuth();
   const queryClient = useQueryClient();
@@ -105,6 +107,9 @@ export function CommentsPanel({
           </Focusable>
         </View>
       )}
+      <Txt variant="meta" color={colors.neutrals[400]} style={styles.heading}>
+        {isSignedIn ? t('Press OK on a comment to report it. Riftn rules: riftn.com/docs/terms') : t('Press OK on a comment to report it.')}
+      </Txt>
       {sendError && (
         <Txt variant="meta" color={colors.neutrals[300]} style={styles.heading}>{t('Comment could not be posted. Try again.')}</Txt>
       )}
@@ -125,6 +130,7 @@ export function CommentsPanel({
         {comments.map((comment, index) => (
           <Focusable
             key={comment.id}
+            onPress={onReport && (() => onReport(comment.id))}
             autoFocus={index === 0 && !isSignedIn}
             scaleOnFocus={false}
             borderRadius={radius.md}

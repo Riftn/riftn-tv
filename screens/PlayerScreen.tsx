@@ -27,6 +27,9 @@ import { LiveVideo } from '../components/LiveVideo';
 import { LiveCheers } from '../components/LiveCheers';
 import { TipSheet } from '../components/TipSheet';
 import { PhoneTips } from '../components/PhoneTips';
+import { ReportSheet } from '../components/ReportSheet';
+import type { ReportTarget } from '../services/report.service';
+import { TIPS_ENABLED } from '../lib/storefront';
 import { useTVEventHandler } from '../lib/tv';
 import { duration as fmtDuration, formatCount } from '../lib/format';
 import { reportBrokenChannel } from '../services/liveTv.service';
@@ -191,7 +194,10 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
   const [saved, setSaved] = useState(!!route.params.isSaved);
   const [likePending, setLikePending] = useState(false);
   const [savePending, setSavePending] = useState(false);
-  const [tipping, setTipping] = useState(false);
+  const [tipOpen, setTipping] = useState(false);
+  const [reporting, setReporting] = useState<ReportTarget | null>(null);
+  /** The tip and report sheets both cover the player and own the remote. */
+  const tipping = tipOpen || !!reporting;
 
   // The live list does not say whether this account already liked the post, so
   // it is asked once. Liking is a toggle on the server: guessing would take an
@@ -528,7 +534,11 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
       {/* Over the picture, not instead of it: the film keeps playing while the
           comments are read, which is the point of a side channel. */}
       {tokenId !== undefined && (
-        <CommentsPanel tokenId={tokenId} visible={commentsOpen && !tipping}>
+        <CommentsPanel
+          tokenId={tokenId}
+          visible={commentsOpen && !tipping}
+          onReport={(id) => setReporting({ kind: 'comment', id })}
+        >
           {replayRoom && (
             <LiveChatOverlay
               room={replayRoom}
@@ -711,7 +721,7 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
                   {/* Only when there is somebody to pay. A Tip button that
                       opens a sheet and then discovers it has no recipient is
                       worse than no button. */}
-                  {!!creatorAddress && (
+                  {TIPS_ENABLED && !!creatorAddress && (
                     <ControlButton
                       icon="diamond-outline"
                       label={t('Tip')}
@@ -777,6 +787,18 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
                 />
               )}
 
+              {/* Offered signed out too: the sheet says how to report from there. */}
+              {tokenId !== undefined && (
+                <ControlButton
+                  icon="flag-outline"
+                  label={t('Report')}
+                  onPress={() => {
+                    if (hideTimer.current) clearTimeout(hideTimer.current);
+                    setReporting({ kind: 'content', id: tokenId });
+                  }}
+                />
+              )}
+
               <ControlButton icon="arrow-back-outline" label={t('Back')} onPress={() => leavePlayer(navigation)} />
             </View>
           </View>
@@ -785,7 +807,18 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
 
       {isSignedIn && tokenId !== undefined && !!creatorAddress && <PhoneTips tokenId={tokenId} />}
 
-      {tipping && tokenId !== undefined && !!creatorAddress && (
+      {!!reporting && (
+        <ReportSheet
+          target={reporting}
+          isSignedIn={isSignedIn}
+          onClose={() => {
+            setReporting(null);
+            showControls();
+          }}
+        />
+      )}
+
+      {tipOpen && tokenId !== undefined && !!creatorAddress && (
         <TipSheet
           tokenId={tokenId}
           recipient={creatorAddress}
