@@ -1,11 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, AppState, Easing, StyleSheet, View } from 'react-native';
-import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { Avatar } from './Avatar';
 import { Txt } from './Txt';
 import { getLiveCheers, cheersReader, type LiveTip } from '../services/live.service';
-import { badgeArt } from '../lib/badges';
+import { NameBadge } from './NameBadge';
 import { tokenAmount } from '../lib/format';
 import { colors, radius, spacing, OVERSCAN, s } from '../config/theme';
 import { t } from '../lib/i18n';
@@ -105,7 +104,7 @@ export function LiveCheers({ streamId, hearts, raised }: {
           <View style={styles.tipBody}>
             <View style={styles.nameRow}>
               <Txt variant="card" numberOfLines={1} style={styles.name}>{tip.name}</Txt>
-              {!!badgeArt(tip.tier) && <Image source={badgeArt(tip.tier)} style={styles.badge} contentFit="contain" />}
+              <NameBadge address={tip.address} tier={tip.tier} variant="card" />
             </View>
             <Txt variant="meta" color={colors.neutrals[300]}>
               {tip.tokens ? t('sent {amount} Tokens', { amount: tokenAmount(tip.tokens) }) : t('sent a tip')}
@@ -177,5 +176,4 @@ const styles = StyleSheet.create({
   tipBody: { flexShrink: 1 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: s(6) },
   name: { flexShrink: 1 },
-  badge: { width: s(20), height: s(20) },
 });

@@ -6,7 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useQuery } from '@tanstack/react-query';
 import { Txt } from './Txt';
 import { getChat, getChatHistory, replayLinesAt, type ChatLine } from '../services/liveChat.service';
-import { badgeArt } from '../lib/badges';
+import { NameBadge } from './NameBadge';
 import { colors, spacing, OVERSCAN, s } from '../config/theme';
 import { t } from '../lib/i18n';
 
@@ -101,9 +101,7 @@ export function LiveChatOverlay({
                 </Txt>
                 {/* The badge picture, as on the site and the phone, never its
                     tier name as text. */}
-                {!!badgeArt(line.tier) && (
-                  <Image source={badgeArt(line.tier)} style={styles.badge} contentFit="contain" accessibilityLabel={line.tier ?? undefined} />
-                )}
+                <NameBadge address={line.address} tier={line.tier} variant="meta" />
               </View>
               {/* The whole message, however long: when the column is full the
                   oldest lines slide out at the top instead. */}
@@ -168,10 +166,6 @@ const styles = StyleSheet.create({
   },
   name: {
     flexShrink: 1,
-  },
-  badge: {
-    width: s(20),
-    height: s(20),
   },
   line: {
     flexDirection: 'row',

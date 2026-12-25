@@ -21,6 +21,40 @@ const art: Record<string, number> = {
   'Megalodon': require('../assets/badges/megalodon.webp'),
 };
 
+/** The blue tick of a paying Premium member; it stands in for the animal badge. */
+export const PREMIUM_TICK: number = require('../assets/badges/premium.webp');
+
+/** Badge height beside a name, in capitals of that name. */
+export const BADGE_CAP_SCALE = 1.27;
+
+/**
+ * The columns the artwork fills and the rows it stands between, on a 128px
+ * canvas: [left, right, top, bottom]. Same measurements as `badgePosterBounds`
+ * and `badgeInk` on the site, so every tier is one height with its feet on the
+ * name's line.
+ */
+const SHAPES: Record<string, readonly [number, number, number, number]> = {
+  'Crab': [12, 119, 21, 116],
+  'Ghost Lobster': [9, 121, 15, 117],
+  'Piranha': [8, 121, 17, 123],
+  'Giant Tortoise': [11, 122, 17, 112],
+  'King Cobra': [16, 117, 9, 124],
+  'Octopus': [12, 122, 16, 123],
+  'Crocodile': [8, 119, 23, 121],
+  'Dolphin': [19, 120, 9, 120],
+  'Tiger Shark': [7, 121, 15, 117],
+  'Great White Shark': [5, 120, 17, 119],
+  'Killer Whale': [19, 109, 17, 119],
+  'Blue Whale': [16, 122, 25, 123],
+  'Megalodon': [9, 120, 21, 124],
+};
+
+/** The same edges as shares of the picture; the tick fills its own. */
+export function badgeShape(tier: string | null | undefined) {
+  const [left, right, top, bottom] = (tier && SHAPES[tier]) || [0, 128, 0, 128];
+  return { left: left / 128, right: right / 128, top: top / 128, bottom: bottom / 128 };
+}
+
 /** Lowest balance for each tier, lowest tier first. Same ladder as the phone app and the server. */
 const LADDER: [tier: string, min: number][] = [
   ['Crab', 10_000],
@@ -54,6 +88,7 @@ const GRANTED: ReadonlyMap<string, string> = new Map([
 const rank = (tier?: string | null) => LADDER.findIndex(([name]) => name === tier);
 
 export interface BadgeHolder {
+  address?: string;
   username?: string;
   badgeBalance?: number | null;
   badgeLock?: { tier?: string; requirement?: number } | null;

@@ -199,6 +199,8 @@ export interface LiveTip {
   id: string;
   name: string;
   avatar: string | null;
+  /** Their wallet, for the blue tick. */
+  address?: string;
   tier: string | null;
   /** Null when it was paid in another currency. */
   tokens: number | null;
@@ -242,6 +244,7 @@ function toTip(row: LiveCheer): LiveTip {
     id: row._id!,
     name: who.displayName?.trim() || who.username || t('Someone'),
     avatar: who.avatarImageUrl || null,
+    address: who.address ?? row.address,
     tier: badgeTierFor(who),
     tokens: row.meta?.tokenAddress === APP_TOKENS && amount > 0 ? amount : null,
   };

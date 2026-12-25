@@ -21,6 +21,7 @@ let mockRemote: (event: { eventType: string }) => void;
 jest.mock('@react-navigation/native', () => ({ useNavigation: () => mockNav, useRoute: () => mockRoute }));
 jest.mock('@tanstack/react-query', () => ({ useQuery: () => ({}) }));
 jest.mock('../config/queryClient', () => ({}));
+jest.mock('../lib/premium', () => ({ useIsPremium: () => false }));
 jest.mock('expo-image', () => ({ Image: 'Image' }));
 jest.mock('expo-video', () => ({ useVideoPlayer: () => mockPlayer, VideoView: 'VideoView' }));
 jest.mock('expo', () => ({ useEvent: (_: unknown, name: string, initial: unknown) => initial }));
