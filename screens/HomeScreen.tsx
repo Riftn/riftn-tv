@@ -19,6 +19,7 @@ import {
 import { getStreamBuckets } from '../services/live.service';
 import { getMomentShelf } from '../services/moments.service';
 import { getChannelsByCountry } from '../services/liveTv.service';
+import { WORLD_CHANNELS_ENABLED } from '../lib/storefront';
 import { cdnPath, posterUrl, liveThumbnail } from '../lib/media';
 import { openCreator, openFeedItem, openResume, openStream, openChannel, openReplay, openShorts } from '../lib/open';
 import { timeAgo, duration } from '../lib/format';
@@ -77,6 +78,7 @@ export function HomeScreen() {
   const channels = useQuery({
     queryKey: ['tv', 'channels', 'all'],
     queryFn: () => getChannelsByCountry('all', 24),
+    enabled: WORLD_CHANNELS_ENABLED,
     staleTime: 5 * 60 * 1000,
   });
 

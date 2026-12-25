@@ -1,6 +1,7 @@
 import { apiClient } from '../lib/api.client';
 import { badgeTierFor, type BadgeHolder } from '../lib/badges';
 import { t } from '../lib/i18n';
+import { ratingAllowed } from '../lib/storefront';
 import { getFeed, type FeedItem } from './feed.service';
 
 /**
@@ -91,8 +92,8 @@ export async function getStreams(): Promise<LiveStream[]> {
     params: { limit: 50 },
     withAuth: false,
   });
-  if (Array.isArray(res)) return res;
-  return Array.isArray(res?.result) ? res.result : [];
+  const streams = Array.isArray(res) ? res : Array.isArray(res?.result) ? res.result : [];
+  return streams.filter(ratingAllowed);
 }
 
 /**
@@ -113,6 +114,7 @@ export interface LiveReplay {
 export function replayOf(item: FeedItem): LiveReplay | null {
   const stream = item.stream as LiveStream | undefined;
   const rec = stream?.recording;
+  if (!ratingAllowed(item) || !ratingAllowed(stream)) return null;
   if (!stream || rec?.status !== 'ready' || !rec.url) return null;
   if (item.streamInfo?.isPayPerView || item.streamInfo?.isLockContent) return null;
   return { item, stream, url: rec.url, durationSeconds: rec.durationSec ?? stream.duration };

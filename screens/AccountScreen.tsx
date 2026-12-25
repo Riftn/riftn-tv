@@ -11,6 +11,7 @@ import { useRings } from '../services/rings.service';
 import env from '../config/env';
 import { colors, radius, spacing, OVERSCAN, STAGE_INSET, s } from '../config/theme';
 import { t } from '../lib/i18n';
+import { TIPS_ENABLED } from '../lib/storefront';
 
 /** Signed out, this is the sign-in flow. Signed in, it is the account panel. */
 export function AccountScreen() {
@@ -43,7 +44,9 @@ export function AccountScreen() {
         <Note
           icon="wallet-outline"
           title={t('Your wallet stays on your phone')}
-          body={t('Everything you have saved is on the home screen, and your likes carry across from your phone. Small tips go straight from this TV; bigger ones are approved on your phone with a QR code. This TV never holds your wallet key.')}
+          body={TIPS_ENABLED
+            ? t('Everything you have saved is on the home screen, and your likes carry across from your phone. Small tips go straight from this TV; bigger ones are approved on your phone with a QR code. This TV never holds your wallet key.')
+            : t('Everything you have saved is on the home screen, and your likes carry across from your phone. This TV never holds your wallet key.')}
         />
         <Note
           icon="shield-checkmark-outline"

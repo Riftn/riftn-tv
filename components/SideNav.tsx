@@ -11,6 +11,7 @@ import { useFocusColors } from '../lib/useFocusColors';
 import { withAlpha, type ThemeIconKey } from '../config/themes';
 import { colors, spacing, OVERSCAN, NAV_RAIL_WIDTH, s } from '../config/theme';
 import { t } from '../lib/i18n';
+import { WORLD_CHANNELS_ENABLED } from '../lib/storefront';
 
 export type NavKey = 'home' | 'videos' | 'shorts' | 'live' | 'stages' | 'tv' | 'music' | 'search' | 'themes' | 'account';
 
@@ -22,7 +23,7 @@ export interface NavItem {
   themeIcon?: ThemeIconKey;
 }
 
-export const NAV_ITEMS: NavItem[] = [
+const ALL_ITEMS: NavItem[] = [
   { key: 'home', label: 'Home', icon: 'home', themeIcon: 'home' },
   { key: 'videos', label: 'Videos', icon: 'film', themeIcon: 'videos' },
   // Vertical clips, opened in the up/down Shorts player.
@@ -40,6 +41,8 @@ export const NAV_ITEMS: NavItem[] = [
   // people unsure whether it worked.
   { key: 'account', label: 'Sign in', icon: 'person-circle-outline', themeIcon: 'profile' },
 ];
+
+export const NAV_ITEMS = ALL_ITEMS.filter((item) => item.key !== 'tv' || WORLD_CHANNELS_ENABLED);
 
 /** Icon column geometry, shared by the brand mark and every row. */
 const NAV_ICON_SIZE = s(24);

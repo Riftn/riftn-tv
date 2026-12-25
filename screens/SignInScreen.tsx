@@ -14,6 +14,7 @@ import {
 import env from '../config/env';
 import { colors, radius, spacing, OVERSCAN, STAGE_INSET, s } from '../config/theme';
 import { t } from '../lib/i18n';
+import { TIPS_ENABLED } from '../lib/storefront';
 
 type Step = 'email' | 'code';
 
@@ -100,7 +101,8 @@ export function SignInScreen({ onDone }: { onDone?: () => void }) {
       <View style={styles.copy}>
         <Txt variant="title">{t('Sign in to Riftn')}</Txt>
         <Txt variant="body" color={colors.mutedForeground}>{t('Signing in puts everything you have saved on the home screen, and carries your likes across from your phone.')}</Txt>
-        <Txt variant="meta" color={colors.dimForeground} style={styles.assurance}>{t('This TV can send small tips from your tokens, up to a daily limit. Posting and anything bigger still needs your phone, and this device never holds your wallet key. You can switch TV tips off in Settings → Privacy, or sign this TV out in Settings → Active sessions, on another device.')}</Txt>
+        <Txt variant="meta" color={colors.dimForeground} style={styles.assurance}>{!TIPS_ENABLED ? t('This device never holds your wallet key. You can sign this TV out in Settings → Active sessions, on another device.') : t('This TV can send small tips from your tokens, up to a daily limit. Posting and anything bigger still needs your phone, and this device never holds your wallet key. You can switch TV tips off in Settings → Privacy, or sign this TV out in Settings → Active sessions, on another device.')}</Txt>
+        <Txt variant="meta" color={colors.dimForeground}>{t('By signing in you agree to the Riftn terms: riftn.com/docs/terms')}</Txt>
       </View>
 
       <View style={styles.form}>
