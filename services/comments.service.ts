@@ -41,6 +41,8 @@ export interface TvComment {
   author: string;
   avatar: string;
   text: string;
+  /** Their wallet, for the blue tick. */
+  address?: string;
   /** Badge tier name, or null. */
   tier: string | null;
   when: string;
@@ -69,6 +71,7 @@ export async function getComments(
       id: String(c.id),
       author: c.writor?.displayName || c.writor?.username || 'Someone',
       avatar: avatarUrl(c.writor?.avatarUrl, 64),
+      address: c.user?.address,
       tier: badgeTierFor(c.user),
       text: (c.content || '').trim(),
       when: timeAgo(c.createdAt),

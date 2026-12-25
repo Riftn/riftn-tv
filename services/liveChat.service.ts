@@ -22,7 +22,6 @@ interface RawChatMessage {
   messageType?: string;
   createdAt?: string;
   sender?: BadgeHolder & {
-    address?: string;
     displayName?: string;
     avatarUrl?: string;
     isModerator?: boolean;
@@ -34,6 +33,8 @@ export interface ChatLine {
   name: string;
   avatar: string;
   text: string;
+  /** Their wallet, for the blue tick. */
+  address?: string;
   /** Badge tier name, e.g. "King Cobra", or null. */
   tier: string | null;
   moderator: boolean;
@@ -58,6 +59,7 @@ export function toChatLines(raw: RawChatMessage[]): ChatLine[] {
       name: sender.displayName || sender.username || 'Someone',
       avatar: sender.avatarUrl ? avatarUrl(sender.avatarUrl, 48) : '',
       text,
+      address: sender.address,
       tier: badgeTierFor(sender),
       moderator: !!sender.isModerator,
       at: m.createdAt ? Date.parse(m.createdAt) || 0 : 0,

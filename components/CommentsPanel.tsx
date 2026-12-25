@@ -10,7 +10,7 @@ import { Txt } from './Txt';
 import { Focusable } from './Focusable';
 import { getComments, postComment } from '../services/comments.service';
 import { colors, radius, spacing, OVERSCAN, s } from '../config/theme';
-import { badgeArt } from '../lib/badges';
+import { NameBadge } from './NameBadge';
 import { t } from '../lib/i18n';
 
 /**
@@ -145,9 +145,7 @@ export function CommentsPanel({
                   <Txt variant="meta" color={colors.neutrals[300]} numberOfLines={1} style={styles.name}>
                     {comment.author}
                   </Txt>
-                  {!!badgeArt(comment.tier) && (
-                    <Image source={badgeArt(comment.tier)} style={badgeStyle} contentFit="contain" accessibilityLabel={comment.tier ?? undefined} />
-                  )}
+                  <NameBadge address={comment.address} tier={comment.tier} variant="meta" />
                   {!!comment.when && (
                     <Txt variant="meta" color={colors.neutrals[300]} numberOfLines={1}>{`·  ${comment.when}`}</Txt>
                   )}
@@ -176,8 +174,6 @@ const avatarStyle = {
   borderRadius: avatarRadius(s(44)),
   backgroundColor: colors.neutrals[800],
 } as const;
-
-const badgeStyle = { width: s(20), height: s(20) } as const;
 
 const styles = StyleSheet.create({
   panel: {

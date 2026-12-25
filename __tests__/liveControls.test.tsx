@@ -17,6 +17,7 @@ jest.mock('@tanstack/react-query', () => ({
     queryKey[1] === 'audience' ? { data: { watching: 3, here: [{ address: '0x1', username: 'mira', displayName: 'Mira' }] } } : {},
 }));
 jest.mock('../config/queryClient', () => ({}));
+jest.mock('../lib/premium', () => ({ useIsPremium: () => false }));
 jest.mock('expo-image', () => ({ Image: 'Image' }));
 jest.mock('expo-video', () => ({ useVideoPlayer: () => mockPlayer, VideoView: 'VideoView' }));
 jest.mock('expo', () => ({

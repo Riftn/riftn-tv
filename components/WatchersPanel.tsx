@@ -1,11 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Image } from 'expo-image';
 import { Txt } from './Txt';
 import { Avatar } from './Avatar';
 import { Focusable } from './Focusable';
 import { COMMENTS_PANEL_WIDTH } from './CommentsPanel';
-import { badgeArt, badgeTierFor } from '../lib/badges';
+import { NameBadge } from './NameBadge';
+import { badgeTierFor } from '../lib/badges';
 import { formatCount } from '../lib/format';
 import type { LiveAudience } from '../services/live.service';
 import { colors, radius, spacing, OVERSCAN, s } from '../config/theme';
@@ -51,9 +51,7 @@ export function WatchersPanel({ audience, failed }: { audience?: LiveAudience; f
                     <Txt variant="body" numberOfLines={1} style={styles.name}>
                       {person.displayName || person.username || t('Viewer')}
                     </Txt>
-                    {!!badgeArt(tier) && (
-                      <Image source={badgeArt(tier)} style={badgeStyle} contentFit="contain" accessibilityLabel={tier ?? undefined} />
-                    )}
+                    <NameBadge address={person.address} tier={tier} variant="body" />
                   </View>
                   {!!person.username && (
                     <Txt variant="meta" color={colors.neutrals[300]} numberOfLines={1}>{`@${person.username}`}</Txt>
@@ -72,8 +70,6 @@ export function WatchersPanel({ audience, failed }: { audience?: LiveAudience; f
     </View>
   );
 }
-
-const badgeStyle = { width: s(20), height: s(20) } as const;
 
 const styles = StyleSheet.create({
   panel: {
