@@ -7,6 +7,7 @@ import { PlayerScreen } from '../screens/PlayerScreen';
 import { CreatorScreen } from '../screens/CreatorScreen';
 import { ShortsScreen } from '../screens/ShortsScreen';
 import { MomentsScreen } from '../screens/MomentsScreen';
+import { PrivacyScreen } from '../screens/PrivacyScreen';
 import { colors } from '../config/theme';
 import { useRootBack } from '../lib/remoteKeys';
 import { useTvTheme } from '../contexts/ThemeContext';
@@ -73,6 +74,7 @@ export function RootNavigator() {
           options={{ contentStyle: { backgroundColor: '#000' } }}
         />
         <Stack.Screen name="Creator" component={CreatorScreen} />
+        <Stack.Screen name="Privacy" component={PrivacyScreen} />
         <Stack.Screen
           name="Shorts"
           component={ShortsScreen}

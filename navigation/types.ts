@@ -106,6 +106,7 @@ export type RootStackParamList = {
   Creator: CreatorParams;
   Shorts: ShortsParams;
   Moments: MomentsParams;
+  Privacy: undefined;
 };
 
 declare global {

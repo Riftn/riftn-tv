@@ -170,9 +170,10 @@ function move(direction: Direction): void {
     recover(true);
     return;
   }
-  // Up and down stay inside the open menu, which lies over the page.
-  const menu = direction === 'up' || direction === 'down' ? from.closest(ASIDE) : null;
-  const options = allFocusable().filter((el) => el !== from && (!menu || menu.contains(el)));
+  // Up and down never cross between the side menu and the page beside it.
+  const upDown = direction === 'up' || direction === 'down';
+  const side = from.closest(ASIDE);
+  const options = allFocusable().filter((el) => el !== from && (!upDown || el.closest(ASIDE) === side));
   const next = options[findNext(boxOf(from), options.map(boxOf), direction)];
   if (next) focus(throughGuide(from, next));
 }

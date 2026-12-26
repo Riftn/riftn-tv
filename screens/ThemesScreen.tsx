@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import * as Updates from 'expo-updates';
 import { StyleSheet, View } from 'react-native';
+import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { Txt } from '../components/Txt';
@@ -13,6 +14,8 @@ import { colors, radius, spacing, OVERSCAN, s } from '../config/theme';
 import { PillRow } from '../components/PillRow';
 import { useLanguage, type LanguageChoice } from '../contexts/LanguageContext';
 import { LANGUAGES, t } from '../lib/i18n';
+import { IS_SAMSUNG_BUILD } from '../lib/storefront';
+import type { RootStackParamList } from '../navigation/types';
 
 const COLUMNS = 4;
 
@@ -36,7 +39,12 @@ export function ThemesScreen() {
         itemWidth={cellWidth}
         itemHeight={cellHeight}
         keyExtractor={(th) => th.key}
-        footer={Updates.isEnabled ? <AppUpdates /> : undefined}
+        footer={
+          <>
+            <PrivacyLink />
+            {Updates.isEnabled && !IS_SAMSUNG_BUILD && <AppUpdates />}
+          </>
+        }
         header={
           <View style={styles.header}>
             <Txt variant="title">{t('Themes & language')}</Txt>
@@ -190,7 +198,34 @@ const styles = StyleSheet.create({
     width: '35%',
     borderColor: colors.border,
   },
+  privacy: {
+    marginTop: spacing.lg,
+    gap: spacing.sm,
+  },
+  privacyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: colors.card,
+    borderRadius: radius.md,
+    padding: spacing.md,
+  },
 });
+
+function PrivacyLink() {
+  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+  return (
+    <View style={styles.privacy}>
+      <Txt variant="rail">{t('Privacy')}</Txt>
+      <Focusable alignContent scaleOnFocus={false} onPress={() => navigation.navigate('Privacy')}>
+        <View style={styles.privacyRow}>
+          <Txt variant="card">{t('Privacy policy')}</Txt>
+          <Ionicons name="chevron-forward" size={s(20)} color={colors.neutrals[300]} />
+        </View>
+      </Focusable>
+    </View>
+  );
+}
 
 // The native loader checks on launch. Offer a remote action for TVs that
 // only suspend their apps. Never restart a programme in progress.
