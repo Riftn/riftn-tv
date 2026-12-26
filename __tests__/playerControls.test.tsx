@@ -9,7 +9,7 @@ import { requestTip } from '../services/tvRequest.service';
 const { act, create } = require('react-test-renderer');
 const mockPlayer = {
   status: 'readyToPlay', playing: true, currentTime: 8, duration: 300,
-  play: jest.fn(), pause: jest.fn(),
+  play: jest.fn(), pause: jest.fn(), seekBy: jest.fn(),
 };
 const mockNav = { isFocused: jest.fn(() => true), addListener: jest.fn(() => () => {}), dispatch: jest.fn() };
 const mockRoute = { params: {
@@ -88,5 +88,22 @@ it('keeps replay chat in Comments and prevents covered player controls from hand
     act(() => tree.unmount());
     back.mockRestore();
     jest.useRealTimers();
+  }
+});
+
+it('answers the skip and play buttons on the remote', () => {
+  mockNav.isFocused.mockReturnValue(true);
+  let tree: ReturnType<typeof create>;
+  act(() => { tree = create(<PlayerScreen />); });
+  try {
+    act(() => mockRemote({ eventType: 'fastForward' }));
+    act(() => mockRemote({ eventType: 'rewind' }));
+    expect(mockPlayer.seekBy.mock.calls).toEqual([[10], [-10]]);
+    act(() => mockRemote({ eventType: 'play' }));
+    expect(mockPlayer.pause).not.toHaveBeenCalled();
+    act(() => mockRemote({ eventType: 'pause' }));
+    expect(mockPlayer.pause).toHaveBeenCalledTimes(1);
+  } finally {
+    act(() => tree.unmount());
   }
 });

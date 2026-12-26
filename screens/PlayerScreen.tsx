@@ -430,6 +430,14 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
           case 'playPause':
             togglePlay();
             break;
+          case 'play':
+          case 'pause':
+            if (player.playing !== (evt.eventType === 'play')) togglePlay();
+            break;
+          case 'rewind':
+          case 'fastForward':
+            seekBy(evt.eventType === 'rewind' ? -SEEK_STEP_SECONDS : SEEK_STEP_SECONDS);
+            break;
           case 'up':
           case 'down':
             // With the chrome away, up/down steps through the queue; with it showing,
@@ -448,7 +456,7 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
             break;
         }
       },
-      [navigation, exhausted, tipping, sideOpen, controlsVisible, stepPlayback, showControls, togglePlay],
+      [navigation, exhausted, tipping, sideOpen, controlsVisible, stepPlayback, showControls, togglePlay, seekBy, player],
     ),
   );
 

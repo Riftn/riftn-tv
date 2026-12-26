@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
+import { isFireTv } from './samsung';
 import { IS_SAMSUNG_BUILD } from './storefront';
 
 /**
@@ -42,7 +43,7 @@ export async function getDeviceId(): Promise<string> {
 }
 
 export function getDeviceName(): string {
-  if (IS_SAMSUNG_BUILD) return 'Riftn TV (Samsung)';
+  if (IS_SAMSUNG_BUILD) return isFireTv() ? 'Riftn TV (Fire TV)' : 'Riftn TV (Samsung)';
   const model = (Platform.constants as any)?.Model || (Platform.constants as any)?.Brand;
   return model ? `Riftn TV (${model})` : 'Riftn TV';
 }
