@@ -2,7 +2,7 @@ import { appReady, closeApp } from './samsung';
 import { findNext, type Box, type Direction } from './focusFinder';
 
 /**
- * The remote, for the Samsung build.
+ * The remote, for the web build on Samsung TVs and Vega OS Fire TVs.
  *
  * Android gives a TV app a focus engine and a Back key. A web page has
  * neither, so this supplies both and follows Android's behaviour, which is
@@ -35,6 +35,8 @@ const ARROWS: Record<number, Direction> = { 37: 'left', 38: 'up', 39: 'right', 4
 const KEY = { enter: 13, esc: 27, back: 10009, imeDone: 65376, imeCancel: 65385 };
 const MEDIA: Record<number, string> = {
   10252: 'playPause', 415: 'play', 19: 'pause', 413: 'stop', 412: 'rewind', 417: 'fastForward',
+  // Fire TV. Its Back key is `esc`.
+  179: 'playPause', 227: 'rewind', 228: 'fastForward',
 };
 
 const listeners = new Set<(event: RemoteEvent) => void>();
