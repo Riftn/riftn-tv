@@ -8,7 +8,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { transformSync } from 'esbuild';
@@ -34,15 +34,18 @@ const jsDir = join(raw, '_expo/static/js/web');
 const bundles = readdirSync(jsDir).filter((name) => name.endsWith('.js'));
 if (bundles.length !== 1) throw new Error(`Expected one bundle, found ${bundles.length}`);
 
-const { code } = transformSync(readFileSync(join(jsDir, bundles[0]), 'utf8'), {
+const { code: built } = transformSync(readFileSync(join(jsDir, bundles[0]), 'utf8'), {
   target: OLDEST_TV,
   minify: true,
   legalComments: 'none',
 });
+// Hosts leave out folders called node_modules, and the fonts are in one.
+const code = built.replaceAll('/assets/node_modules/', '/assets/packages/');
 const version = createHash('sha256').update(code).digest('hex').slice(0, 12);
 const bundle = `js/app-${version}.js`;
 writeFileSync(join(out, bundle), code);
 cpSync(join(raw, 'assets'), join(out, 'assets'), { recursive: true });
+renameSync(join(out, 'assets/node_modules'), join(out, 'assets/packages'));
 
 const page = readFileSync(join(root, 'samsung/page.html'), 'utf8');
 writeFileSync(join(out, 'index.html'), page.replace('%BUNDLE%', `${BASE}/${bundle}`));
