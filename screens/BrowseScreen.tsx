@@ -1,7 +1,8 @@
 import { MusicThumbnail } from '../components/MusicThumbnail';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
-import { BackHandler, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { BackHandler } from '../lib/remoteKeys';
 import { SideNav, type NavKey } from '../components/SideNav';
 import { ThemeBackdrop } from '../components/ThemeBackdrop';
 import { ExitPrompt } from '../components/ExitPrompt';

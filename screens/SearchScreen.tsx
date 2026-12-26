@@ -19,6 +19,7 @@ import {
   resolveViewCount,
 } from '../services/feed.service';
 import { searchChannels } from '../services/liveTv.service';
+import { preferredFocus } from '../lib/remoteKeys';
 import { WORLD_CHANNELS_ENABLED } from '../lib/storefront';
 import { searchAccounts } from '../services/user.service';
 import { posterUrl } from '../lib/media';
@@ -124,7 +125,7 @@ export function SearchScreen() {
             returnKeyType="search"
             // The one element on the screen that should hold focus on arrival —
             // the user pressed Search, so they intend to type.
-            {...{ hasTVPreferredFocus: true }}
+            {...preferredFocus(true)}
           />
         </View>
       </View>

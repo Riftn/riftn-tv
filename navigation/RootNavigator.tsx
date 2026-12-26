@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavigationContainer, DarkTheme, type Theme } from '@react-navigation/native';
+import { NavigationContainer, DarkTheme, useNavigationContainerRef, type Theme } from '@react-navigation/native';
 import { musicPlayback } from '../lib/musicPlayback';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { BrowseScreen } from '../screens/BrowseScreen';
@@ -8,6 +8,7 @@ import { CreatorScreen } from '../screens/CreatorScreen';
 import { ShortsScreen } from '../screens/ShortsScreen';
 import { MomentsScreen } from '../screens/MomentsScreen';
 import { colors } from '../config/theme';
+import { useRootBack } from '../lib/remoteKeys';
 import { useTvTheme } from '../contexts/ThemeContext';
 import type { RootStackParamList } from './types';
 
@@ -27,6 +28,12 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 export function RootNavigator() {
   React.useEffect(() => musicPlayback.stop, []);
   const { theme } = useTvTheme();
+  const navigation = useNavigationContainerRef<RootStackParamList>();
+  useRootBack(() => {
+    if (!navigation.isReady() || !navigation.canGoBack()) return false;
+    navigation.goBack();
+    return true;
+  });
   const navTheme = React.useMemo<Theme>(
     () => ({
       ...DarkTheme,
@@ -43,6 +50,7 @@ export function RootNavigator() {
   );
   return (
     <NavigationContainer
+      ref={navigation}
       theme={navTheme}
       onStateChange={(state) => {
         const route = state?.routes[state.index];

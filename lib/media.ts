@@ -209,7 +209,8 @@ export function isSelfHostedLive(stream: LiveSourceRef | null | undefined): bool
  * The self-hosted server forwards the broadcaster's Opus audio. Android TV and
  * Fire TV decode it; Apple TV's AVPlayer cannot play Opus inside HLS at all,
  * so tvOS asks for the `-aac` copy the server makes on demand (video
- * untouched), and keeps the original as a fallback.
+ * untouched), and keeps the original as a fallback. The Samsung build asks for
+ * `-aac` too, because not every Samsung set decodes Opus.
  */
 export function liveHlsCandidates(stream: LiveSourceRef | null | undefined): string[] {
   const id = stream?.playbackId;
@@ -217,7 +218,7 @@ export function liveHlsCandidates(stream: LiveSourceRef | null | undefined): str
   if (isSelfHostedLive(stream)) {
     const opus = `${MEDIAMTX_ORIGIN}/${id}/index.m3u8`;
     const aac = `${MEDIAMTX_ORIGIN}/${id}-aac/index.m3u8`;
-    return Platform.OS === 'ios' ? [aac, opus] : [opus, aac];
+    return Platform.OS === 'android' ? [opus, aac] : [aac, opus];
   }
   const urls = stream?.playbackUrl ? [stream.playbackUrl] : [];
   return [...new Set([...urls, ...livepeerHlsCandidates(id)])];

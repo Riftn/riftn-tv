@@ -1,5 +1,5 @@
 import { AppState } from 'react-native';
-import { createVideoPlayer, type VideoPlayer } from 'expo-video';
+import { createVideoPlayer, type VideoPlayer } from './video';
 import type { PlayerParams } from '../navigation/types';
 import { clearResumePoint, saveResumePoint } from './resume';
 

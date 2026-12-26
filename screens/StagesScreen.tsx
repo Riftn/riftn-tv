@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BackHandler, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,6 +11,7 @@ import { Badge } from '../components/Badge';
 import { Focusable } from '../components/Focusable';
 import { Loading, ErrorState, EmptyState } from '../components/States';
 import { TVFocusGuideView } from '../lib/tv';
+import { BackHandler } from '../lib/remoteKeys';
 import { cdnPath } from '../lib/media';
 import { openStageReplay } from '../lib/open';
 import { formatCount, scheduleLabel, timeAgo } from '../lib/format';

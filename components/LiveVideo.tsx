@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
-import { VideoView, type VideoPlayer } from 'expo-video';
+import { VideoView, type VideoPlayer } from '../lib/video';
 import { fitBox, liveRatio } from '../lib/liveShape';
 import { getStream } from '../services/live.service';
 

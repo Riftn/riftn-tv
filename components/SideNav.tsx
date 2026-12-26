@@ -5,6 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Focusable } from './Focusable';
 import { Txt } from './Txt';
 import { TVFocusGuideView } from '../lib/tv';
+import { asideProps } from '../lib/remoteKeys';
 import { useAuth } from '../contexts/AuthContext';
 import { useTvTheme } from '../contexts/ThemeContext';
 import { useFocusColors } from '../lib/useFocusColors';
@@ -116,7 +117,7 @@ export function SideNav({ active, onSelect }: SideNavProps) {
   }, [animate]);
 
   return (
-    <Animated.View style={[styles.wrapper, { width }]} pointerEvents="box-none">
+    <Animated.View style={[styles.wrapper, { width }]} pointerEvents="box-none" {...asideProps}>
       {expanded ? (
         // Open: one solid panel with a hard edge. The rows end inside it, so
         // the focused pill can never hang over the page behind the menu.

@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, Image, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Image, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Txt } from './Txt';
 import { Focusable } from './Focusable';
 import { TVFocusGuideView } from '../lib/tv';
+import { BackHandler } from '../lib/remoteKeys';
 import {
   requestTip,
   pollRequest,

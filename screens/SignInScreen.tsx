@@ -14,6 +14,7 @@ import {
 import env from '../config/env';
 import { buttonPad, colors, radius, spacing, OVERSCAN, STAGE_INSET, s } from '../config/theme';
 import { t } from '../lib/i18n';
+import { preferredFocus } from '../lib/remoteKeys';
 import { TIPS_ENABLED } from '../lib/storefront';
 
 type Step = 'email' | 'code';
@@ -266,7 +267,7 @@ function Field({
         autoCorrect={false}
         autoCapitalize="none"
         returnKeyType="done"
-        {...{ hasTVPreferredFocus: autoFocus }}
+        {...preferredFocus(autoFocus)}
       />
     </View>
   );

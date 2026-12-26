@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import {
   useNavigation,
   useRoute,
@@ -7,7 +7,7 @@ import {
   type RouteProp,
 } from '@react-navigation/native';
 import { Image } from 'expo-image';
-import { useVideoPlayer, VideoView } from 'expo-video';
+import { useVideoPlayer, VideoView } from '../lib/video';
 import { useEvent, useEventListener } from 'expo';
 import { useKeepAwake } from 'expo-keep-awake';
 import { Ionicons } from '@expo/vector-icons';
@@ -16,6 +16,7 @@ import { Focusable } from '../components/Focusable';
 import { CommentsPanel } from '../components/CommentsPanel';
 import { musicPlayback } from '../lib/musicPlayback';
 import { useTVEventHandler } from '../lib/tv';
+import { BackHandler } from '../lib/remoteKeys';
 import { formatCount } from '../lib/format';
 import { openCreator, toShortClip } from '../lib/open';
 import { useFocusColors } from '../lib/useFocusColors';

@@ -8,6 +8,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { colors, radius, FOCUS_SCALE, s } from '../config/theme';
+import { preferredFocus } from '../lib/remoteKeys';
 import { useSurface } from '../lib/useSurface';
 import { useFocusColors } from '../lib/useFocusColors';
 
@@ -109,7 +110,7 @@ export function Focusable({
       onPress={onPress}
       onFocus={handleFocus}
       onBlur={handleBlur}
-      hasTVPreferredFocus={autoFocus}
+      {...preferredFocus(autoFocus)}
       style={style}
     >
       <Animated.View

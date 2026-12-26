@@ -17,6 +17,7 @@ import { ThemeProvider } from './contexts/ThemeContext';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { queryClient } from './config/queryClient';
 import { colors } from './config/theme';
+import { OfflineNotice } from './components/OfflineNotice';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -66,6 +67,7 @@ export default function App() {
               <View style={styles.root}>
                 <StatusBar hidden />
                 <RootNavigator />
+                <OfflineNotice />
               </View>
             </LanguageProvider>
           </ThemeProvider>

@@ -20,6 +20,16 @@ it('leaves them out of the Amazon build', () => {
   expect(store.ratingAllowed({})).toBe(true);
 });
 
+it('leaves them out of the Samsung build too', () => {
+  process.env.EXPO_PUBLIC_TV_STORE = 'samsung';
+  const store = load('');
+  delete process.env.EXPO_PUBLIC_TV_STORE;
+  expect(store.IS_SAMSUNG_BUILD).toBe(true);
+  expect(store.TIPS_ENABLED).toBe(false);
+  expect(store.WORLD_CHANNELS_ENABLED).toBe(false);
+  expect(store.ratingAllowed({ contentRating: 'mature' })).toBe(false);
+});
+
 it('asks Amazon builds for their own update channel', () => {
   const config = require('../app.json').expo;
   const build = require('../app.config.js');

@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BackHandler, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Txt } from './Txt';
 import { Focusable } from './Focusable';
 import { TVFocusGuideView } from '../lib/tv';
+import { BackHandler } from '../lib/remoteKeys';
 import { sendReport, type ReportResult, type ReportTarget } from '../services/report.service';
 import { chipPad, colors, radius, spacing, s } from '../config/theme';
 import { t } from '../lib/i18n';

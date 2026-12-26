@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BackHandler, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import {
   useNavigation,
   useRoute,
@@ -10,7 +10,7 @@ import { StackActions } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { musicPlayback } from '../lib/musicPlayback';
-import { useVideoPlayer, type VideoPlayer } from 'expo-video';
+import { useVideoPlayer, type VideoPlayer } from '../lib/video';
 import { useEvent } from 'expo';
 import { useKeepAwake } from 'expo-keep-awake';
 import { Ionicons } from '@expo/vector-icons';
@@ -31,6 +31,7 @@ import { ReportSheet } from '../components/ReportSheet';
 import type { ReportTarget } from '../services/report.service';
 import { TIPS_ENABLED } from '../lib/storefront';
 import { useTVEventHandler } from '../lib/tv';
+import { BackHandler } from '../lib/remoteKeys';
 import { duration as fmtDuration, formatCount } from '../lib/format';
 import { reportBrokenChannel } from '../services/liveTv.service';
 import { countStationClick } from '../services/music.service';

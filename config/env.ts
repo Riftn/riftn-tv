@@ -36,7 +36,7 @@ const env = {
    */
   SUPABASE_PUBLISHABLE_KEY:
     SUPABASE_PUBLISHABLE_KEY ||
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFpZ3h1dXRqYXFzeXdpb3hqZWZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc2MzY0MzIsImV4cCI6MjA4MzIxMjQzMn0.hjMx0kShuJlaZ26UoG7RFGu3OC_aLR0C1Sf1qdk3x0I',
+    '',
   APP_ENV: APP_ENV || 'production',
   DEBUG: DEBUG === 'true' || DEBUG === '1',
 } as const;
