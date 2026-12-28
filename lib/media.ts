@@ -32,12 +32,13 @@ import env from '../config/env';
 // The image resizer runs on `origin.dehub.io`, which skips the page worker in
 // front of dehub.io (a London round trip per image before). Same as web and app.
 const TRANSFORM_ORIGIN = 'https://origin.dehub.io';
-const SPACES_HOST = 'dehubcdn.ams3.cdn.digitaloceanspaces.com';
+// Files answer on the storage provider's host and on our own address.
+const MEDIA_BASES = ['https://media.riftn.com/', 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/'];
 
 const CDN_BASE = (env.CDN_BASE_URL || '').replace(/\/+$/, '');
 
 function isOurCdn(url: string): boolean {
-  return url.includes(SPACES_HOST) || (!!CDN_BASE && url.startsWith(CDN_BASE));
+  return MEDIA_BASES.some((base) => url.startsWith(base)) || (!!CDN_BASE && url.startsWith(CDN_BASE));
 }
 
 /** Already a full URL, or a local/bundled asset — either way, do not re-base it. */
