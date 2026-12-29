@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [checks/tv-pr29-9d2a518b28b]
+    branches: [checks/tv-pr29-9d2a518b28]
 
 concurrency:
   group: ci-${{ github.ref }}
