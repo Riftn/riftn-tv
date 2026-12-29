@@ -16,6 +16,7 @@ import { MusicScreen } from './MusicScreen';
 import { useLanguage } from '../contexts/LanguageContext';
 import { SearchScreen } from './SearchScreen';
 import { AccountScreen } from './AccountScreen';
+import { GamesScreen } from './GamesScreen';
 import { ThemesScreen } from './ThemesScreen';
 
 /**
@@ -82,6 +83,7 @@ export function BrowseScreen() {
         {section === 'stages' && <StagesScreen key="stages" />}
         {section === 'tv' && <TVScreen key="tv" />}
         {section === 'music' && <MusicScreen key="music" />}
+        {section === 'games' && <GamesScreen key="games" />}
         {section === 'search' && <SearchScreen key="search" />}
         {section === 'themes' && <ThemesScreen key="themes" />}
         {section === 'account' && <AccountScreen key="account" />}

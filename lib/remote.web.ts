@@ -51,6 +51,7 @@ let lastArrowAt = 0;
 let settle: ReturnType<typeof setTimeout> | undefined;
 let queued = false;
 const lastInGuide = new WeakMap<Element, HTMLElement>();
+let handOver: ((event: KeyboardEvent) => void) | null = null;
 
 export function onRemote(listener: (event: RemoteEvent) => void): () => void {
   listeners.add(listener);
@@ -64,6 +65,17 @@ export function onBack(handler: () => boolean | null | undefined): { remove: () 
       const i = backHandlers.indexOf(handler);
       if (i >= 0) backHandlers.splice(i, 1);
     },
+  };
+}
+
+/**
+ * While a game is open its frame has the focus and the keys. A key that still
+ * lands here is passed on, and nothing here takes the focus back.
+ */
+export function giveKeysTo(handler: (event: KeyboardEvent) => void): () => void {
+  handOver = handler;
+  return () => {
+    if (handOver === handler) handOver = null;
   };
 }
 
@@ -216,6 +228,7 @@ function afterChange(): void {
   queued = false;
   const wants = offered.filter(isShown);
   offered = [];
+  if (handOver) return;
   const lost = !current();
   const newest = wants[wants.length - 1];
   if (newest && (lost || !moved)) {
@@ -255,6 +268,11 @@ function goBack(): void {
 }
 
 function onKeyDown(event: KeyboardEvent): void {
+  if (handOver) {
+    event.preventDefault();
+    handOver(event);
+    return;
+  }
   const code = event.keyCode;
   const field = document.activeElement;
   const typing = isField(field) && !field.readOnly;
@@ -315,6 +333,7 @@ export function startRemote(): void {
   if (typeof document === 'undefined') return;
   appReady();
   window.addEventListener('keydown', onKeyDown, true);
+  window.addEventListener('keyup', (event) => handOver?.(event), true);
   document.addEventListener('focusin', onFocusIn, true);
   new MutationObserver(onMutation).observe(document.documentElement, {
     childList: true,
