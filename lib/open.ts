@@ -2,6 +2,7 @@ import type { NavigationProp } from '@react-navigation/native';
 import { avatarUrl, cdnPath, liveHlsCandidates, liveThumbnail, playbackSources, posterUrl } from './media';
 import { listensLabel, viewsLabel } from './format';
 import { trackHeading } from './track';
+import { liveHeading } from './liveLabels';
 import { isPlayableOnTv, creatorName, postTitle, resolveViewCount, type FeedItem } from '../services/feed.service';
 import type { LiveStream, LiveReplay } from '../services/live.service';
 import { chatRoomFor } from '../services/liveChat.service';
@@ -83,10 +84,11 @@ export function openStream(navigation: Nav, stream: LiveStream) {
 export function streamParams(stream: LiveStream): PlayerParams | null {
   const sources = liveHlsCandidates(stream);
   if (!sources.length) return null;
+  const heading = liveHeading(stream);
   return {
     kind: 'live',
-    title: stream.title || t('Untitled stream'),
-    subtitle: stream.account?.displayName || stream.account?.username || undefined,
+    title: heading.title || t('Untitled stream'),
+    subtitle: heading.subtitle,
     sources,
     poster: liveThumbnail(stream) || undefined,
     streamId: stream._id,

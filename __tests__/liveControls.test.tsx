@@ -8,13 +8,15 @@ const mockPlayer = {
   play: jest.fn(), pause: jest.fn(), seekBy: jest.fn(), addListener: jest.fn(() => ({ remove: jest.fn() })),
 };
 let mockOffset = 6;
+const viewers = { watching: 3, here: [{ address: '0x1', username: 'mira', displayName: 'Mira' }] };
+let mockAudience: typeof viewers | undefined;
 const mockNav = { isFocused: jest.fn(() => true), addListener: jest.fn(() => () => {}), dispatch: jest.fn() };
 const mockRoute = { params: { kind: 'live', tokenId: 7, streamId: 'abc', sources: ['live'], title: 'Live', chatRoom: 'stream:7' } };
 
 jest.mock('@react-navigation/native', () => ({ useNavigation: () => mockNav, useRoute: () => mockRoute }));
 jest.mock('@tanstack/react-query', () => ({
   useQuery: ({ queryKey }: { queryKey: string[] }) =>
-    queryKey[1] === 'audience' ? { data: { watching: 3, here: [{ address: '0x1', username: 'mira', displayName: 'Mira' }] } } : {},
+    queryKey[1] === 'audience' ? { data: mockAudience } : {},
 }));
 jest.mock('../config/queryClient', () => ({}));
 jest.mock('../lib/premium', () => ({ useIsPremium: () => false }));
@@ -54,7 +56,7 @@ const open = async (alreadyLiked: boolean) => {
   await act(async () => { tree = create(<PlayerScreen />); });
 };
 
-beforeEach(() => { jest.useFakeTimers(); jest.clearAllMocks(); mockOffset = 6; });
+beforeEach(() => { jest.useFakeTimers(); jest.clearAllMocks(); mockOffset = 6; mockAudience = viewers; });
 afterEach(() => { act(() => tree.unmount()); jest.useRealTimers(); });
 
 it('sends every press to the streamer and likes the post once', async () => {
@@ -95,4 +97,19 @@ it('shows who is watching and how many are not signed in', async () => {
   expect(text).toContain('2 more not signed in');
   act(() => button('Who is watching').props.onPress());
   expect(tree.root.findAllByType(WatchersPanel)).toHaveLength(0);
+});
+
+it('keeps the count out of the player and panel until it has evidence of viewers', async () => {
+  mockAudience = undefined;
+  await open(false);
+  act(() => button('Who is watching').props.onPress());
+  expect(JSON.stringify(tree.toJSON())).not.toContain('0 watching');
+  mockAudience = { watching: 0, here: [] };
+  act(() => tree.update(<PlayerScreen />));
+  expect(JSON.stringify(tree.toJSON())).not.toContain('0 watching');
+  mockAudience = { watching: 0, here: viewers.here };
+  act(() => tree.update(<PlayerScreen />));
+  const text = JSON.stringify(tree.toJSON());
+  expect(text).toContain('1 watching');
+  expect(text).not.toContain('more not signed in');
 });

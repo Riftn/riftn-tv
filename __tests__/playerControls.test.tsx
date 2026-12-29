@@ -1,5 +1,5 @@
 import React from 'react';
-import { BackHandler } from 'react-native';
+import { AppState, BackHandler } from 'react-native';
 import { PlayerScreen } from '../screens/PlayerScreen';
 import { Focusable } from '../components/Focusable';
 import { TipSheet } from '../components/TipSheet';
@@ -11,6 +11,7 @@ const mockPlayer = {
   status: 'readyToPlay', playing: true, currentTime: 8, duration: 300,
   play: jest.fn(), pause: jest.fn(), seekBy: jest.fn(),
 };
+const mockSources = new Map<string, typeof mockPlayer>();
 const mockNav = { isFocused: jest.fn(() => true), addListener: jest.fn(() => () => {}), dispatch: jest.fn() };
 const mockRoute = { params: {
   kind: 'video', tokenId: 7, sources: ['recording'], title: 'Replay', creatorAddress: 'creator',
@@ -23,7 +24,8 @@ jest.mock('@tanstack/react-query', () => ({ useQuery: () => ({}) }));
 jest.mock('../config/queryClient', () => ({}));
 jest.mock('../lib/premium', () => ({ useIsPremium: () => false }));
 jest.mock('expo-image', () => ({ Image: 'Image' }));
-jest.mock('expo-video', () => ({ useVideoPlayer: () => mockPlayer, VideoView: 'VideoView' }));
+jest.mock('expo-video', () => ({ useVideoPlayer: (url: string) => mockSources.get(url) ?? mockPlayer, VideoView: 'VideoView' }));
+jest.mock('../lib/resume', () => ({ resumePosition: () => 0, saveResumePoint: jest.fn() }));
 jest.mock('expo', () => ({ useEvent: (_: unknown, name: string, initial: unknown) => initial }));
 jest.mock('expo-keep-awake', () => ({ useKeepAwake: jest.fn() }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'Gradient' }));
@@ -45,7 +47,7 @@ jest.mock('../components/CommentsPanel', () => ({
 }));
 jest.mock('../components/LiveChatOverlay', () => ({ LiveChatOverlay: () => null }));
 jest.mock('../services/liveTv.service', () => ({}));
-jest.mock('../services/engagement.service', () => ({}));
+jest.mock('../services/engagement.service', () => ({ isPostLiked: () => Promise.resolve(false) }));
 jest.mock('../services/music.service', () => ({}));
 jest.mock('../services/live.service', () => ({}));
 jest.mock('../services/tvTip.service', () => ({ tvTipRoom: () => new Promise(() => {}) }));
@@ -106,4 +108,109 @@ it('answers the skip and play buttons on the remote', () => {
   } finally {
     act(() => tree.unmount());
   }
+});
+
+describe('changing playback sources', () => {
+  const initialState = AppState.currentState;
+  let stateChange: () => void;
+  let listen: jest.SpyInstance;
+  const source = (status: string, currentTime = 0) => ({
+    ...mockPlayer, status, currentTime, play: jest.fn(), playing: status === 'readyToPlay',
+  });
+  let tree: ReturnType<typeof create>;
+  function open(...players: Array<typeof mockPlayer>) {
+    mockRoute.params.sources = players.map((player, index) => {
+      const url = 'source-' + index;
+      mockSources.set(url, player);
+      return url;
+    });
+    act(() => { tree = create(<PlayerScreen />); });
+  }
+  beforeEach(() => {
+    jest.useFakeTimers();
+    mockNav.isFocused.mockReturnValue(true);
+    AppState.currentState = 'active';
+    listen = jest.spyOn(AppState, 'addEventListener').mockImplementation((type, callback) => {
+      if (type === 'change') stateChange = () => callback(AppState.currentState);
+      return { remove: jest.fn() };
+    });
+  });
+  afterEach(() => {
+    act(() => tree?.unmount());
+    listen.mockRestore();
+    AppState.currentState = initialState;
+    jest.useRealTimers();
+    mockRoute.params.sources = ['recording'];
+    mockRoute.params.kind = 'video';
+    mockSources.clear();
+  });
+
+  it.each(['video', 'live', 'channel'])('gives each stalled %s source its own startup window', (kind) => {
+    mockRoute.params.kind = kind;
+    const first = source('loading'), second = source('loading'), last = source('readyToPlay');
+    open(first, second, last);
+    act(() => jest.advanceTimersByTime(14999));
+    expect(second.play).not.toHaveBeenCalled();
+    act(() => jest.advanceTimersByTime(1));
+    expect(second.play).toHaveBeenCalledTimes(1);
+    expect(last.play).not.toHaveBeenCalled();
+    act(() => jest.advanceTimersByTime(15000));
+    expect(last.play).toHaveBeenCalledTimes(1);
+  });
+
+  it('resumes a recording at the point of failure and leaves a later seek alone', () => {
+    const first = source('readyToPlay', 83), next = source('loading');
+    open(first, next);
+    first.status = 'error';
+    act(() => tree.update(<PlayerScreen />));
+    expect(next.play).toHaveBeenCalledTimes(1);
+    next.status = 'readyToPlay';
+    act(() => tree.update(<PlayerScreen />));
+    expect(next.currentTime).toBe(83);
+    next.currentTime = 105;
+    next.status = 'loading';
+    act(() => tree.update(<PlayerScreen />));
+    next.status = 'readyToPlay';
+    act(() => tree.update(<PlayerScreen />));
+    expect(next.currentTime).toBe(105);
+  });
+
+  it('gives a live playlist a fresh startup window after the TV wakes', () => {
+    mockRoute.params.kind = 'live';
+    const next = source('readyToPlay');
+    open(source('loading'), next);
+    act(() => jest.advanceTimersByTime(9000));
+    AppState.currentState = 'background';
+    act(() => { stateChange(); jest.advanceTimersByTime(30000); });
+    expect(next.play).not.toHaveBeenCalled();
+    AppState.currentState = 'active';
+    act(() => { stateChange(); jest.advanceTimersByTime(14999); });
+    expect(next.play).not.toHaveBeenCalled();
+    act(() => jest.advanceTimersByTime(1));
+    expect(next.play).toHaveBeenCalledTimes(1);
+  });
+
+  it('never applies a recording position to another live playlist', () => {
+    mockRoute.params.kind = 'live';
+    const first = source('readyToPlay', 290), next = source('readyToPlay', 3);
+    open(first, next);
+    first.status = 'error';
+    act(() => tree.update(<PlayerScreen />));
+    expect(next.play).toHaveBeenCalledTimes(1);
+    expect(next.currentTime).toBe(3);
+  });
+
+  it('does not replace a playing video during a later buffer or when the screen loses focus', () => {
+    const first = source('readyToPlay', 40), next = source('loading'), last = source('readyToPlay');
+    open(first, next, last);
+    first.status = 'loading';
+    act(() => tree.update(<PlayerScreen />));
+    act(() => jest.advanceTimersByTime(30000));
+    expect(next.play).not.toHaveBeenCalled();
+    first.status = 'error';
+    act(() => tree.update(<PlayerScreen />));
+    mockNav.isFocused.mockReturnValue(false);
+    act(() => jest.advanceTimersByTime(30000));
+    expect(last.play).not.toHaveBeenCalled();
+  });
 });

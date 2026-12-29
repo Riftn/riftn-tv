@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { AppState, StyleSheet, View } from 'react-native';
 import {
   useNavigation,
   useRoute,
@@ -43,6 +43,7 @@ import { getAudience, getStreamBuckets } from '../services/live.service';
 import { handlePlayerBack, leavePlayer } from '../lib/playerBack';
 import { resumePosition, saveResumePoint } from '../lib/resume';
 import { behindLive, isBehindLive, liveStep } from '../lib/liveRewind';
+import { watchingCount } from '../lib/liveLabels';
 import { useTranslatedTitle } from '../lib/translateTitle';
 import { queryClient } from '../config/queryClient';
 import { colors, radius, spacing, OVERSCAN, s } from '../config/theme';
@@ -53,7 +54,7 @@ const CONTROLS_TIMEOUT_MS = 4_000;
 const SEEK_STEP_SECONDS = 10;
 /** How often a live asks how many are watching. */
 const AUDIENCE_POLL_MS = 15_000;
-/** How long a channel or station may sit on "Loading" before it counts as dead. */
+/** How long to wait for the first picture before trying another source. */
 const STALL_MS = 15_000;
 /** How long the "offline" message stays up before the next channel plays. */
 const SKIP_DEAD_MS = 3_000;
@@ -101,7 +102,8 @@ function StandardPlayer() {
     musicPlayback.stop();
     player.play();
   }, [navigation, player]);
-  const retry = useCallback(() => setSourceIndex((i) => i + 1), []);
+  // An error and the startup timeout can arrive in the same frame.
+  const retry = useCallback(() => setSourceIndex(sourceIndex + 1), [sourceIndex]);
   return <Playback player={player} sourceIndex={sourceIndex} retry={retry} />;
 }
 
@@ -146,7 +148,7 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
   const lyrics = useTrackLyrics(song ? tokenId : undefined);
   const [showLyrics, setShowLyrics] = useState(false);
   // Posts read in the app language, like the rails that opened them.
-  const shownTitle = useTranslatedTitle(title, !!tokenId);
+  const shownTitle = useTranslatedTitle(title, !!tokenId && !(kind === 'live' && title === creatorName?.trim()));
 
   // Up and down flip between lives, like swiping on the phone. The list is the
   // one the Live screen already loaded, so a flip costs no extra request.
@@ -278,6 +280,7 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
     enabled: kind === 'live' && !!streamId,
     refetchInterval: AUDIENCE_POLL_MS,
   });
+  const watching = watchingCount(audience.data);
   // Only live chat floats over the video. Replays share the comments disclosure.
   const liveRoom = kind === 'live' && chatRoom;
   const replayRoom = kind === 'video' && Number.isFinite(replayStartedAt) && chatRoom;
@@ -285,10 +288,13 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const isLive = kind === 'live' || kind === 'channel';
-  const { status, error } = useEvent(player, 'statusChange', {
+  // Subscribe to changes, but read the current player. An event from the
+  // previous decoder must never advance the new one past its first frame.
+  const { error } = useEvent(player, 'statusChange', {
     status: player.status,
     error: undefined,
   });
+  const status = player.status;
 
   const { isPlaying } = useEvent(player, 'playingChange', { isPlaying: player.playing });
   const { currentTime, currentOffsetFromLive } = useEvent(player, 'timeUpdate', {
@@ -312,12 +318,19 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
   // stall or a source retry, and seeking on those would drag the viewer back
   // to where they came in every time the network hiccuped.
   const resumeTarget = useRef(isLive ? 0 : resumePosition(tokenId));
+  const retryPosition = useRef(0);
   const hasResumed = useRef(!!restored);
   const [resumedFrom, setResumedFrom] = useState<number | null>(null);
 
   useEffect(() => {
-    if (hasResumed.current || isLive) return;
-    if (status !== 'readyToPlay' || resumeTarget.current <= 0) return;
+    if (isLive || status !== 'readyToPlay') return;
+    if (retryPosition.current > 0) {
+      player.currentTime = retryPosition.current;
+      retryPosition.current = 0;
+      hasResumed.current = true;
+      return;
+    }
+    if (hasResumed.current || resumeTarget.current <= 0) return;
     hasResumed.current = true;
     player.currentTime = resumeTarget.current;
     setResumedFrom(resumeTarget.current);
@@ -332,13 +345,14 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
   const lastPosition = useRef({ position: currentTime, duration: total });
   const lastSaved = useRef(0);
   useEffect(() => {
-    if (isLive || tokenId === undefined || !Number.isFinite(currentTime)) return;
+    if (isLive || tokenId === undefined || !Number.isFinite(currentTime) || status === 'error' || retryPosition.current > 0) return;
+    if (sourceIndex > 0 && currentTime === 0 && player.currentTime > 0) return;
     lastPosition.current = { position: currentTime, duration: total };
     // Save every five seconds and after a backwards seek.
     if (currentTime - lastSaved.current < 5 && currentTime >= lastSaved.current) return;
     lastSaved.current = currentTime;
     saveResumePoint({ id: tokenId, params: route.params, ...lastPosition.current });
-  }, [currentTime, total, isLive, tokenId, route.params]);
+  }, [currentTime, total, isLive, tokenId, route.params, sourceIndex, player, status]);
 
   useEffect(() => {
     return () => {
@@ -364,28 +378,53 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
   // for a dead host as readily as for a genuinely broken stream, and the two
   // are indistinguishable from here.
   //
-  // A dead IPTV host often never answers at all, so ExoPlayer sits in
-  // "loading" forever with no error. A channel or station that has not
-  // started within STALL_MS counts as failed.
-  const [stalled, setStalled] = useState(false);
-  const started = useRef(false);
-  if (status === 'readyToPlay') started.current = true;
+  // A stalled playlist may never error. Only time the first load of each
+  // source. Give the last video or live as much time as the viewer wants.
+  const started = useRef<VideoPlayer | null>(null);
+  const failed = useRef<VideoPlayer | null>(null);
   useEffect(() => {
-    setStalled(false);
-    if (kind !== 'channel' || started.current || status !== 'loading') return;
-    const timer = setTimeout(() => setStalled(true), STALL_MS);
-    return () => clearTimeout(timer);
-  }, [kind, status, sourceIndex]);
-
-  useEffect(() => {
-    if (status !== 'error' && !stalled) return;
-    if (retry && sourceIndex + 1 < sources.length) {
-      retry();
+    if (status === 'readyToPlay') {
+      started.current = player;
       return;
     }
-    setExhausted(true);
-    if (channelId) void reportBrokenChannel(channelId);
-  }, [status, stalled, sourceIndex, sources.length, channelId, retry]);
+    const hasNext = sourceIndex + 1 < sources.length && !!retry;
+    const advance = () => {
+      if (failed.current === player) return;
+      failed.current = player;
+      if (hasNext && retry) {
+        if (!isLive && started.current === player) {
+          const at = player.currentTime || lastPosition.current.position;
+          if (Number.isFinite(at) && at > 0) retryPosition.current = at;
+        }
+        retry();
+      } else {
+        setExhausted(true);
+        if (channelId) void reportBrokenChannel(channelId);
+      }
+    };
+    if (status === 'error') return advance();
+    if (status !== 'loading' || started.current === player || (!hasNext && kind !== 'channel')) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const stop = () => {
+      if (timer !== undefined) clearTimeout(timer);
+      timer = undefined;
+    };
+    const arm = () => {
+      if (!navigation.isFocused() || AppState.currentState === 'background' || AppState.currentState === 'inactive') {
+        stop();
+        return;
+      }
+      if (timer !== undefined) return;
+      timer = setTimeout(() => {
+        if (navigation.isFocused() && player.status === 'loading') advance();
+      }, STALL_MS);
+    };
+    arm();
+    const state = AppState.addEventListener('change', arm);
+    const focus = navigation.addListener('focus', arm);
+    const blur = navigation.addListener('blur', stop);
+    return () => { stop(); state.remove(); focus(); blur(); };
+  }, [status, player, kind, isLive, navigation, sourceIndex, sources.length, channelId, retry]);
 
   // In a row of channels or stations, a dead one moves on to the next by
   // itself after the message has been read, like flicking past static.
@@ -606,8 +645,8 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
             {(isLive || hasQueue) && (
               <View style={styles.badgeRow}>
                 {isLive && <Badge label={kind === 'channel' ? t('Live TV') : t('Live')} tone="live" />}
-                {!!audience.data && (
-                  <Txt variant="meta" color={colors.neutrals[300]}>{t('{n} watching', { n: formatCount(audience.data.watching) })}</Txt>
+                {!!watching && (
+                  <Txt variant="meta" color={colors.neutrals[300]}>{t('{n} watching', { n: formatCount(watching) })}</Txt>
                 )}
                 {isBehind && (
                   <Txt variant="meta" color={colors.neutrals[300]}>{t('{time} behind live', { time: fmtDuration(behind) })}</Txt>

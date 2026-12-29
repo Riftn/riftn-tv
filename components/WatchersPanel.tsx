@@ -7,6 +7,7 @@ import { COMMENTS_PANEL_WIDTH } from './CommentsPanel';
 import { NameBadge } from './NameBadge';
 import { badgeTierFor } from '../lib/badges';
 import { formatCount } from '../lib/format';
+import { watchingCount } from '../lib/liveLabels';
 import type { LiveAudience } from '../services/live.service';
 import { colors, radius, spacing, OVERSCAN, s } from '../config/theme';
 import { t } from '../lib/i18n';
@@ -18,19 +19,20 @@ import { t } from '../lib/i18n';
  */
 export function WatchersPanel({ audience, failed }: { audience?: LiveAudience; failed?: boolean }) {
   const people = audience?.here ?? [];
-  const others = Math.max(0, (audience?.watching ?? 0) - people.length);
+  const count = watchingCount(audience);
+  const others = Math.max(0, (count ?? 0) - people.length);
   // Only the first list takes the remote. Someone joining later goes on top
   // without pulling the ring away from the row being read.
   const listed = useRef(false);
   useEffect(() => { if (people.length) listed.current = true; }, [people.length]);
   const note = !audience
     ? failed ? t('Could not load who is watching.') : t('Loading…')
-    : !people.length && !others ? t('Nobody is watching yet.') : '';
+    : '';
 
   return (
     <View style={styles.panel}>
       <Txt variant="rail" color={colors.neutrals[300]} style={styles.heading}>
-        {t('{n} watching', { n: formatCount(audience?.watching ?? 0) })}
+        {count ? t('{n} watching', { n: formatCount(count) }) : t('Who is watching')}
       </Txt>
       {!!note && <Txt variant="body" color={colors.neutrals[300]}>{note}</Txt>}
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}>
