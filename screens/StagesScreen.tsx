@@ -15,6 +15,7 @@ import { BackHandler } from '../lib/remoteKeys';
 import { cdnPath } from '../lib/media';
 import { openStageReplay } from '../lib/open';
 import { formatCount, scheduleLabel, timeAgo } from '../lib/format';
+import { positiveCount } from '../lib/liveLabels';
 import {
   getStageBuckets,
   getDebateCards,
@@ -99,7 +100,7 @@ export function StagesScreen() {
       subtitle={[
         stage.host_username ? `@${stage.host_username}` : null,
         kind === 'live'
-          ? t('{n} listening', { n: formatCount(stage.listener_count ?? 0) })
+          ? positiveCount(stage.listener_count) && t('{n} listening', { n: formatCount(stage.listener_count) })
           : kind === 'upcoming'
             ? scheduleLabel(stage.scheduled_at)
             : timeAgo(stage.ended_at || stage.started_at),
@@ -149,7 +150,9 @@ export function StagesScreen() {
           renderItem={(card, index, api) => {
             const st = card.stage;
             const status = st?.status === 'live' ? 'live' : st?.status === 'ended' ? 'replay' : 'debate';
-            const who = card.aName && card.bName ? `@${card.aName} vs @${card.bName}` : t('{n} picked a side', { n: formatCount(card.volunteers) });
+            const who = card.aName && card.bName
+              ? `@${card.aName} vs @${card.bName}`
+              : positiveCount(card.volunteers) && t('{n} picked a side', { n: formatCount(card.volunteers) });
             const votes = card.debate.audience_votes && card.votesA + card.votesB > 0
               ? t('{a} - {b} votes', { a: formatCount(card.votesA), b: formatCount(card.votesB) })
               : null;

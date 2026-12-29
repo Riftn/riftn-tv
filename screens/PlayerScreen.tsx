@@ -43,6 +43,7 @@ import { getAudience, getStreamBuckets } from '../services/live.service';
 import { handlePlayerBack, leavePlayer } from '../lib/playerBack';
 import { resumePosition, saveResumePoint } from '../lib/resume';
 import { behindLive, isBehindLive, liveStep } from '../lib/liveRewind';
+import { watchingCount } from '../lib/liveLabels';
 import { useTranslatedTitle } from '../lib/translateTitle';
 import { queryClient } from '../config/queryClient';
 import { colors, radius, spacing, OVERSCAN, s } from '../config/theme';
@@ -147,7 +148,7 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
   const lyrics = useTrackLyrics(song ? tokenId : undefined);
   const [showLyrics, setShowLyrics] = useState(false);
   // Posts read in the app language, like the rails that opened them.
-  const shownTitle = useTranslatedTitle(title, !!tokenId);
+  const shownTitle = useTranslatedTitle(title, !!tokenId && !(kind === 'live' && title === creatorName?.trim()));
 
   // Up and down flip between lives, like swiping on the phone. The list is the
   // one the Live screen already loaded, so a flip costs no extra request.
@@ -279,6 +280,7 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
     enabled: kind === 'live' && !!streamId,
     refetchInterval: AUDIENCE_POLL_MS,
   });
+  const watching = watchingCount(audience.data);
   // Only live chat floats over the video. Replays share the comments disclosure.
   const liveRoom = kind === 'live' && chatRoom;
   const replayRoom = kind === 'video' && Number.isFinite(replayStartedAt) && chatRoom;
@@ -643,8 +645,8 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
             {(isLive || hasQueue) && (
               <View style={styles.badgeRow}>
                 {isLive && <Badge label={kind === 'channel' ? t('Live TV') : t('Live')} tone="live" />}
-                {!!audience.data && (
-                  <Txt variant="meta" color={colors.neutrals[300]}>{t('{n} watching', { n: formatCount(audience.data.watching) })}</Txt>
+                {!!watching && (
+                  <Txt variant="meta" color={colors.neutrals[300]}>{t('{n} watching', { n: formatCount(watching) })}</Txt>
                 )}
                 {isBehind && (
                   <Txt variant="meta" color={colors.neutrals[300]}>{t('{time} behind live', { time: fmtDuration(behind) })}</Txt>

@@ -10,6 +10,7 @@ import { Loading, ErrorState, EmptyState } from '../components/States';
 import { getStreamBuckets, type LiveStream, type LiveReplay } from '../services/live.service';
 import { cdnPath, liveThumbnail } from '../lib/media';
 import { openStream, openReplay } from '../lib/open';
+import { liveHeading } from '../lib/liveLabels';
 import { creatorName, postTitle, resolveViewCount } from '../services/feed.service';
 import { useGrid } from '../lib/useGrid';
 import { timeAgo, scheduleLabel } from '../lib/format';
@@ -112,18 +113,15 @@ export function LiveScreen() {
           }
           const { stream } = tile;
           const isLive = tile.kind === 'live';
+          const heading = liveHeading(stream);
           return (
             <PosterCard
-              title={stream.title || t('Untitled stream')}
-              translate
+              title={heading.title || t('Untitled stream')}
+              translate={heading.translate}
               imageUrl={liveThumbnail(stream)}
               live={isLive}
               tag={isLive ? undefined : t('Coming up')}
-              subtitle={
-                isLive
-                  ? stream.account?.displayName || stream.account?.username
-                  : `${stream.account?.displayName || stream.account?.username || t('Coming up')} · ${scheduleLabel(stream.scheduledFor)}`
-              }
+              subtitle={isLive ? heading.subtitle : [heading.subtitle, scheduleLabel(stream.scheduledFor)].filter(Boolean).join(' · ')}
               views={isLive ? stream.totalViews : undefined}
               width={cellWidth}
               height={cellHeight}
