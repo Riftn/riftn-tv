@@ -13,8 +13,9 @@ import { withAlpha, type ThemeIconKey } from '../config/themes';
 import { colors, spacing, OVERSCAN, NAV_RAIL_WIDTH, s } from '../config/theme';
 import { t } from '../lib/i18n';
 import { WORLD_CHANNELS_ENABLED } from '../lib/storefront';
+import { GAMES_ENABLED } from '../lib/gameView';
 
-export type NavKey = 'home' | 'videos' | 'shorts' | 'live' | 'stages' | 'tv' | 'music' | 'search' | 'themes' | 'account';
+export type NavKey = 'home' | 'videos' | 'shorts' | 'live' | 'stages' | 'tv' | 'music' | 'games' | 'search' | 'themes' | 'account';
 
 export interface NavItem {
   key: NavKey;
@@ -35,6 +36,7 @@ const ALL_ITEMS: NavItem[] = [
   // No theme art: the theme packs' "audio" drawing is a microphone, which
   // reads as Stages. Same plain note the site's menu uses for Music.
   { key: 'music', label: 'Music & Radio', icon: 'musical-notes' },
+  { key: 'games', label: 'Games', icon: 'game-controller' },
   { key: 'search', label: 'Search', icon: 'search', themeIcon: 'search' },
   { key: 'themes', label: 'Themes & language', icon: 'color-palette-outline', themeIcon: 'paint' },
   // Label is overridden with the signed-in name below — a nav that still says
@@ -43,16 +45,18 @@ const ALL_ITEMS: NavItem[] = [
   { key: 'account', label: 'Sign in', icon: 'person-circle-outline', themeIcon: 'profile' },
 ];
 
-export const NAV_ITEMS = ALL_ITEMS.filter((item) => item.key !== 'tv' || WORLD_CHANNELS_ENABLED);
+export const NAV_ITEMS = ALL_ITEMS.filter(
+  (item) => (item.key !== 'tv' || WORLD_CHANNELS_ENABLED) && (item.key !== 'games' || GAMES_ENABLED),
+);
 
 /** Icon column geometry, shared by the brand mark and every row. */
 const NAV_ICON_SIZE = s(24);
 /** Left edge of the icons, measured from the screen edge. */
 const NAV_ICON_LEFT = s(50);
-// Ten rows have to fit between the brand mark and the bottom safe line of a
-// 540-high reference panel (446 dp). At 8 they needed 498 and the centred
+// Eleven rows have to fit between the brand mark and the bottom safe line of a
+// 540-high reference panel (446 dp). At 5 they needed 462 and the centred
 // column climbed up into the logo.
-const NAV_ITEM_PAD = s(5);
+const NAV_ITEM_PAD = s(4);
 const NAV_ITEM_BORDER = s(2);
 const NAV_ITEM_RADIUS = s(12);
 const NAV_ITEM_SIZE = NAV_ICON_SIZE + 2 * (NAV_ITEM_PAD + NAV_ITEM_BORDER);

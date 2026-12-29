@@ -66,7 +66,7 @@
         if (frame) return;
         help.style.visibility = 'hidden';
         frame = document.createElement('iframe');
-        frame.allow = 'autoplay; encrypted-media; fullscreen';
+        frame.allow = 'autoplay; encrypted-media; fullscreen; gamepad';
         frame.src = APP;
         document.body.appendChild(frame);
         // A frame does not say that its page failed to load, so this asks too.

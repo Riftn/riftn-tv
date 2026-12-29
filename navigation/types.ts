@@ -100,6 +100,11 @@ export interface MomentsParams {
   index: number;
 }
 
+export interface GameParams {
+  slug: string;
+  title: string;
+}
+
 export type RootStackParamList = {
   Browse: undefined;
   Player: PlayerParams;
@@ -107,6 +112,7 @@ export type RootStackParamList = {
   Shorts: ShortsParams;
   Moments: MomentsParams;
   Privacy: undefined;
+  Game: GameParams;
 };
 
 declare global {
