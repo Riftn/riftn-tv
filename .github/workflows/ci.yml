@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [checks/tv-pr30-76f48ab323]
+    branches: [checks/tv-pr16-87a79b6b22]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -14,10 +14,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: b18392f85096edf5bea864e9a617b276e50aca14
+          ref: 8df7f0e39f65a590871901e6ba09d68824e91c81
           persist-credentials: false
-      - name: Verify TV inputs for 76f48ab3238b08eb2baaa40516129fc4248583e9
-        run: test "$(git rev-parse HEAD^{tree})" = "4143309ccb2d6ab9ffa86b7fcea9d2e098b7bb40"
+      - name: Verify TV inputs for 87a79b6b229b1d6fae92603cf823441b57f01ec6
+        run: test "$(git rev-parse HEAD^{tree})" = "d2d1c742bc8b269dbf414ea346e86f30691fb1ed"
 
       - uses: actions/setup-node@v4
         with:
@@ -50,9 +50,6 @@ jobs:
         run: npx expo export --platform android --output-dir dist --dump-assetmap
         env:
           EXPO_TV: '1'
-
-      - name: Samsung build
-        run: npm run build:samsung
 
       # `prebuild` is where the TV config plugin runs. If it stops applying the
       # leanback launcher category, the app still builds and installs and simply

@@ -18,6 +18,7 @@ import { LanguageProvider } from './contexts/LanguageContext';
 import { queryClient } from './config/queryClient';
 import { colors } from './config/theme';
 import { OfflineNotice } from './components/OfflineNotice';
+import { tellXbox } from './lib/xbox';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -49,7 +50,10 @@ export default function App() {
     // A font error is not fatal — the system face is ugly, not broken — so the
     // splash is dismissed either way rather than leaving a permanent splash on
     // a device where Google Fonts is unreachable.
-    if (fontsLoaded || fontError) void SplashScreen.hideAsync();
+    if (fontsLoaded || fontError) {
+      void SplashScreen.hideAsync();
+      tellXbox('ready');
+    }
   }, [fontsLoaded, fontError]);
 
   useEffect(() => {

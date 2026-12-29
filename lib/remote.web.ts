@@ -1,5 +1,7 @@
 import { appReady, closeApp } from './samsung';
 import { findNext, type Box, type Direction } from './focusFinder';
+import { createGameKeys, createPadReader, type PadAction } from './gamepad';
+import { onXboxCommand, xboxBridge } from './xbox';
 
 /**
  * The remote, for the web build on Samsung TVs and Vega OS Fire TVs.
@@ -329,8 +331,85 @@ function onKeyDown(event: KeyboardEvent): void {
   }
 }
 
+/** Both the system and the controller can report a single press of B. */
+function connectXbox(): void {
+  let backAt = -Infinity;
+  let hidden = false;
+  const back = () => {
+    const now = performance.now();
+    if (now - backAt < 220) return;
+    backAt = now;
+    if (handOver) {
+      for (const type of ['keydown', 'keyup']) {
+        handOver?.(new KeyboardEvent(type, { key: 'Escape', keyCode: KEY.esc }));
+      }
+    } else {
+      const field = current();
+      if (isField(field) && !field.readOnly) closeField(field);
+      else goBack();
+    }
+  };
+  const act = (action: PadAction, repeated: boolean) => {
+    if (hidden || document.hidden) return;
+    if (action === 'back') return back();
+    if (handOver) return;
+    const field = current();
+    if (isField(field) && !field.readOnly) return;
+    if (action === 'select') {
+      moved = false;
+      if (isField(field)) return openField(field);
+      emit('select');
+      if (!field) recover(true);
+      else if (current() === field) field.click();
+    } else if (action === 'up' || action === 'down' || action === 'left' || action === 'right') {
+      if (!repeated) emit(action);
+      moved = true;
+      move(action);
+    } else {
+      emit(action);
+    }
+  };
+  const reader = createPadReader(act);
+  const gameKey = createGameKeys((keyCode, down) => {
+    handOver?.(new KeyboardEvent(down ? 'keydown' : 'keyup', { keyCode }));
+  });
+  let gameOwner: typeof handOver = null;
+  let neutral = false;
+  let gameArmed = false;
+  onXboxCommand((command) => {
+    if (command === 'hide' || command === 'show') {
+      hidden = command === 'hide';
+      reader.reset();
+      gameKey(null);
+      neutral = gameArmed = false;
+      return;
+    }
+    if (hidden || document.hidden) return;
+    if (command === 'back') return back();
+    if (!command.startsWith('pad:')) return;
+    const action = command === 'pad:neutral' ? null : command.slice(4) as PadAction;
+    if (gameOwner !== handOver) {
+      gameOwner = handOver;
+      gameArmed = neutral;
+      reader.reset();
+      if (neutral) reader.update(null, performance.now());
+      gameKey(null);
+    }
+    neutral = action === null;
+    if (gameOwner) {
+      if (neutral) gameArmed = true;
+      if (!gameArmed) return;
+      if (action === 'back') {
+        gameKey(null);
+        back();
+      } else gameKey(action);
+    } else reader.update(action, performance.now());
+  });
+}
+
 export function startRemote(): void {
   if (typeof document === 'undefined') return;
+  if (xboxBridge()) connectXbox();
   appReady();
   window.addEventListener('keydown', onKeyDown, true);
   window.addEventListener('keyup', (event) => handOver?.(event), true);
