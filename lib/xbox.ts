@@ -1,0 +1,39 @@
+/** Only the top-level TV document in the console package speaks this protocol. */
+interface ConsoleBridge {
+  postMessage(message: string): void;
+  addEventListener(type: 'message', handler: (event: MessageEvent) => void): void;
+  removeEventListener(type: 'message', handler: (event: MessageEvent) => void): void;
+}
+
+type HostWindow = { top: unknown; location: { href: string }; chrome?: { webview?: ConsoleBridge } };
+
+export function xboxBridge(
+  page: HostWindow | undefined = typeof window === 'undefined' ? undefined : window,
+): ConsoleBridge | undefined {
+  if (!page || page.top !== page || page.location?.href !== 'https://riftn.com/samsung-tv/?host=xbox-v1') return;
+  if (typeof page.chrome?.webview?.postMessage !== 'function') return;
+  return page.chrome?.webview;
+}
+
+export type ConsoleMessage = 'ready' | 'exit' | 'hold' | 'release' | 'playing' | 'paused' | 'stopped'
+  | 'controllers:on' | 'controllers:off';
+
+export function tellXbox(message: ConsoleMessage): void {
+  xboxBridge()?.postMessage(message);
+}
+
+export const consoleCommands = [
+  'back', 'play', 'pause', 'rewind', 'fastForward', 'hide', 'show',
+  'pad:neutral', 'pad:up', 'pad:down', 'pad:left', 'pad:right', 'pad:select',
+  'pad:back', 'pad:playPause', 'pad:rewind', 'pad:fastForward',
+] as const;
+export type ConsoleCommand = (typeof consoleCommands)[number];
+
+export function onXboxCommand(receive: (command: ConsoleCommand) => void): () => void {
+  const bridge = xboxBridge();
+  const onMessage = ({ data }: MessageEvent) => {
+    if (consoleCommands.some((command) => command === data)) receive(data);
+  };
+  bridge?.addEventListener('message', onMessage);
+  return () => bridge?.removeEventListener('message', onMessage);
+}

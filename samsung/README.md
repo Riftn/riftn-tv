@@ -11,6 +11,10 @@ Samsung TVs run web apps, so this is the TV app built for the browser.
 
 ## Serving it
 
+The Xbox package opens the same bundle at `https://riftn.com/samsung-tv/?host=xbox-v1` in a top-level WebView2. Keep this address and the version 1 messages in `lib/xbox.ts` compatible when adding other TV hosts. The package waits for the first render, then sends controller, visibility and media events. A query string alone cannot enable the bridge. The build keeps the same content and purchase limits on every host.
+
+Put shared features in the TV screens and services. Keep package-specific actions at the bridge. Check the pairing name in both Link TV clients and exercise Back, play, pause, games and resume with the previous package before promoting a TV web release.
+
 - `index.html` and `version.json`: `Cache-Control: no-cache`. `js/` and `assets/`: a year, immutable.
 - `version.json` needs `Access-Control-Allow-Origin: *`, because the package asks for it.
 - No `X-Frame-Options` and no `frame-ancestors`: the package is the frame. The page itself refuses to open inside another website.

@@ -3,6 +3,7 @@ import { View, type StyleProp, type ViewStyle } from 'react-native';
 import Hls from 'hls.js';
 import type { VideoPlayer as ExpoVideoPlayer } from 'expo-video';
 import { holdScreen } from './samsung';
+import { onXboxCommand, tellXbox, xboxBridge } from './xbox';
 
 /**
  * Playback on Samsung TVs, with the parts of expo-video's player this app uses.
@@ -21,6 +22,22 @@ const MAX_RECOVERIES = 3;
 let active: WebPlayer | null = null;
 /** The player keeping the TV from starting its screen saver. */
 let holder: WebPlayer | null = null;
+let consoleHidden = false;
+
+// The Xbox Guide controls the one active decoder, including minimized music.
+onXboxCommand((command) => {
+  if (command === 'hide' || command === 'show') {
+    consoleHidden = command === 'hide';
+    active?.onVisibility();
+    return;
+  }
+  if (!active || consoleHidden || document.hidden) return;
+  if (command === 'pause') active.pause();
+  if (command === 'play') active.play();
+  if ((command === 'fastForward' || command === 'rewind') && active.duration > 0) {
+    active.seekBy(command === 'fastForward' ? 10 : -10);
+  }
+});
 
 class WebPlayer {
   readonly video = document.createElement('video');
@@ -56,6 +73,7 @@ class WebPlayer {
     video.addEventListener('ended', () => {
       this.wantsToPlay = false;
       this.playingChanged();
+      if (active === this) tellXbox('stopped');
       this.emit('playToEnd', undefined);
     });
     video.addEventListener('error', () => {
@@ -132,7 +150,14 @@ class WebPlayer {
   }
 
   private start() {
+    if (consoleHidden || (document.hidden && xboxBridge())) return;
     this.video.play().catch((error: Error) => {
+      if (this.released || active !== this || !this.wantsToPlay) return;
+      if (error.name === 'NotAllowedError' && xboxBridge()) {
+        this.wantsToPlay = false;
+        this.setStatus('error', error.message);
+        return;
+      }
       // A load that starts while the last one is stopping lands here. The
       // `error` event reports anything real.
       if (error.name === 'NotSupportedError' && !this.hls) this.setStatus('error', error.message);
@@ -182,6 +207,7 @@ class WebPlayer {
     this.video.pause();
     // Taking the source away below also drops the `pause` event.
     this.playingChanged();
+    if (active === this) tellXbox('stopped');
     if (this.video.getAttribute('src')) {
       this.video.removeAttribute('src');
       this.video.load();
@@ -197,8 +223,8 @@ class WebPlayer {
   }
 
   /** The TV's Home key hides the app. It must go quiet, then carry on. */
-  private onVisibility = () => {
-    if (document.hidden) {
+  onVisibility = () => {
+    if (document.hidden || consoleHidden) {
       if (!this.playing) return;
       this.video.pause();
       this.wantsToPlay = true;
@@ -222,6 +248,7 @@ class WebPlayer {
     if (isPlaying || holder === this) {
       holder = isPlaying ? this : null;
       holdScreen(isPlaying);
+      tellXbox(isPlaying ? 'playing' : 'paused');
     }
     this.emit('playingChange', { isPlaying, oldIsPlaying: !isPlaying });
   }

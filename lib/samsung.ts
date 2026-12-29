@@ -6,6 +6,8 @@
  * a Vega OS Fire TV in its web view (vega/src/App.tsx). In a normal browser
  * nobody answers.
  */
+import { tellXbox, xboxBridge } from './xbox';
+
 type TvRequest = { riftnTv: 'ready' } | { riftnTv: 'exit' } | { riftnTv: 'holdScreen'; on: boolean };
 
 const fireTv = (): { postMessage: (data: string) => void } | undefined =>
@@ -16,6 +18,12 @@ export function isFireTv(): boolean {
 }
 
 function ask(request: TvRequest): void {
+  if (xboxBridge()) {
+    // Xbox waits for the first React render before dropping the launch cover.
+    if (request.riftnTv === 'exit') tellXbox('exit');
+    if (request.riftnTv === 'holdScreen') tellXbox(request.on ? 'hold' : 'release');
+    return;
+  }
   const bridge = fireTv();
   if (bridge) {
     bridge.postMessage(JSON.stringify(request));

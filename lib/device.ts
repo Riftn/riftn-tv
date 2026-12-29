@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
 import { isFireTv } from './samsung';
+import { xboxBridge } from './xbox';
 import { IS_SAMSUNG_BUILD } from './storefront';
 
 /**
@@ -23,10 +24,16 @@ import { IS_SAMSUNG_BUILD } from './storefront';
 const DEVICE_ID_KEY = 'dehub_tv_device_id';
 
 let cachedId: string | null = null;
+let loadingId: Promise<string> | undefined;
 
 export async function getDeviceId(): Promise<string> {
   if (cachedId) return cachedId;
+  // Several shelves and pairing can start together on a new installation.
+  loadingId ??= loadDeviceId().finally(() => { loadingId = undefined; });
+  return loadingId;
+}
 
+async function loadDeviceId(): Promise<string> {
   const stored = await AsyncStorage.getItem(DEVICE_ID_KEY).catch(() => null);
   if (stored) {
     cachedId = stored;
@@ -43,6 +50,7 @@ export async function getDeviceId(): Promise<string> {
 }
 
 export function getDeviceName(): string {
+  if (xboxBridge()) return 'Riftn TV (Xbox)';
   if (IS_SAMSUNG_BUILD) return isFireTv() ? 'Riftn TV (Fire TV)' : 'Riftn TV (Samsung)';
   const model = (Platform.constants as any)?.Model || (Platform.constants as any)?.Brand;
   return model ? `Riftn TV (${model})` : 'Riftn TV';

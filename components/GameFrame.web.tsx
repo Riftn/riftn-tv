@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { giveKeysTo } from '../lib/remote.web';
+import { connectArcadePads } from '../lib/arcadePads';
 import { holdScreen } from '../lib/samsung';
 import { gameMessage } from '../services/games.service';
 import type { GameFrameProps } from './GameFrame';
@@ -12,11 +13,14 @@ export function GameFrame({ url, onReady, onExit }: GameFrameProps) {
   calls.current = { onReady, onExit };
 
   useEffect(() => {
-    const toGame = (message: object) => frame.current?.contentWindow?.postMessage({ source: 'tv-host', ...message }, '*');
+    let stopPads: (() => void) | undefined;
+    const origin = new URL(url).origin;
+    const toGame = (message: object) => frame.current?.contentWindow?.postMessage({ source: 'tv-host', ...message }, origin);
     const onMessage = (event: MessageEvent) => {
-      if (!frame.current || event.source !== frame.current.contentWindow) return;
+      if (!frame.current || event.source !== frame.current.contentWindow || event.origin !== origin) return;
       const message = gameMessage(event.data);
       if (message === 'ready') {
+        stopPads ??= connectArcadePads(origin, event.data, (pads) => toGame({ type: 'controllers', pads }));
         ready.current = true;
         calls.current.onReady();
         frame.current.focus();
@@ -35,11 +39,13 @@ export function GameFrame({ url, onReady, onExit }: GameFrameProps) {
     holdScreen(true);
     return () => {
       window.removeEventListener('message', onMessage);
+      stopPads?.();
+      ready.current = false;
       release();
       holdScreen(false);
       window.focus();
     };
-  }, []);
+  }, [url]);
 
   return (
     <iframe
