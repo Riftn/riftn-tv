@@ -15,7 +15,8 @@ export function xboxBridge(
   return page.chrome?.webview;
 }
 
-export type ConsoleMessage = 'ready' | 'exit' | 'hold' | 'release' | 'playing' | 'paused' | 'stopped';
+export type ConsoleMessage = 'ready' | 'exit' | 'hold' | 'release' | 'playing' | 'paused' | 'stopped'
+  | 'controllers:on' | 'controllers:off';
 
 export function tellXbox(message: ConsoleMessage): void {
   xboxBridge()?.postMessage(message);
