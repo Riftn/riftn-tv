@@ -1,5 +1,5 @@
 import React from 'react';
-import { BackHandler } from 'react-native';
+import { AppState, BackHandler } from 'react-native';
 import { PlayerScreen } from '../screens/PlayerScreen';
 import { Focusable } from '../components/Focusable';
 import { TipSheet } from '../components/TipSheet';
@@ -111,6 +111,9 @@ it('answers the skip and play buttons on the remote', () => {
 });
 
 describe('changing playback sources', () => {
+  const initialState = AppState.currentState;
+  let stateChange: () => void;
+  let listen: jest.SpyInstance;
   const source = (status: string, currentTime = 0) => ({
     ...mockPlayer, status, currentTime, play: jest.fn(), playing: status === 'readyToPlay',
   });
@@ -126,9 +129,16 @@ describe('changing playback sources', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     mockNav.isFocused.mockReturnValue(true);
+    AppState.currentState = 'active';
+    listen = jest.spyOn(AppState, 'addEventListener').mockImplementation((type, callback) => {
+      if (type === 'change') stateChange = () => callback(AppState.currentState);
+      return { remove: jest.fn() };
+    });
   });
   afterEach(() => {
     act(() => tree?.unmount());
+    listen.mockRestore();
+    AppState.currentState = initialState;
     jest.useRealTimers();
     mockRoute.params.sources = ['recording'];
     mockRoute.params.kind = 'video';
@@ -163,6 +173,21 @@ describe('changing playback sources', () => {
     next.status = 'readyToPlay';
     act(() => tree.update(<PlayerScreen />));
     expect(next.currentTime).toBe(105);
+  });
+
+  it('gives a live playlist a fresh startup window after the TV wakes', () => {
+    mockRoute.params.kind = 'live';
+    const next = source('readyToPlay');
+    open(source('loading'), next);
+    act(() => jest.advanceTimersByTime(9000));
+    AppState.currentState = 'background';
+    act(() => { stateChange(); jest.advanceTimersByTime(30000); });
+    expect(next.play).not.toHaveBeenCalled();
+    AppState.currentState = 'active';
+    act(() => { stateChange(); jest.advanceTimersByTime(14999); });
+    expect(next.play).not.toHaveBeenCalled();
+    act(() => jest.advanceTimersByTime(1));
+    expect(next.play).toHaveBeenCalledTimes(1);
   });
 
   it('never applies a recording position to another live playlist', () => {

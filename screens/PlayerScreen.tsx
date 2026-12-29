@@ -403,10 +403,16 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
     if (status === 'error') return advance();
     if (status !== 'loading' || started.current === player || (!hasNext && kind !== 'channel')) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const stop = () => { if (timer !== undefined) clearTimeout(timer); };
+    const stop = () => {
+      if (timer !== undefined) clearTimeout(timer);
+      timer = undefined;
+    };
     const arm = () => {
-      stop();
-      if (!navigation.isFocused() || (AppState.currentState && AppState.currentState !== 'active')) return;
+      if (!navigation.isFocused() || AppState.currentState === 'background' || AppState.currentState === 'inactive') {
+        stop();
+        return;
+      }
+      if (timer !== undefined) return;
       timer = setTimeout(() => {
         if (navigation.isFocused() && player.status === 'loading') advance();
       }, STALL_MS);
