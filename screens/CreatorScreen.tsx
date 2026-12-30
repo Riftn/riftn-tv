@@ -1,5 +1,5 @@
 import { MusicThumbnail } from '../components/MusicThumbnail';
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import {
   useNavigation,
@@ -7,7 +7,7 @@ import {
   type NavigationProp,
   type RouteProp,
 } from '@react-navigation/native';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { Grid } from '../components/Grid';
 import { PosterCard } from '../components/PosterCard';
@@ -16,7 +16,7 @@ import { Focusable } from '../components/Focusable';
 import { Loading, EmptyState } from '../components/States';
 import { ThemeBackdrop } from '../components/ThemeBackdrop';
 import { getAccountInfo } from '../services/user.service';
-import { isFollowing, setFollowing, type FollowStatus } from '../services/engagement.service';
+import { getFollowStatus, setFollowing, type FollowStatus } from '../services/engagement.service';
 import { getFeed, isPlayableOnTv, resolveViewCount } from '../services/feed.service';
 import { useAuth } from '../contexts/AuthContext';
 import { posterUrl } from '../lib/media';
@@ -122,7 +122,7 @@ export function CreatorScreen() {
             </View>
 
             {isSignedIn && !!address && address !== user?.address && (
-              <FollowButton myAddress={user?.address} targetAddress={address} />
+              <FollowButton key={JSON.stringify([user?.address, address])} myAddress={user?.address} targetAddress={address} />
             )}
           </View>
         }
@@ -162,29 +162,37 @@ function FollowButton({
 }) {
   const [pending, setPending] = useState(false);
   const [override, setOverride] = useState<FollowStatus | null>(null);
+  const busy = useRef(false);
+  const client = useQueryClient();
+  const key = useMemo(() => ['creator', 'following', myAddress, targetAddress] as const, [myAddress, targetAddress]);
 
   const known = useQuery({
-    queryKey: ['creator', 'following', targetAddress],
-    queryFn: () => isFollowing(targetAddress),
+    queryKey: key,
+    enabled: !!myAddress,
+    queryFn: () => getFollowStatus(targetAddress),
     staleTime: 60_000,
   });
 
-  const status: FollowStatus = override ?? (known.data ? 'following' : 'none');
+  const status: FollowStatus = override ?? known.data ?? 'none';
 
   const toggle = useCallback(async () => {
-    if (!myAddress || pending) return;
+    if (!myAddress || busy.current) return;
+    busy.current = true;
     const next = status === 'none';
     setPending(true);
     setOverride(next ? 'following' : 'none');
     try {
       const result = await setFollowing(myAddress, targetAddress, next);
-      setOverride(result);
+      void client.cancelQueries({ queryKey: key, exact: true });
+      client.setQueryData(key, result);
+      setOverride(null);
     } catch {
-      setOverride(next ? 'none' : 'following');
+      setOverride(null);
     } finally {
+      busy.current = false;
       setPending(false);
     }
-  }, [myAddress, pending, status, targetAddress]);
+  }, [client, key, myAddress, status, targetAddress]);
 
   const label =
     status === 'following' ? t('Following') : status === 'requested' ? t('Requested') : t('Follow');

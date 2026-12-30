@@ -96,17 +96,19 @@ export async function toggleSave(tokenId: number | string): Promise<boolean> {
   return !!res;
 }
 
-export async function isFollowing(targetAddress: string): Promise<boolean> {
-  if (!targetAddress) return false;
+export async function getFollowStatus(targetAddress: string): Promise<FollowStatus> {
+  if (!targetAddress) return 'none';
   try {
     const res = await apiClient.get<any>('/is_following', {
       params: { target: targetAddress },
     });
-    const payload = res?.result ?? res;
-    return !!(payload?.isFollowing ?? payload?.following ?? payload === true);
+    const body = res?.data ?? res;
+    const payload = body?.result ?? body;
+    if (payload?.isFollowing ?? payload?.following ?? payload === true) return 'following';
+    return payload?.isFollowRequestPending ? 'requested' : 'none';
   } catch (error) {
-    log.warn('isFollowing failed', error);
-    return false;
+    log.warn('Could not read follow status', error);
+    return 'none';
   }
 }
 
@@ -133,7 +135,9 @@ export async function setFollowing(
     timeoutMs: 12_000,
   });
 
-  const payload = res?.data?.result ?? res?.result ?? res;
-  if (payload?.isPrivateAccount && next) return 'requested';
+  const body = res?.data ?? res;
+  const payload = typeof body?.result === 'object' ? body.result : body;
+  if (!payload || body?.success === false || payload.result === false || payload.success === false) throw new Error('Follow update failed');
+  if (next && (payload.status === 'pending' || (payload.status == null && payload.isPrivateAccount))) return 'requested';
   return next ? 'following' : 'none';
 }
