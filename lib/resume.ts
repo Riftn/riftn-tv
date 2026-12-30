@@ -147,8 +147,11 @@ export function saveResumePoint(input: {
   if (input.id === undefined || input.id === null) return;
   const key = String(input.id);
   const { position, duration } = input;
+  if (!Number.isFinite(position)) return;
 
   const tooEarly = position < MIN_POSITION_SECONDS;
+  // An initial player tick is not an explicit removal of an unread position.
+  if (tooEarly && !loaded && !cache.some(entry => entry.id === key)) return;
   const finished = duration > 0 && position > duration - END_MARGIN_SECONDS;
   if (tooEarly || finished) {
     clearResumePoint(key);
