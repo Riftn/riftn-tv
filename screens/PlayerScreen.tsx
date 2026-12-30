@@ -321,10 +321,13 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
   const retryPosition = useRef(0);
   const hasResumed = useRef(!!restored);
   const [resumedFrom, setResumedFrom] = useState<number | null>(null);
+  const awaitingSeek = useRef(restored ? 0 : resumeTarget.current);
+  const hasPosition = useRef(false);
 
   useEffect(() => {
     if (isLive || status !== 'readyToPlay') return;
     if (retryPosition.current > 0) {
+      awaitingSeek.current = retryPosition.current;
       player.currentTime = retryPosition.current;
       retryPosition.current = 0;
       hasResumed.current = true;
@@ -334,10 +337,13 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
     hasResumed.current = true;
     player.currentTime = resumeTarget.current;
     setResumedFrom(resumeTarget.current);
-    // Long enough to read from a sofa, short enough not to sit over the film.
+  }, [status, isLive, player]);
+
+  useEffect(() => {
+    if (resumedFrom == null) return;
     const timer = setTimeout(() => setResumedFrom(null), 5_000);
     return () => clearTimeout(timer);
-  }, [status, isLive, player]);
+  }, [resumedFrom]);
 
   // The native player can be released before effect cleanup runs. Keep a
   // snapshot from the last playback tick so Back never reads a disposed player.
@@ -345,8 +351,12 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
   const lastPosition = useRef({ position: currentTime, duration: total });
   const lastSaved = useRef(0);
   useEffect(() => {
-    if (isLive || tokenId === undefined || !Number.isFinite(currentTime) || status === 'error' || retryPosition.current > 0) return;
-    if (sourceIndex > 0 && currentTime === 0 && player.currentTime > 0) return;
+    if (isLive || tokenId === undefined || !Number.isFinite(currentTime) || status !== 'readyToPlay' || retryPosition.current > 0) return;
+    // The first ready notification can still carry zero from before the seek.
+    if (awaitingSeek.current > 0 && currentTime < awaitingSeek.current - 2) return;
+    if (currentTime <= 0 && (!hasPosition.current || player.currentTime > 0)) return;
+    awaitingSeek.current = 0;
+    hasPosition.current = true;
     lastPosition.current = { position: currentTime, duration: total };
     // Save every five seconds and after a backwards seek.
     if (currentTime - lastSaved.current < 5 && currentTime >= lastSaved.current) return;
@@ -356,7 +366,7 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
 
   useEffect(() => {
     return () => {
-      if (isLive || tokenId === undefined || !Number.isFinite(lastPosition.current.position)) return;
+      if (isLive || tokenId === undefined || !hasPosition.current) return;
       saveResumePoint({ id: tokenId, params: route.params, ...lastPosition.current });
     };
   }, [isLive, tokenId, route.params]);
@@ -393,7 +403,7 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
       failed.current = player;
       if (hasNext && retry) {
         if (!isLive && started.current === player) {
-          const at = player.currentTime || lastPosition.current.position;
+          const at = awaitingSeek.current || player.currentTime || lastPosition.current.position;
           if (Number.isFinite(at) && at > 0) retryPosition.current = at;
         }
         retry();
@@ -444,7 +454,10 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
     (delta: number) => {
       if (kind === 'channel') return;
       const step = kind === 'live' ? liveStep(delta, player.currentTime, behind) : delta;
-      if (step) player.seekBy(step);
+      if (step) {
+        player.seekBy(step);
+        awaitingSeek.current = 0;
+      }
       showControls();
     },
     [behind, kind, player, showControls],
