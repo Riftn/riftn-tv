@@ -22,7 +22,7 @@ export type ConsoleMessage = 'ready' | 'exit' | 'hold' | 'release' | 'playing' |
   | 'controllers:on' | 'controllers:off';
 
 export function tellXbox(message: ConsoleMessage): void {
-  xboxBridge()?.postMessage(message);
+  try { xboxBridge()?.postMessage(message); } catch { /* The host may already be closing. */ }
 }
 
 export const consoleCommands = [
@@ -34,9 +34,15 @@ export type ConsoleCommand = (typeof consoleCommands)[number];
 
 export function onXboxCommand(receive: (command: ConsoleCommand) => void): () => void {
   const bridge = xboxBridge();
+  let active = true;
   const onMessage = ({ data }: MessageEvent) => {
-    if (consoleCommands.some((command) => command === data)) receive(data);
+    if (active && consoleCommands.some((command) => command === data)) receive(data);
   };
-  bridge?.addEventListener('message', onMessage);
-  return () => bridge?.removeEventListener('message', onMessage);
+  const stop = () => {
+    if (!active) return;
+    active = false;
+    try { bridge?.removeEventListener('message', onMessage); } catch { /* Detached host. */ }
+  };
+  try { bridge?.addEventListener('message', onMessage); } catch { stop(); }
+  return stop;
 }
