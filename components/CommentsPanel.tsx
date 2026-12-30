@@ -1,5 +1,5 @@
 import { avatarRadius } from './Avatar';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -36,26 +36,40 @@ export function CommentsPanel({
   /** Opens the report sheet for one comment. */
   onReport?: (commentId: string) => void;
 }) {
-  const { isSignedIn } = useAuth();
+  const { isSignedIn, user } = useAuth();
   const queryClient = useQueryClient();
   const focus = useFocusColors();
-  const [draft, setDraft] = useState('');
+  // Shorts advances without unmounting this panel. Keep unsent text
+  // with the viewer and clip it belongs to for this screen's lifetime.
+  const scope = JSON.stringify([user?.address?.toLowerCase(), String(tokenId)]);
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const draft = drafts[scope] ?? '';
+  const setDraft = (value: string) => setDrafts(previous => {
+    const next = { ...previous };
+    if (value) next[scope] = value;
+    else delete next[scope];
+    return next;
+  });
+  const inFlight = useRef(false);
   const [sending, setSending] = useState(false);
-  const [sendError, setSendError] = useState(false);
+  const [failedScope, setFailedScope] = useState<string | null>(null);
+  const sendError = failedScope === scope;
   const [inputFocused, setInputFocused] = useState(false);
 
   const send = async () => {
     const text = draft.trim();
-    if (!text || sending) return;
+    if (!text || inFlight.current) return;
+    inFlight.current = true;
     setSending(true);
-    setSendError(false);
+    setFailedScope(null);
     try {
       await postComment(tokenId, text);
       setDraft('');
       await queryClient.invalidateQueries({ queryKey: ['comments', String(tokenId)] });
     } catch {
-      setSendError(true);
+      setFailedScope(scope);
     } finally {
+      inFlight.current = false;
       setSending(false);
     }
   };

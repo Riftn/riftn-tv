@@ -36,8 +36,10 @@ export function connectArcadePads(
   const message = announcement as { riftnTv?: unknown; controllers?: unknown } | null;
   if (message?.riftnTv !== 'ready' || message.controllers !== 1) return;
 
+  let active = true;
   let hidden = false;
   const read = ({ data }: MessageEvent) => {
+    if (!active) return;
     if (data === 'hide') {
       hidden = true;
       send([]);
@@ -48,10 +50,22 @@ export function connectArcadePads(
       if (pads) send(pads);
     }
   };
-  bridge.addEventListener('message', read);
-  bridge.postMessage('controllers:on');
-  return () => {
-    bridge.removeEventListener('message', read);
-    bridge.postMessage('controllers:off');
+  let requested = false;
+  const stop = () => {
+    if (!active) return;
+    active = false;
+    try { bridge.removeEventListener('message', read); } catch { /* Detached host. */ }
+    if (requested) {
+      try { bridge.postMessage('controllers:off'); } catch { /* Continue releasing the frame. */ }
+    }
   };
+  try {
+    bridge.addEventListener('message', read);
+    requested = true;
+    bridge.postMessage('controllers:on');
+    return stop;
+  } catch {
+    stop();
+    return undefined;
+  }
 }
