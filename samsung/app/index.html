@@ -64,6 +64,7 @@
 
       function open() {
         if (frame) return;
+        ready = false;
         help.style.visibility = 'hidden';
         frame = document.createElement('iframe');
         frame.allow = 'autoplay; encrypted-media; fullscreen; gamepad';
@@ -72,11 +73,13 @@
         // A frame does not say that its page failed to load, so this asks too.
         var probe = new XMLHttpRequest();
         probe.open('GET', APP + 'version.json?t=' + Date.now());
-        probe.onerror = function () {
-          if (!ready) fail();
-        };
+        var opening = frame;
+        function timedOut() {
+          if (frame === opening && !ready) fail();
+        }
+        probe.onerror = timedOut;
+        timer = setTimeout(timedOut, WAIT_MS);
         probe.send();
-        timer = setTimeout(fail, WAIT_MS);
       }
 
       window.addEventListener('message', function (event) {

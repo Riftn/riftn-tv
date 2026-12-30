@@ -48,6 +48,7 @@ class WebPlayer {
   private hls: Hls | null = null;
   private listeners = new Map<string, Set<Listener>>();
   private wantsToPlay = false;
+  private playAttempt = 0;
   private released = false;
   private resumeAt = 0;
   private lastTick = 0;
@@ -151,7 +152,10 @@ class WebPlayer {
 
   private start() {
     if (consoleHidden || (document.hidden && xboxBridge())) return;
+    // A previous source or a play interrupted by the Guide can reject late.
+    const attempt = ++this.playAttempt;
     this.video.play().catch((error: Error) => {
+      if (attempt !== this.playAttempt) return;
       if (this.released || active !== this || !this.wantsToPlay) return;
       if (error.name === 'NotAllowedError' && xboxBridge()) {
         this.wantsToPlay = false;
@@ -202,6 +206,7 @@ class WebPlayer {
   }
 
   private unload() {
+    this.playAttempt++;
     this.hls?.destroy();
     this.hls = null;
     this.video.pause();
@@ -225,6 +230,7 @@ class WebPlayer {
   /** The TV's Home key hides the app. It must go quiet, then carry on. */
   onVisibility = () => {
     if (document.hidden || consoleHidden) {
+      this.playAttempt++;
       if (!this.playing) return;
       this.video.pause();
       this.wantsToPlay = true;

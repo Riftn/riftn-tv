@@ -49,17 +49,31 @@ export interface ResumeEntry {
 }
 
 let cache: ResumeEntry[] = [];
+let loading: Promise<void> | undefined;
 let loaded = false;
+const touched = new Set<string>();
+let writes = Promise.resolve();
 const listeners = new Set<() => void>();
 
 function emit() {
   for (const listener of listeners) listener();
 }
 
-function persist() {
+function persist(key: string) {
+  if (!loaded) {
+    // Merge before writing so an early save cannot erase the rest of the shelf.
+    touched.add(key);
+    void loadResumeShelf();
+    return;
+  }
+  enqueueWrite();
+}
+
+function enqueueWrite() {
   // Fire and forget: the in-memory copy is what the UI reads, and a failed
   // write costs a resume point rather than breaking playback.
-  void AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(cache)).catch(() => {});
+  const snapshot = cache;
+  writes = writes.then(() => AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot))).catch(() => {});
 }
 
 function sanitise(value: unknown): ResumeEntry[] {
@@ -82,19 +96,30 @@ function sanitise(value: unknown): ResumeEntry[] {
 }
 
 /** Read the shelf off disk once, at startup. Safe to call again; it no-ops. */
-export async function loadResumeShelf(): Promise<void> {
-  if (loaded) return;
-  loaded = true;
+export function loadResumeShelf(): Promise<void> {
+  if (loaded) return Promise.resolve();
+  return loading ??= readShelf().finally(() => { loading = undefined; });
+}
+
+async function readShelf(): Promise<void> {
+  let raw: string | null;
   try {
-    const raw = await AsyncStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      cache = sanitise(JSON.parse(raw));
-      emit();
-    }
+    raw = await AsyncStorage.getItem(STORAGE_KEY);
   } catch {
-    // A corrupt blob is not worth a crash on launch; start with an empty shelf.
-    cache = [];
+    // Keep unsaved changes until the next successful read.
+    return;
   }
+  let stored: ResumeEntry[] = [];
+  try {
+    if (raw) stored = sanitise(JSON.parse(raw));
+  } catch {
+    // Malformed storage can be replaced with current progress.
+  }
+  loaded = true;
+  cache = [...cache, ...stored.filter(entry => !touched.has(entry.id))].slice(0, MAX_ENTRIES);
+  if (touched.size) enqueueWrite();
+  touched.clear();
+  emit();
 }
 
 export function resumeEntries(): ResumeEntry[] {
@@ -137,16 +162,19 @@ export function saveResumePoint(input: {
     ...cache.filter((entry) => entry.id !== key),
   ].slice(0, MAX_ENTRIES);
 
-  persist();
+  persist(key);
   emit();
 }
 
 export function clearResumePoint(id: string | number | undefined): void {
   if (id === undefined || id === null) return;
   const key = String(id);
-  if (!cache.some((entry) => entry.id === key)) return;
+  if (!cache.some((entry) => entry.id === key)) {
+    if (!loaded) persist(key);
+    return;
+  }
   cache = cache.filter((entry) => entry.id !== key);
-  persist();
+  persist(key);
   emit();
 }
 

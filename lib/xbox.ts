@@ -11,8 +11,11 @@ export function xboxBridge(
   page: HostWindow | undefined = typeof window === 'undefined' ? undefined : window,
 ): ConsoleBridge | undefined {
   if (!page || page.top !== page || page.location?.href !== 'https://riftn.com/samsung-tv/?host=xbox-v1') return;
-  if (typeof page.chrome?.webview?.postMessage !== 'function') return;
-  return page.chrome?.webview;
+  const bridge = page.chrome?.webview;
+  if (typeof bridge?.postMessage !== 'function' ||
+      typeof bridge.addEventListener !== 'function' ||
+      typeof bridge.removeEventListener !== 'function') return;
+  return bridge;
 }
 
 export type ConsoleMessage = 'ready' | 'exit' | 'hold' | 'release' | 'playing' | 'paused' | 'stopped'
