@@ -223,6 +223,12 @@ function PrivacyLink() {
           <Ionicons name="chevron-forward" size={s(20)} color={colors.neutrals[300]} />
         </View>
       </Focusable>
+      <Focusable alignContent scaleOnFocus={false} onPress={() => navigation.navigate('Privacy', { document: 'guidelines' })}>
+        <View style={styles.privacyRow}>
+          <Txt variant="card">{t('Community guidelines')}</Txt>
+          <Ionicons name="chevron-forward" size={s(20)} color={colors.neutrals[300]} />
+        </View>
+      </Focusable>
     </View>
   );
 }

@@ -300,6 +300,8 @@
   "This device never holds your wallet key. You can sign this TV out in Settings → Active sessions, on another device.": "Dit apparaat bewaart nooit je walletsleutel. Je kunt deze tv uitloggen via Instellingen → Actieve sessies, op een ander apparaat.",
   "Everything you have saved is on the home screen, and your likes carry across from your phone. This TV never holds your wallet key.": "Alles wat je hebt bewaard staat op het startscherm, en je likes komen mee van je telefoon. Deze tv bewaart nooit je walletsleutel.",
   "Privacy": "Privacy",
+  "Community guidelines": "Communityrichtlijnen",
+  "Read them at riftn.com/docs/guidelines": "Lees ze op riftn.com/docs/guidelines",
   "Privacy policy": "Privacybeleid",
   "Read it at riftn.com/docs/privacy": "Lees het op riftn.com/docs/privacy"
 }

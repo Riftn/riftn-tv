@@ -300,6 +300,8 @@
   "This device never holds your wallet key. You can sign this TV out in Settings → Active sessions, on another device.": "Bu cihaz cüzdan anahtarını asla tutmaz. Bu TV’nin oturumunu başka bir cihazda Ayarlar → Etkin oturumlar bölümünden kapatabilirsin.",
   "Everything you have saved is on the home screen, and your likes carry across from your phone. This TV never holds your wallet key.": "Kaydettiğin her şey ana ekranda ve beğenilerin telefonundan aktarılır. Bu TV cüzdan anahtarını asla tutmaz.",
   "Privacy": "Gizlilik",
+  "Community guidelines": "Topluluk kuralları",
+  "Read them at riftn.com/docs/guidelines": "riftn.com/docs/guidelines adresinde okuyabilirsin",
   "Privacy policy": "Gizlilik politikası",
   "Read it at riftn.com/docs/privacy": "riftn.com/docs/privacy adresinde okuyabilirsin"
 }
