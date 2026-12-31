@@ -1,4 +1,6 @@
 import React from 'react';
+import type { RouteProp } from '@react-navigation/native';
+import type { RootStackParamList } from '../navigation/types';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { Focusable } from '../components/Focusable';
@@ -11,16 +13,17 @@ import { getLanguage, t } from '../lib/i18n';
 import { parsePolicy, policySections, type PolicyBlock } from '../lib/policy';
 
 /** The policy as riftn.com shows it, so the TV never keeps an old copy. */
-async function getPolicy(lang: string): Promise<PolicyBlock[][]> {
-  const res = await fetch(`${env.APP_ORIGIN}/docs/privacy${lang === 'en' ? '' : `?hl=${lang}`}`);
+async function getPolicy(document: 'privacy' | 'guidelines', lang: string): Promise<PolicyBlock[][]> {
+  const res = await fetch(`${env.APP_ORIGIN}/docs/${document}${lang === 'en' ? '' : `?hl=${lang}`}`);
   const sections = res.ok ? policySections(parsePolicy(await res.text())) : [];
-  if (!sections.length) throw new Error(t('Read it at riftn.com/docs/privacy'));
+  if (!sections.length) throw new Error();
   return sections;
 }
 
-export function PrivacyScreen() {
+export function PrivacyScreen({ route }: { route: RouteProp<RootStackParamList, 'Privacy'> }) {
+  const document = route.params?.document === 'guidelines' ? 'guidelines' : 'privacy';
   const lang = getLanguage();
-  const policy = useQuery({ queryKey: ['privacy', lang], queryFn: () => getPolicy(lang), staleTime: 60 * 60 * 1000 });
+  const policy = useQuery({ queryKey: [document, lang], queryFn: () => getPolicy(document, lang), staleTime: 60 * 60 * 1000 });
 
   return (
     <View style={styles.root}>
@@ -28,7 +31,12 @@ export function PrivacyScreen() {
       {policy.isLoading ? (
         <Loading />
       ) : !policy.data ? (
-        <ErrorState detail={(policy.error as Error)?.message} onRetry={() => void policy.refetch()} />
+        <ErrorState
+          detail={document === 'guidelines'
+            ? t('Read them at riftn.com/docs/guidelines')
+            : policy.error?.message || t('Read it at riftn.com/docs/privacy')}
+          onRetry={() => void policy.refetch()}
+        />
       ) : (
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.page}>
           {policy.data.map((section, index) => (
