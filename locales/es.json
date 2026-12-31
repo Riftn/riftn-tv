@@ -300,6 +300,8 @@
   "This device never holds your wallet key. You can sign this TV out in Settings → Active sessions, on another device.": "Este dispositivo nunca guarda la clave de tu billetera. Puedes cerrar la sesión de esta TV en Ajustes → Sesiones activas, desde otro dispositivo.",
   "Everything you have saved is on the home screen, and your likes carry across from your phone. This TV never holds your wallet key.": "Todo lo que has guardado está en la pantalla de inicio, y tus Me gusta se traen desde tu teléfono. Esta TV nunca guarda la clave de tu billetera.",
   "Privacy": "Privacidad",
+  "Community guidelines": "Normas de la comunidad",
+  "Read them at riftn.com/docs/guidelines": "Léelas en riftn.com/docs/guidelines",
   "Privacy policy": "Política de privacidad",
   "Read it at riftn.com/docs/privacy": "Léela en riftn.com/docs/privacy"
 }

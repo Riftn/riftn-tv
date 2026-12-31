@@ -1,4 +1,4 @@
-import { chatRoomFor, replayLinesAt, toChatLines } from '../services/liveChat.service';
+import { chatRoomFor, replayLinesAt, toChatLines, withCheers } from '../services/liveChat.service';
 
 describe('live chat lines', () => {
   it('uses the stream post id as the room', () => {
@@ -43,5 +43,26 @@ describe('live chat lines', () => {
     expect(lines.map((l) => l.id)).toEqual(['a', 'b']);
     expect(lines[0]).toMatchObject({ name: 'Ann', text: 'first', moderator: true, tier: null });
     expect(lines[1]).toMatchObject({ name: 'bob', tier: 'King Cobra', moderator: false });
+  });
+});
+
+describe('hearts and tips between the messages', () => {
+  const at = (s: number) => `2026-12-31T10:00:0${s}.000Z`;
+  const mira = { displayName: 'Mira', username: 'mira', address: '0x1' };
+
+  it('puts them on time and counts a run of hearts as one line', () => {
+    const chat = toChatLines([{ id: 'm', content: 'hello', createdAt: at(3), sender: { displayName: 'Tom' } as any }]);
+    const lines = withCheers(chat, [
+      { _id: 't', status: 'TIP', createdAt: at(5), address: '0x1', account: mira as any, meta: { amount: 400, paidAmount: 400, tokenAddress: 'app-dhb', paymentStatus: 'confirmed' } },
+      { _id: 'w', status: 'TIP', createdAt: at(6), address: '0x1', account: mira as any, meta: { amount: 9, paymentStatus: 'pending' } },
+      { _id: 'h2', status: 'REACTION', createdAt: at(2), address: '0x1', account: mira as any, meta: { taps: 3 } },
+      { _id: 'h1', status: 'REACTION', createdAt: at(1), address: '0x1', account: mira as any },
+      { _id: 'j', status: 'JOINED', createdAt: at(4) },
+    ]);
+    expect(lines.map(({ name, text, hearts, tip }) => [name, text, hearts, tip])).toEqual([
+      ['Mira', '', 4, undefined],
+      ['Tom', 'hello', undefined, undefined],
+      ['Mira', '', undefined, 400],
+    ]);
   });
 });

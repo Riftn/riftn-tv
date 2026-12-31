@@ -111,7 +111,7 @@ export type RootStackParamList = {
   Creator: CreatorParams;
   Shorts: ShortsParams;
   Moments: MomentsParams;
-  Privacy: undefined;
+  Privacy: { document: 'guidelines' } | undefined;
   Game: GameParams;
 };
 

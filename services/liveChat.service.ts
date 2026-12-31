@@ -1,6 +1,7 @@
 import { apiClient } from '../lib/api.client';
 import { avatarUrl } from '../lib/media';
 import { badgeTierFor, type BadgeHolder } from '../lib/badges';
+import { cheerPerson, isCheer, type LiveCheer } from './live.service';
 
 /**
  * A stream's chat, read over REST.
@@ -39,6 +40,10 @@ export interface ChatLine {
   tier: string | null;
   moderator: boolean;
   at: number;
+  /** Hearts sent in a row, on a line that is only hearts. */
+  hearts?: number;
+  /** Tokens tipped, on a line that is a tip. Null when paid in another currency. */
+  tip?: number | null;
 }
 
 export function chatRoomFor(tokenId: string | number): string {
@@ -101,4 +106,34 @@ export async function getChatHistory(room: string, maxPages = 5): Promise<ChatLi
     if (!res?.hasMore || !before) break;
   }
   return toChatLines(raw);
+}
+
+/** The messages with each person's hearts and tips between them, oldest first. */
+export function withCheers(lines: ChatLine[], cheers: LiveCheer[]): ChatLine[] {
+  const extra: ChatLine[] = [];
+  for (const row of cheers) {
+    if (!isCheer(row)) continue;
+    const who = cheerPerson(row);
+    extra.push({
+      id: who.id,
+      name: who.name,
+      avatar: who.avatar ? avatarUrl(who.avatar, 48) : '',
+      text: '',
+      address: who.address,
+      tier: who.tier,
+      moderator: false,
+      at: row.createdAt ? Date.parse(row.createdAt) || 0 : 0,
+      ...(row.status === 'TIP' ? { tip: who.tokens } : { hearts: Math.max(1, Number(row.meta?.taps) || 1) }),
+    });
+  }
+  const all = [...lines, ...extra].filter(({ at }) => at > 0).sort((a, b) => a.at - b.at);
+  const merged: ChatLine[] = [];
+  for (const line of all) {
+    const last = merged[merged.length - 1];
+    // Somebody tapping hearts is one line that counts up, not a wall of lines.
+    if (line.hearts && last?.hearts && last.address?.toLowerCase() === line.address?.toLowerCase()) {
+      merged[merged.length - 1] = { ...last, hearts: last.hearts + line.hearts };
+    } else merged.push(line);
+  }
+  return merged;
 }

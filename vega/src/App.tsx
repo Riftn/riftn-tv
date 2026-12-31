@@ -21,13 +21,15 @@ export const App = () => {
   const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
   const ready = useRef(false);
+  const active = useRef(0);
 
   usePreventHideSplashScreen();
   const hideSplash = useHideSplashScreenCallback();
 
   const fail = () => {
     // Once it is running, the app shows its own connection notice.
-    if (ready.current) return;
+    if (attempt !== active.current || ready.current) return;
+    active.current++;
     setFailed(true);
     hideSplash();
   };
@@ -44,6 +46,7 @@ export const App = () => {
   };
 
   const onMessage = (data: string) => {
+    if (attempt !== active.current) return;
     let request: { riftnTv?: string } | null = null;
     try {
       request = JSON.parse(data);
@@ -62,8 +65,9 @@ export const App = () => {
           hasTVPreferredFocus
           style={styles.button}
           onPress={() => {
+            ready.current = false;
+            setAttempt(active.current);
             setFailed(false);
-            setAttempt(attempt + 1);
           }}
         >
           <Text style={styles.label}>Try again</Text>
@@ -85,7 +89,6 @@ export const App = () => {
         allowSystemKeyEvents
         allowsDefaultMediaControl
         mediaPlaybackRequiresUserAction={false}
-        onLoad={opened}
         onMessage={(event) => onMessage(event.nativeEvent.data)}
         onError={(event) => {
           if (event.nativeEvent.url === APP) fail();
