@@ -620,6 +620,7 @@ function Playback({ player, restored, minimize, sourceIndex = 0, retry }: {
       {liveRoom && (
         <LiveChatOverlay
           room={liveRoom}
+          streamId={streamId}
           visible={chatOn && !sideOpen && !tipping}
           raised={controlsVisible}
         />

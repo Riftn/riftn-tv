@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
   // Just left of the chat column, so a heart never covers what people say.
   hearts: {
     position: 'absolute',
-    right: OVERSCAN.x + s(340),
+    right: OVERSCAN.x + s(260),
     bottom: OVERSCAN.y,
     width: s(110),
     height: s(310),

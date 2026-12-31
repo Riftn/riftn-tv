@@ -184,6 +184,7 @@ export interface LiveCheer {
   _id?: string;
   status?: string;
   address?: string;
+  createdAt?: string;
   meta?: {
     taps?: number;
     amount?: number;
@@ -206,8 +207,22 @@ export interface LiveTip {
   tokens: number | null;
 }
 
-/** The latest hearts and tips in a live, newest first. Public. */
-export async function getLiveCheers(streamId: string): Promise<LiveCheer[]> {
+let lastCheers: { streamId: string; at: number; rows: Promise<LiveCheer[]> } | null = null;
+
+/**
+ * The latest hearts and tips in a live, newest first. Public. The chat and the
+ * flying hearts both ask every few seconds, so one answer serves both.
+ */
+export function getLiveCheers(streamId: string): Promise<LiveCheer[]> {
+  const now = Date.now();
+  if (lastCheers?.streamId === streamId && now - lastCheers.at < 1500) return lastCheers.rows;
+  const rows = loadCheers(streamId);
+  lastCheers = { streamId, at: now, rows };
+  rows.catch(() => { if (lastCheers?.rows === rows) lastCheers = null; });
+  return rows;
+}
+
+async function loadCheers(streamId: string): Promise<LiveCheer[]> {
   const res = await apiClient.get<LiveCheer[] | { result?: LiveCheer[] }>(
     `/live/${encodeURIComponent(streamId)}/activities`,
     { params: { order: 'desc', limit: 60, exclude: 'JOINED,LEFT,MESSAGE,COMMENT,LIKE' }, withAuth: false },
@@ -224,20 +239,25 @@ export async function getLiveCheers(streamId: string): Promise<LiveCheer[]> {
 export function cheersReader(): (rows: LiveCheer[]) => { hearts: number; tips: LiveTip[] } {
   let seen: Set<string> | null = null;
   return (rows) => {
-    const ready = rows.filter((row) => !!row._id && (row.status === 'REACTION'
-      || (row.status === 'TIP' && (row.meta?.paymentStatus ?? 'confirmed') === 'confirmed')));
+    const ready = rows.filter(isCheer);
     const before = seen;
     seen = new Set([...(before ?? []), ...ready.map((row) => row._id!)].slice(-400));
     if (!before) return { hearts: 0, tips: [] };
     const fresh = ready.filter((row) => !before.has(row._id!));
     return {
       hearts: fresh.reduce((sum, row) => sum + (row.status === 'REACTION' ? Math.max(1, Number(row.meta?.taps) || 1) : 0), 0),
-      tips: fresh.filter((row) => row.status === 'TIP').reverse().map(toTip),
+      tips: fresh.filter((row) => row.status === 'TIP').reverse().map(cheerPerson),
     };
   };
 }
 
-function toTip(row: LiveCheer): LiveTip {
+/** Hearts, and tips once they are paid. */
+export function isCheer(row: LiveCheer): boolean {
+  return !!row._id && (row.status === 'REACTION'
+    || (row.status === 'TIP' && (row.meta?.paymentStatus ?? 'confirmed') === 'confirmed'));
+}
+
+export function cheerPerson(row: LiveCheer): LiveTip {
   const who = { ...row.meta, ...row.account } as LiveAccount & BadgeHolder;
   const amount = Number(row.meta?.paidAmount ?? row.meta?.amount) || 0;
   return {
