@@ -45,9 +45,11 @@ function load(): Promise<void> {
     loaded = AsyncStorage.getItem(STORE_KEY)
       .then((raw) => {
         if (!raw) return;
-        const entries = JSON.parse(raw) as [string, string][];
+        const entries: unknown = JSON.parse(raw);
         if (!Array.isArray(entries)) return;
-        for (const [k, v] of entries.slice(-MAX_ENTRIES)) {
+        for (const entry of entries.slice(-MAX_ENTRIES)) {
+          if (!Array.isArray(entry) || entry.length !== 2) continue;
+          const [k, v] = entry;
           if (typeof k === 'string' && typeof v === 'string') cache.set(k, v);
         }
       })
