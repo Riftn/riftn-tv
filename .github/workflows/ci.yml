@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [checks/tv-pr39-4f260c4bb9]
+    branches: [checks/tv-pr45-23ebb803e2]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -14,10 +14,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: b6dc2de7928f9524391d0aa8f6772e7a9a19fac5
+          ref: 8a130ed7a972f3f5c0420ed39d9afdf079e2bccd
           persist-credentials: false
-      - name: Verify TV inputs for 4f260c4bb96bfbdafe1c47fc1b02851527de46a6
-        run: test "$(git rev-parse HEAD^{tree})" = "1082b9c15aaf362ea6564ad393d1b5545e0a2a7c"
+      - name: Verify TV inputs for 23ebb803e25a9cbbd2b902683eb36f054f76ff61
+        run: test "$(git rev-parse HEAD^{tree})" = "cb99c0e16132044f47f6c75536fca82a3765fc4b"
 
       - uses: actions/setup-node@v4
         with:
