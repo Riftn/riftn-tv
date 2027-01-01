@@ -50,6 +50,25 @@ describe('hearts and tips between the messages', () => {
   const at = (s: number) => `2026-12-31T10:00:0${s}.000Z`;
   const mira = { displayName: 'Mira', username: 'mira', address: '0x1' };
 
+  it('keeps hearts separate without a sender address', () => {
+    const lines = withCheers([], [
+      { _id: 'a', status: 'REACTION', createdAt: at(1) },
+      { _id: 'b', status: 'REACTION', createdAt: at(2) },
+      { _id: 'c', status: 'REACTION', createdAt: at(3), address: ' ' },
+      { _id: 'd', status: 'REACTION', createdAt: at(4), address: ' ' },
+    ]);
+    expect(lines.map(line => line.id)).toEqual(['a', 'b', 'c', 'd']);
+  });
+
+  it('counts hearts together for the same address regardless of case', () => {
+    const lines = withCheers([], [
+      { _id: 'a', status: 'REACTION', createdAt: at(1), address: '0xAb' },
+      { _id: 'b', status: 'REACTION', createdAt: at(2), address: '0xab' },
+      { _id: 'c', status: 'REACTION', createdAt: at(3), address: '0xCD' },
+    ]);
+    expect(lines.map(line => [line.id, line.hearts])).toEqual([['a', 2], ['c', 1]]);
+  });
+
   it('puts them on time and counts a run of hearts as one line', () => {
     const chat = toChatLines([{ id: 'm', content: 'hello', createdAt: at(3), sender: { displayName: 'Tom' } as any }]);
     const lines = withCheers(chat, [

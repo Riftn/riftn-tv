@@ -131,7 +131,7 @@ export function withCheers(lines: ChatLine[], cheers: LiveCheer[]): ChatLine[] {
   for (const line of all) {
     const last = merged[merged.length - 1];
     // Somebody tapping hearts is one line that counts up, not a wall of lines.
-    if (line.hearts && last?.hearts && last.address?.toLowerCase() === line.address?.toLowerCase()) {
+    if (line.hearts && last?.hearts && line.address?.trim() && last.address?.toLowerCase() === line.address.toLowerCase()) {
       merged[merged.length - 1] = { ...last, hearts: last.hearts + line.hearts };
     } else merged.push(line);
   }
