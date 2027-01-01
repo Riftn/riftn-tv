@@ -60,13 +60,15 @@ const RADIO_SERVERS = [
   'https://at1.api.radio-browser.info/json',
 ];
 
-async function radioFetch<T>(path: string): Promise<T> {
+async function radioFetch(path: string): Promise<RadioStation[]> {
   let last: unknown;
   for (const base of RADIO_SERVERS) {
     try {
       const res = await fetch(`${base}${path}`, { headers: { 'User-Agent': 'Riftn/1.0' } });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return (await res.json()) as T;
+      const rows: unknown = await res.json();
+      if (!Array.isArray(rows)) throw new Error('Expected a station list');
+      return rows;
     } catch (error) {
       last = error;
     }
@@ -82,8 +84,9 @@ async function radioFetch<T>(path: string): Promise<T> {
 function playable(list: RadioStation[]): RadioStation[] {
   const seen = new Set<string>();
   return list.filter((st) => {
+    if (!st || typeof st.name !== 'string' || !st.name.trim() || typeof st.stationuuid !== 'string' || !st.stationuuid) return false;
     const url = st.url_resolved || st.url;
-    if (!url || !/^https:\/\//i.test(url)) return false;
+    if (typeof url !== 'string' || !/^https:\/\//i.test(url)) return false;
     if (st.codec && !/mp3|aac|ogg|opus|flac|hls/i.test(st.codec)) return false;
     const key = st.name.trim().toLowerCase();
     if (seen.has(key)) return false;
@@ -97,7 +100,7 @@ export async function getStations(genre: RadioGenre, limit = 24): Promise<RadioS
   const path = genre.tag
     ? `/stations/bytag/${encodeURIComponent(genre.tag)}?${common}`
     : `/stations/topvote/${limit * 2}?hidebroken=true`;
-  const list = await radioFetch<RadioStation[]>(path);
+  const list = await radioFetch(path);
   return playable(list).slice(0, limit);
 }
 
